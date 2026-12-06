@@ -122,7 +122,6 @@
                 radial-gradient(ellipse 60% 40% at 50% -5%, rgba(var(--accent-rgb), 0.22), transparent 70%),
                 radial-gradient(ellipse 40% 30% at 100% 100%, rgba(var(--accent-rgb), 0.08), transparent 70%);
         }
-        #particles-canvas { position: fixed; top: 0; left: 0; z-index: 0; pointer-events: none; }
 
         /* =========================================================
            RAMKA HUD (ścięte rogi jak na panelach)
@@ -266,7 +265,7 @@
         .ticker.is-live .tk-lbl { background: var(--live); color: #fff; }
         .tk-view { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
         .tk-track { display: flex; width: max-content; height: 100%; animation: tk-move var(--tk-dur, 40s) linear infinite; }
-        .tk-view:hover .tk-track { animation-play-state: paused; }
+        .tk-view:hover .tk-track, .ticker.is-off .tk-track { animation-play-state: paused; }
         .tk-group { display: flex; }
         .tk-it { display: flex; align-items: center; padding: 0 22px; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--text); border-right: 1px solid var(--line); }
         @keyframes tk-move { to { transform: translateX(-50%); } }
@@ -1051,35 +1050,6 @@
         .modal-link:hover { color: #fff; }
 
         /* =========================================================
-           WŁASNY KURSOR (tylko myszka)
-           ========================================================= */
-        html.custom-cursor, html.custom-cursor * { cursor: none !important; }
-        #cursor-dot, #cursor-outline {
-            display: none;
-            position: fixed; top: 0; left: 0;
-            z-index: 99999;
-            pointer-events: none;
-            opacity: 0;
-            will-change: transform;
-        }
-        html.custom-cursor #cursor-dot, html.custom-cursor #cursor-outline { display: block; }
-        html.cursor-visible #cursor-dot, html.cursor-visible #cursor-outline { opacity: 1; }
-        #cursor-dot {
-            width: 6px; height: 6px; border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
-            transition: opacity 0.2s ease;
-        }
-        #cursor-outline {
-            width: 30px; height: 30px; border-radius: 50%;
-            border: 2px solid var(--accent-2);
-            box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35);
-            transition: width 0.2s ease-out, height 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out, opacity 0.2s ease;
-        }
-        html.cursor-hover #cursor-outline { width: 48px; height: 48px; background-color: rgba(var(--accent-rgb), 0.14); border-color: #fff; }
-        html.cursor-hover #cursor-dot { opacity: 0; }
-
-        /* =========================================================
            ANIMACJE WEJŚCIA
            ========================================================= */
         /* Elementy z data-reveal wysuwają się od dołu, gdy pojawią się na ekranie.
@@ -1158,7 +1128,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="wyglad.css?v=20261206b">
+    <link rel="stylesheet" href="wyglad.css?v=20261206c">
 </head>
 <body>
 
@@ -1191,13 +1161,8 @@
     </svg>
 
     <!-- Tło -->
-    <canvas id="particles-canvas" aria-hidden="true"></canvas>
     <div class="bg-glow" aria-hidden="true"></div>
     <div class="bg-grid" aria-hidden="true"></div>
-
-    <!-- Kursor -->
-    <div id="cursor-dot" aria-hidden="true"></div>
-    <div id="cursor-outline" aria-hidden="true"></div>
 
     <!-- Górne menu (chowa się przy przewijaniu w dół, wraca przy przewijaniu w górę) -->
     <nav id="topnav" class="topnav" aria-label="Menu strony">
@@ -1766,7 +1731,7 @@
     <script src="sklep/wyglad.js?v=20261108b"></script>
     <!-- Biblioteka Supabase: logowanie Discord + głosowanie -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="panel.js?v=20261206b"></script>
+    <script src="panel.js?v=20261206c"></script>
     <script>
         // =====================================================================
         // USTAWIENIA – tu zmieniasz linki i nazwy
@@ -2363,36 +2328,6 @@
         });
 
         // =====================================================================
-        // KURSOR (tylko myszka) – bez opóźnienia
-        // =====================================================================
-        if (finePointer) {
-            root.classList.add('custom-cursor');
-            const dot = $('cursor-dot');
-            const outline = $('cursor-outline');
-            let mx = -100, my = -100, scale = 1, targetScale = 1, shown = false;
-
-            document.addEventListener('mousemove', (e) => {
-                mx = e.clientX; my = e.clientY;
-                if (!shown) { shown = true; root.classList.add('cursor-visible'); }
-                dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
-            });
-            root.addEventListener('mouseleave', () => { shown = false; root.classList.remove('cursor-visible'); });
-            document.addEventListener('mousedown', () => { targetScale = 0.8; });
-            document.addEventListener('mouseup', () => { targetScale = 1; });
-            window.addEventListener('blur', () => { targetScale = 1; });
-
-            (function loop() {
-                scale += (targetScale - scale) * 0.35;
-                outline.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
-                requestAnimationFrame(loop);
-            })();
-
-            document.addEventListener('mouseover', (e) => {
-                root.classList.toggle('cursor-hover', !!e.target.closest('a, button, [role="tab"]'));
-            });
-        }
-
-        // =====================================================================
         // PRZECHYLANIE KAFELKÓW
         // =====================================================================
         if (finePointer && !reduceMotion) {
@@ -2416,83 +2351,6 @@
                 });
             });
         }
-
-        // =====================================================================
-        // CZĄSTECZKI W TLE (stonowane: biel + fiolet)
-        // =====================================================================
-        (function particles() {
-            const canvas = $('particles-canvas');
-            const ctx = canvas.getContext('2d');
-            const colors = ['#9147ff', '#a970ff', '#d4d4d8', '#ffffff'];
-            let lineColor = '#a970ff';
-            function themeColors() {
-                const cs = getComputedStyle(root);
-                const a = cs.getPropertyValue('--accent').trim(), b = cs.getPropertyValue('--accent-2').trim();
-                if (a) colors[0] = a;
-                if (b) { colors[1] = b; lineColor = b; }
-                list.forEach((p, i) => { p.c = colors[i % colors.length]; });
-            }
-            document.addEventListener('zawlox-motyw', themeColors);
-            let list = [], W = 0, H = 0, lastW = 0, pmx = -1000, pmy = -1000;
-
-            if (finePointer) {
-                window.addEventListener('mousemove', (e) => { pmx = e.clientX; pmy = e.clientY; });
-                root.addEventListener('mouseleave', () => { pmx = -1000; pmy = -1000; });
-            }
-
-            const make = () => ({
-                x: Math.random() * W, y: Math.random() * H,
-                r: Math.random() * 1.6 + 0.4,
-                vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5,
-                c: colors[Math.floor(Math.random() * colors.length)],
-                a: Math.random() * 0.35 + 0.08
-            });
-
-            function draw(move) {
-                ctx.clearRect(0, 0, W, H);
-                const maxD = W < 768 ? 95 : 140, maxD2 = maxD * maxD, rep = W < 768 ? 80 : 120;
-                ctx.lineWidth = 0.7;
-                ctx.strokeStyle = lineColor;
-                for (let i = 0; i < list.length; i++) {
-                    const p = list[i];
-                    if (move) {
-                        p.x += p.vx; p.y += p.vy;
-                        const dx = pmx - p.x, dy = pmy - p.y, d2 = dx * dx + dy * dy;
-                        if (d2 < rep * rep && d2 > 0.01) {
-                            const d = Math.sqrt(d2), f = (rep - d) / rep;
-                            p.x -= dx / d * f * 4; p.y -= dy / d * f * 4;
-                        }
-                        if (p.x < 0) { p.x = 0; p.vx = Math.abs(p.vx); } else if (p.x > W) { p.x = W; p.vx = -Math.abs(p.vx); }
-                        if (p.y < 0) { p.y = 0; p.vy = Math.abs(p.vy); } else if (p.y > H) { p.y = H; p.vy = -Math.abs(p.vy); }
-                    }
-                    ctx.globalAlpha = p.a; ctx.fillStyle = p.c;
-                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-                    for (let j = i + 1; j < list.length; j++) {
-                        const q = list[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
-                        if (d2 < maxD2) {
-                            ctx.globalAlpha = (1 - Math.sqrt(d2) / maxD) * 0.16;
-                            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
-                        }
-                    }
-                }
-            }
-
-            function resize() {
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                W = innerWidth; H = innerHeight;
-                canvas.width = W * dpr; canvas.height = H * dpr;
-                canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                if (W !== lastW) { lastW = W; list = Array.from({ length: W < 768 ? 18 : 38 }, make); }
-                if (reduceMotion) draw(false);
-            }
-
-            let t;
-            addEventListener('resize', () => { clearTimeout(t); t = setTimeout(resize, 150); });
-            resize();
-            themeColors();
-            if (!reduceMotion) (function loop() { draw(true); requestAnimationFrame(loop); })();
-        })();
 
         // =====================================================================
         // NAJNOWSZE MATERIAŁY (YouTube filmy + shorty, TikTok)

@@ -243,6 +243,12 @@
     if (hero) { new MutationObserver(syncLive).observe(hero, { attributes: true, attributeFilter: ['class'] }); syncLive(); }
     build(DEFAULT);
     ticker.load();
+    // pasek przesuwa się tylko, gdy jest widoczny na ekranie
+    (function () {
+        var box = document.getElementById('ticker');
+        if (!box || !('IntersectionObserver' in window)) return;
+        new IntersectionObserver(function (en) { box.classList.toggle('is-off', !en[0].isIntersecting); }).observe(box);
+    })();
     setInterval(function () { if (!document.hidden) ticker.load(); }, 120000);
     if (T) {
         T.load().then(function (d) {

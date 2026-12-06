@@ -8,7 +8,7 @@
 :root[data-motyw="domyslny"], :root:not([data-motyw]) {
     --glass-in: linear-gradient(160deg, rgba(34, 34, 40, 0.70) 0%, rgba(15, 15, 19, 0.66) 100%);
     --glass-sheen: radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, 0.07), transparent 55%);
-    --glass-blur: blur(18px) saturate(150%);
+    --glass-blur: blur(14px) saturate(140%);
     /* krawędzie kart: jasna u góry, w środku odrobina akcentu */
     --steel: linear-gradient(155deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.07) 34%, rgba(255, 255, 255, 0.04) 70%, rgba(255, 255, 255, 0.10) 100%);
     --silver: linear-gradient(155deg, rgba(255, 255, 255, 0.85) 0%, rgba(210, 210, 220, 0.42) 30%, rgba(255, 255, 255, 0.10) 70%, rgba(255, 255, 255, 0.22) 100%);
@@ -30,15 +30,12 @@
 :root[data-motyw="domyslny"] .bg-glow::before, :root:not([data-motyw]) .bg-glow::before {
     width: 46vmax; height: 46vmax; left: -12vmax; top: 18vh;
     background: radial-gradient(circle, rgba(var(--accent-rgb), 0.45), transparent 65%);
-    animation: zg-dryf-1 26s ease-in-out infinite alternate;
 }
 :root[data-motyw="domyslny"] .bg-glow::after, :root:not([data-motyw]) .bg-glow::after {
     width: 38vmax; height: 38vmax; right: -10vmax; top: 48vh;
     background: radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 65%);
-    animation: zg-dryf-2 32s ease-in-out infinite alternate;
 }
-@keyframes zg-dryf-1 { to { transform: translate(14vmax, 10vh) scale(1.15); } }
-@keyframes zg-dryf-2 { to { transform: translate(-12vmax, -14vh) scale(0.9); } }
+/* plamy stoją w miejscu – ruch pod szkłem kazał przeliczać rozmycie w każdej klatce */
 
 /* ---------- karty (.hud): szkło w ściętych rogach ---------- */
 :root[data-motyw="domyslny"] .hud > .hud-in, :root:not([data-motyw]) .hud > .hud-in {

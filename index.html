@@ -202,6 +202,114 @@
         }
         section { margin-top: 72px; }
 
+
+        /* =========================================================
+           PANEL: „Teraz na kanale” + kafelki + pasek „Na bieżąco”
+           ========================================================= */
+        .dash { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+        .dash .hero .hud-in { grid-template-columns: 1fr; grid-template-areas: "media" "body"; }
+        .dash .hero-body { padding: 20px 24px 22px; gap: 12px; }
+        .dash.has-chat { grid-template-columns: 1fr; }
+        .dash .hero.has-chat .hud-in { grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); grid-template-areas: "media chat" "body body"; }
+        .dash.no-tiles { grid-template-columns: 1fr; }
+        .dash.no-tiles .hero .hud-in { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-areas: "media body"; }
+        .dash.no-tiles .dash-side { display: none; }
+        .dash-hero, .dash-side { min-width: 0; }
+        .dash-side { display: flex; flex-direction: column; gap: 8px; }
+        .dash-edit { display: flex; justify-content: flex-end; }
+        .dash-edit:empty { display: none; }
+        .dash-tiles { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(150px, 1fr); gap: 12px; }
+        .dash.has-chat .dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+        .dtile { --cut: 12px; min-width: 0; }
+        .dtile > .hud-in { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: linear-gradient(180deg, #151519 0%, #0f0f12 100%); }
+        .dt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .dt-k { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dt-more { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--accent-2); text-decoration: none; }
+        .dt-more:hover { text-decoration: underline; }
+        .dt-body { flex: 1; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+        .dt-txt { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text); }
+        .dt-dim { color: var(--dim); }
+        .dt-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; }
+        .dt-ql { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 600; }
+        .dt-qn { flex-shrink: 0; font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+        .dt-q.is-done .dt-qn { color: var(--gold, #f5c542); }
+        .dt-q.is-claimed { opacity: 0.55; }
+        .dt-q { display: grid; gap: 5px; min-width: 0; }
+        .dt-q > * { min-width: 0; }
+        .dt-bar { height: 6px; background: #26262c; overflow: hidden; }
+        .dt-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+        .dt-q.is-done .dt-bar i { background: var(--gold, #f5c542); }
+        .dt-foot { margin: auto 0 0; font-size: 12px; color: var(--muted); }
+        .dt-num { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 40px; line-height: 0.95; }
+        .dt-num small { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+        .dt-big-q { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 21px; line-height: 1.08; text-transform: uppercase; }
+        .dt-link { font-size: 13px; font-weight: 700; color: var(--accent-2); }
+        .dt-login { align-self: flex-start; margin-top: auto; }
+        .dt-wish .dt-qn { color: var(--muted); }
+        .dtile .home-board { gap: 4px; }
+        .dtile .home-row { padding: 6px 8px; gap: 8px; }
+        .dtile .home-row:nth-child(n+4) { display: none; }
+        .dtile .pts-lvl, .dtile .zw-medale { display: none; }
+        .dtile .home-av { width: 26px; height: 26px; }
+        .dtile .home-name { font-size: 13px; }
+        .dtile .home-score { font-size: 15px; }
+        .dash.is-live .dtile[data-tile="ankieta"] > .hud-in { box-shadow: inset 0 0 0 1px rgba(255, 77, 94, 0.25); }
+
+        .ticker { display: flex; align-items: stretch; height: 44px; margin-top: 14px; background: #0c0c0f; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+        .tk-lbl { flex-shrink: 0; display: flex; align-items: center; padding: 0 16px; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.14em; background: var(--accent); color: var(--on-accent, #fff); }
+        .ticker.is-live .tk-lbl { background: var(--live); color: #fff; }
+        .tk-view { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+        .tk-track { display: flex; width: max-content; height: 100%; animation: tk-move var(--tk-dur, 40s) linear infinite; }
+        .tk-view:hover .tk-track { animation-play-state: paused; }
+        .tk-group { display: flex; }
+        .tk-it { display: flex; align-items: center; padding: 0 22px; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--text); border-right: 1px solid var(--line); }
+        @keyframes tk-move { to { transform: translateX(-50%); } }
+        @media (prefers-reduced-motion: reduce) {
+            .tk-track { animation: none; }
+            .tk-view { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+            .tk-group[aria-hidden] { display: none; }
+        }
+        @media (max-width: 1000px) {
+            .dash { grid-template-columns: 1fr; }
+            .dash .hero .hud-in { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: "media body"; }
+            .dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+        }
+        @media (max-width: 820px) {
+            .dash .hero .hud-in { grid-template-columns: 1fr; grid-template-areas: "media" "body"; }
+            .dash .hero.has-chat .hud-in { grid-template-columns: 1fr; grid-template-areas: "media" "chat" "body"; }
+            .dash-tiles, .dash.has-chat .dash-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 480px) {
+            .dash-tiles, .dash.has-chat .dash-tiles { grid-template-columns: 1fr; }
+            .tk-lbl { padding: 0 10px; font-size: 13px; }
+        }
+
+        /* ---------- FAQ, stopka, „co przegapiłeś” ---------- */
+        .faq-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+        .faq-title { margin: 0; font-family: var(--font-display, 'Barlow Condensed', sans-serif); font-weight: 900; font-size: 30px; text-transform: uppercase; }
+        .faq-list { display: grid; gap: 6px; }
+        .faq-list details { background: var(--surface-2, #18181b); }
+        .faq-list summary { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; cursor: pointer; font-weight: 700; font-size: 15px; list-style: none; }
+        .faq-list summary::-webkit-details-marker { display: none; }
+        .faq-list summary::after { content: '+'; font-size: 20px; line-height: 1; color: var(--accent-2, #a970ff); transition: transform 0.2s; }
+        .faq-list details[open] summary::after { transform: rotate(45deg); }
+        .faq-list details p { margin: 0; padding: 0 16px 16px; font-size: 14px; line-height: 1.6; color: var(--muted, #a1a1aa); white-space: pre-line; }
+        .foot-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 12px; }
+        .foot-links a { font-weight: 700; color: var(--muted, #a1a1aa); text-decoration: none; }
+        .foot-links a:hover { color: #fff; }
+        .foot-links a[hidden] { display: none; }
+        .more-link { font-weight: 700; color: var(--accent-2, #a970ff); white-space: nowrap; }
+        .missed { display: flex; align-items: flex-start; gap: 14px; margin: 0 0 18px; padding: 14px 16px; background: var(--surface-2, #18181b); box-shadow: inset 3px 0 0 var(--accent, #9147ff); animation: missed-in 0.4s ease-out; }
+        .missed-ic { font-size: 20px; line-height: 1.3; }
+        .missed-body { flex: 1; min-width: 0; }
+        .missed-body b.h { display: block; margin-bottom: 6px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-2, #a970ff); }
+        .missed-body ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; line-height: 1.45; }
+        .missed-body a { color: #fff; font-weight: 700; }
+        .missed button { width: 30px; height: 30px; border: 0; background: none; color: var(--muted, #a1a1aa); font-size: 20px; cursor: pointer; }
+        .missed button:hover { color: #fff; }
+        @keyframes missed-in { from { opacity: 0; transform: translateY(-6px); } }
+        @media (prefers-reduced-motion: reduce) { .missed { animation: none; } }
+
         /* =========================================================
            NAGŁÓWEK PROFILU
            ========================================================= */
@@ -290,7 +398,7 @@
             display: flex; justify-content: center;
             font-family: 'Barlow Condensed', sans-serif;
             font-weight: 900;
-            font-size: clamp(96px, 25vw, 300px);
+            font-size: clamp(88px, 18vw, 220px);
             line-height: 0.8;
             letter-spacing: -0.01em;
             text-transform: uppercase;
@@ -314,11 +422,11 @@
         .profile-row {
             position: relative; z-index: 2;
             display: flex; align-items: center; justify-content: center; gap: 36px;
-            max-width: 900px; margin: clamp(-120px, -9vw, -36px) auto 0;
+            max-width: 900px; margin: clamp(-70px, -5vw, -24px) auto 0;
         }
         .profile-info { flex: 1; min-width: 0; padding-top: clamp(30px, 6vw, 80px); }
         .avatar-wrap { position: relative; flex-shrink: 0; }
-        .avatar { --cut: 30px; width: clamp(150px, 20vw, 230px); height: clamp(150px, 20vw, 230px); padding: 3px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
+        .avatar { --cut: 26px; width: clamp(130px, 15vw, 180px); height: clamp(130px, 15vw, 180px); padding: 3px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
         .avatar .hud-in { padding: 5px; background: var(--bg); }
         .avatar img {
             width: 100%; height: 100%; object-fit: cover;
@@ -1016,6 +1124,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="wyglad.css?v=20261206a">
 </head>
 <body>
 
@@ -1084,6 +1193,7 @@
                         <a href="profil.html#motywy">Zmień motyw</a>
                         <a href="#glosowanie" id="nav-menu-poll" hidden>Głosowanie</a>
                         <a href="minigierki.html">Minigierki i rankingi</a>
+                        <a href="zyczenia.html">Lista życzeń gier</a>
                         <a href="ustawienia.html" id="nav-menu-settings" hidden>Ustawienia</a>
                         <button id="nav-logout" type="button">Wyloguj się</button>
                     </div>
@@ -1128,19 +1238,31 @@
 
         <!-- ===================== TERAZ: STREAM ALBO NAJNOWSZY FILM ===================== -->
         <section id="teraz" aria-label="Teraz na kanale" data-reveal>
-            <div id="hero" class="hud hero">
-                <div class="hud-in">
-                    <div id="hero-media" class="hero-media skeleton"></div>
-                    <div id="hero-chat" class="hero-chat" hidden></div>
-                    <div class="hero-body">
-                        <span id="hero-chip" class="status-chip"><span class="dot"></span> Sprawdzam status…</span>
-                        <h2 id="hero-title" class="hero-title"><span class="skeleton" style="display:block;height:30px;width:85%"></span></h2>
-                        <div id="hero-meta" class="hero-meta"></div>
-                        <p id="hero-sub" class="hero-sub"></p>
-                        <div id="hero-actions" class="hero-actions"></div>
-                        <p id="hero-pts" class="hero-pts" hidden></p>
+            <div id="dash" class="dash">
+                <div class="dash-hero">
+                <div id="hero" class="hud hero">
+                    <div class="hud-in">
+                        <div id="hero-media" class="hero-media skeleton"></div>
+                        <div id="hero-chat" class="hero-chat" hidden></div>
+                        <div class="hero-body">
+                            <span id="hero-chip" class="status-chip"><span class="dot"></span> Sprawdzam status…</span>
+                            <h2 id="hero-title" class="hero-title"><span class="skeleton" style="display:block;height:30px;width:85%"></span></h2>
+                            <div id="hero-meta" class="hero-meta"></div>
+                            <p id="hero-sub" class="hero-sub"></p>
+                            <div id="hero-actions" class="hero-actions"></div>
+                            <p id="hero-pts" class="hero-pts" hidden></p>
+                        </div>
                     </div>
                 </div>
+                </div>
+                <div class="dash-side">
+                    <div id="dash-edit" class="dash-edit"></div>
+                    <div id="dash-tiles" class="dash-tiles" aria-label="Na skróty"></div>
+                </div>
+            </div>
+            <div id="ticker" class="ticker" hidden>
+                <span id="ticker-lbl" class="tk-lbl">NA BIEŻĄCO</span>
+                <div class="tk-view"><div id="ticker-track" class="tk-track"></div></div>
             </div>
         </section>
 
@@ -1387,11 +1509,12 @@
                         <ol id="pts-ranks" class="pts-ranks"></ol>
                         <div id="pts-cta" class="pts-cta"></div>
                     </div>
-                    <div class="game-board">
+                    <div class="game-board pts-side">
                         <p class="game-board-title">Top widzów</p>
-                        <ol id="pts-board" class="home-board" aria-live="polite">
-                            <li class="home-empty">Ranking wkrótce</li>
-                        </ol>
+                        <p class="note" style="margin:0">Aktualna czołówka jest w kafelku na górze strony.</p>
+                        <a class="btn btn-ghost btn-sm" href="ranking.html">Pełny ranking →</a>
+                    </div>
+                    <div hidden><ol id="pts-board" class="home-board" aria-live="polite"><li class="home-empty">Ranking wkrótce</li></ol></div>
                     </div>
                 </div>
             </div>
@@ -1434,7 +1557,7 @@
                                 <h2 id="contact-title" class="plate-title"><span class="tx">Kontakt</span></h2>
                             </div>
                         </div>
-                        <p class="note">Współpraca, sponsoring albo pytania biznesowe? Napisz do mnie maila – odpowiadam na wszystkie wiadomości.</p>
+                        <p class="note">Współpraca, sponsoring albo pytania biznesowe? Napisz do mnie maila – odpowiadam na wszystkie wiadomości. <a class="more-link" href="wspolpraca.html">Szczegóły współpracy →</a></p>
                     </div>
                     <div class="contact-box">
                         <!-- Adres jest składany w skrypcie, żeby boty zbierające maile go nie wyłapały -->
@@ -1450,11 +1573,27 @@
             </div>
         </section>
 
+        <!-- ===================== FAQ (treść z Ustawień) ===================== -->
+        <section id="faq" aria-labelledby="faq-title" hidden>
+            <div class="faq-head">
+                <h2 id="faq-title" class="faq-title">Najczęstsze pytania</h2>
+                <span id="faq-edit"></span>
+            </div>
+            <div id="faq-list" class="faq-list"></div>
+        </section>
+
     </main>
 
     <footer>
+        <nav class="foot-links" aria-label="Więcej">
+            <a href="setup.html">Mój setup</a>
+            <a href="zyczenia.html">Lista życzeń gier</a>
+            <a href="wspolpraca.html">Współpraca</a>
+            <a href="#faq" id="foot-faq" hidden>FAQ</a>
+        </nav>
         &copy; <span id="year">2026</span> Zawlox. Wszelkie prawa zastrzeżone.
     </footer>
+
 
     <!-- Powiadomienie -->
     <div id="custom-toast" class="toast" role="status" aria-live="polite">
@@ -1476,11 +1615,126 @@
 
     <!-- Ustawienia rankingu i lista minigierek (wspólne z grami) -->
     <script src="config.js?v=20261102b"></script>
+    <script src="tresci.js?v=20261206a"></script>
+    <script src="nawigacja.js?v=20261206a"></script>
+    <script>
+    // =====================================================================
+    // TREŚCI Z USTAWIEŃ: FAQ i „O mnie”
+    // =====================================================================
+    (function () {
+        const T = window.ZawloxTresci; if (!T) return;
+        T.load().then(d => {
+            const about = String((d['o-mnie'] || {}).text || '').trim();
+            const aboutEl = document.querySelector('.note.about');
+            if (about && aboutEl) aboutEl.textContent = about;
+            const items = ((d.faq || {}).items || []).filter(i => i && String(i.q || '').trim());
+            if (!items.length) return;
+            const list = document.getElementById('faq-list');
+            for (const i of items) {
+                const det = document.createElement('details');
+                const sum = document.createElement('summary'); sum.textContent = i.q;
+                const p = document.createElement('p'); p.textContent = i.a || '';
+                det.append(sum, p); list.appendChild(det);
+            }
+            const e = T.editLink('faq'); if (e) document.getElementById('faq-edit').appendChild(e);
+            document.getElementById('faq').hidden = false;
+            document.getElementById('foot-faq').hidden = false;
+        });
+    })();
+
+    // =====================================================================
+    // CO PRZEGAPIŁEŚ – od ostatniej wizyty (min. 3 h przerwy): nowe filmy,
+    // zakończone ankiety, gry zagrane z listy życzeń, zmiana miejsca w rankingu.
+    // Wszystko liczone w przeglądarce widza, nic nie zapisuje się w bazie.
+    // =====================================================================
+    (function () {
+        const T = window.ZawloxTresci, cfg = window.ZAWLOX_CONFIG || {};
+        if (!T || T.inObs() || !cfg.supabaseUrl) return;
+        const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+        const KEY = 'zawlox-ostatnia-wizyta', GAP = 3 * 3600 * 1000;
+        const prev = Number(ls.get(KEY)) || 0, now = Date.now();
+        // zapamiętujemy wizytę dopiero po chwili, żeby szybkie odświeżenie nie kasowało podsumowania
+        setTimeout(() => ls.set(KEY, String(Date.now())), 15000);
+        window.addEventListener('pagehide', () => { if (Date.now() - now > 15000) ls.set(KEY, String(Date.now())); });
+        const prevRank = Number(ls.get('zawlox-ostatnie-miejsce')) || 0;
+        document.addEventListener('zawlox-profile', (e) => { const r = (e.detail || {}).rank; if (r) { ls.set('zawlox-ostatnie-miejsce', String(r)); } });
+        if (!prev || now - prev < GAP) return;
+
+        const items = [];      // [kolejność, html-bezpieczny element]
+        const rest = (path, body) => fetch(cfg.supabaseUrl + '/rest/v1/' + path, {
+            method: body ? 'POST' : 'GET',
+            headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey, 'Content-Type': 'application/json' },
+            body: body ? JSON.stringify(body) : undefined
+        }).then(r => r.ok ? r.json() : null).catch(() => null);
+        const li = (parts) => { const el = document.createElement('li'); parts.forEach(p => {
+            if (typeof p === 'string') el.appendChild(document.createTextNode(p));
+            else { const a = document.createElement('a'); a.href = p.href; a.textContent = p.text; el.appendChild(a); } }); return el; };
+
+        let box = null;
+        function show() {
+            if (!items.length) return;
+            items.sort((a, b) => a[0] - b[0]);
+            if (!box) {
+                box = document.createElement('div'); box.className = 'missed'; box.setAttribute('role', 'status');
+                box.innerHTML = '<span class="missed-ic" aria-hidden="true">👋</span><div class="missed-body"><b class="h">Od Twojej ostatniej wizyty</b><ul></ul></div><button type="button" aria-label="Zamknij">×</button>';
+                box.querySelector('button').addEventListener('click', () => box.remove());
+                const main = document.querySelector('main'), anchor = document.getElementById('top');
+                main.insertBefore(box, anchor);
+            }
+            const ul = box.querySelector('ul'); ul.innerHTML = '';
+            items.forEach(i => ul.appendChild(i[1]));
+        }
+        const pl = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
+
+        // nowe filmy (tylko gdy znamy daty publikacji)
+        let videosDone = false;
+        document.addEventListener('zawlox-videos', (e) => {
+            if (videosDone) return;
+            const list = e.detail || [];
+            if (!list.length || list.some(v => !v.date)) return;
+            videosDone = true;
+            const fresh = list.filter(v => v.date > prev);
+            if (!fresh.length) return;
+            items.push([1, li(['🎬 ', fresh.length === 1 ? 'Nowy film: ' : `${fresh.length} ${pl(fresh.length, 'nowy film', 'nowe filmy', 'nowych filmów')}, m.in. `, { href: '#latest', text: fresh[0].title }])]);
+            show();
+        });
+
+        // zakończone ankiety + zwycięska odpowiedź
+        rest(`polls?select=id,question,options,closes_at&closes_at=gt.${new Date(prev).toISOString()}&closes_at=lt.${new Date(now).toISOString()}&order=closes_at.desc&limit=2`).then(async polls => {
+            for (const p of polls || []) {
+                const res = await rest('rpc/poll_results', { p_poll: p.id });
+                let best = null;
+                (res || []).forEach(r => { if (!best || Number(r.votes) > Number(best.votes)) best = r; });
+                const win = best && Array.isArray(p.options) ? p.options[best.option_idx] : null;
+                items.push([2, li(['🗳 Ankieta „' + p.question + '” zakończona' + (win ? ' – wygrało: ' + win : '') + ' ', { href: '#glosowanie', text: 'Wyniki →' }])]);
+            }
+            show();
+        });
+
+        // gry zagrane z listy życzeń
+        rest('rpc/list_wishes', { p_status: 'played' }).then(rows => {
+            const fresh = (rows || []).filter(w => w.decided_at && Date.parse(w.decided_at) > prev);
+            if (!fresh.length) return;
+            items.push([3, li(['✅ Zagrane z Waszej listy życzeń: ' + fresh.slice(0, 3).map(w => w.title).join(', ') + ' ', { href: 'zyczenia.html', text: 'Lista →' }])]);
+            show();
+        });
+
+        // miejsce w rankingu (zalogowani)
+        let rankDone = false;
+        document.addEventListener('zawlox-profile', (e) => {
+            const r = (e.detail || {}).rank; if (rankDone || !r) return; rankDone = true;
+            if (!prevRank || prevRank === r) return;
+            items.push([4, li([r < prevRank ? `📈 Awansowałeś w rankingu: #${prevRank} → #${r} ` : `📉 Ktoś Cię wyprzedził: #${prevRank} → #${r} `, { href: 'ranking.html', text: 'Ranking →' }])]);
+            show();
+        });
+    })();
+    </script>
     <script src="gry-lista.js?v=20261102b"></script>
     <script src="punkty.js?v=20261108b"></script>
     <script src="sklep/wyglad.js?v=20261108b"></script>
     <!-- Biblioteka Supabase: logowanie Discord + głosowanie -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="panel.js?v=20261206a"></script>
     <script>
         // =====================================================================
         // USTAWIENIA – tu zmieniasz linki i nazwy
@@ -1802,6 +2056,11 @@
 
                 // --- kanały głosowe ---
                 const inVoice = members.filter(m => m.channel_id);
+                const busyNames = channels.filter(c => inVoice.some(m => m.channel_id === c.id)).map(c => `${c.name} (${inVoice.filter(m => m.channel_id === c.id).length})`);
+                document.dispatchEvent(new CustomEvent('zawlox-discord', { detail: {
+                    online: typeof d.presence_count === 'number' ? d.presence_count : members.length,
+                    voice: busyNames.slice(0, 2).join(', ')
+                } }));
                 $('dc-voice-count').textContent = inVoice.length ? ` · ${inVoice.length} na głosowych` : '';
                 const voice = $('dc-voice');
                 voice.innerHTML = '';
@@ -2419,6 +2678,7 @@
 
         // null = błąd, [] = brak materiałów, undefined = nie ruszaj (nadal się ładuje)
         function renderYouTube(data) {
+            if (Array.isArray(data.videos)) document.dispatchEvent(new CustomEvent('zawlox-videos', { detail: data.videos }));
             if (data.videos === undefined) {
                 // bez zmian
             } else if (data.videos === null) {
@@ -2692,6 +2952,8 @@
 
             function renderPolls() {
                 const vis = visiblePolls();
+                const res = {}; results.forEach((v, k) => { res[k] = v; });
+                document.dispatchEvent(new CustomEvent('zawlox-polls', { detail: { polls: polls.filter(isActive), results: res } }));
                 list.innerHTML = '';
                 if (!vis.length) {
                     list.innerHTML = '<p class="poll-empty">Nie ma jeszcze żadnej ankiety – utwórz pierwszą w panelu poniżej.</p>';
@@ -3018,6 +3280,7 @@
                 role = data.role || null;
                 if (window.ZawloxMotyw) window.ZawloxMotyw.setLevel(P.level(Number(data.points) || 0).level, role === 'owner');
                 balance = data.balance !== undefined ? Number(data.balance) : null;
+                document.dispatchEvent(new CustomEvent('zawlox-profile', { detail: data }));
                 setNavLook(data.frame || null, data.name_color || null);
                 showTotal(Number(data.points) || 0, before !== null && data.points > before);
                 if (announce && before !== null && data.points > before) showToast(`+${data.points - before} pkt!`);

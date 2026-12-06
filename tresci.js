@@ -1,0 +1,127 @@
+// =====================================================================
+// TREŚCI STRONY – edytowane w Ustawieniach → „Treści strony”
+//  • pasek „ważna informacja” na górze każdej strony, która ma ten skrypt
+//    (nie pokazuje się w OBS ani z ?obs w adresie),
+//  • ZawloxTresci.load() → { ogloszenie, setup, faq, wspolpraca, 'o-mnie' }
+//    dla stron, które wyświetlają te treści.
+// Czytanie jest publiczne (klucz anon), zmieniać może tylko właściciel.
+// =====================================================================
+window.ZawloxTresci = (function () {
+    var cfg = window.ZAWLOX_CONFIG || {};
+    var CACHE = 'zawlox-tresci', TTL = 60 * 1000;     // minuta – zmiany z panelu widać szybko
+    var promise = null;
+
+    function store(fn) { try { return fn(); } catch (e) { return null; } }
+
+    // tylko http(s) – żaden „javascript:” nie trafi na stronę
+    function safeUrl(u) {
+        u = String(u || '').trim();
+        if (!u) return '';
+        if (/^mailto:[^\s"'<>]+$/i.test(u)) return u;
+        try { var x = new URL(u, location.href); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; }
+        catch (e) { return ''; }
+    }
+
+    function fetchAll() {
+        if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return Promise.resolve({});
+        return fetch(cfg.supabaseUrl + '/rest/v1/site_content?select=key,data,updated_at', {
+            headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey }
+        }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (rows) {
+              var out = {};
+              (rows || []).forEach(function (r) { out[r.key] = r.data || {}; out[r.key]._updated = r.updated_at; });
+              store(function () { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), d: out })); });
+              return out;
+          });
+    }
+
+    // fresh = true pomija pamięć (np. zaraz po zapisie w panelu)
+    function load(fresh) {
+        if (promise && !fresh) return promise;
+        if (!fresh) {
+            var c = store(function () { return JSON.parse(sessionStorage.getItem(CACHE) || 'null'); });
+            if (c && c.d && Date.now() - c.t < TTL) { promise = Promise.resolve(c.d); return promise; }
+        }
+        promise = fetchAll().catch(function () { return {}; });
+        return promise;
+    }
+    function clearCache() { store(function () { sessionStorage.removeItem(CACHE); }); promise = null; }
+
+    // ---------------- pasek ważnej informacji ----------------
+    var KINDS = {
+        info:  { icon: 'ℹ️', bg: 'rgba(var(--accent-rgb, 145, 71, 255), 0.16)', line: 'rgb(var(--accent-rgb, 145, 71, 255))' },
+        wazne: { icon: '⚠️', bg: 'rgba(245, 197, 66, 0.14)', line: '#f5c542' },
+        pilne: { icon: '🔴', bg: 'rgba(255, 77, 94, 0.16)', line: '#ff4d5e' },
+        live:  { icon: '🎮', bg: 'rgba(47, 209, 122, 0.14)', line: '#2fd17a' }
+    };
+    var css = '.zt-bar{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 14px 12px 16px;font:600 14px/1.45 Inter,system-ui,sans-serif;color:#f4f4f5;' +
+        'border-left:3px solid var(--zt-line);background:var(--zt-bg);animation:zt-in .35s ease-out}' +
+        '.zt-bar .zt-ic{font-size:18px;flex-shrink:0}.zt-bar .zt-tx{flex:1;min-width:0;overflow-wrap:anywhere}' +
+        '.zt-bar a.zt-link{flex-shrink:0;padding:7px 12px;font-weight:800;font-size:13px;color:#fff;background:rgba(255,255,255,.1);text-decoration:none;white-space:nowrap}' +
+        '.zt-bar a.zt-link:hover{background:rgba(255,255,255,.18)}' +
+        '.zt-bar button{flex-shrink:0;width:30px;height:30px;border:0;background:none;color:#a1a1aa;font-size:20px;line-height:1;cursor:pointer}.zt-bar button:hover{color:#fff}' +
+        '.zt-edit{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font:700 12px/1 Inter,system-ui,sans-serif;color:#f5c542;background:rgba(245,197,66,.1);' +
+        'box-shadow:inset 0 0 0 1px rgba(245,197,66,.35);text-decoration:none}.zt-edit:hover{background:rgba(245,197,66,.2)}' +
+        '@keyframes zt-in{from{opacity:0;transform:translateY(-6px)}}' +
+        '@media (max-width:560px){.zt-bar{flex-wrap:wrap}.zt-bar a.zt-link{order:3;margin-left:30px}}' +
+        '@media (prefers-reduced-motion:reduce){.zt-bar{animation:none}}';
+
+    function ensureCss() {
+        if (document.getElementById('zt-css')) return;
+        var st = document.createElement('style'); st.id = 'zt-css'; st.textContent = css; document.head.appendChild(st);
+    }
+
+    function inObs() {
+        return !!window.obsstudio || /(^|[?&])obs(=|&|$)/.test(location.search.slice(1));
+    }
+    function hashOf(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); }
+
+    function renderBar(a) {
+        if (!a || !a.on || !String(a.text || '').trim()) return;
+        if (a.until && Date.parse(a.until) && Date.parse(a.until) < Date.now()) return;      // wygasło
+        var id = hashOf((a.text || '') + '|' + (a.link || '') + '|' + (a._updated || ''));
+        if (store(function () { return localStorage.getItem('zawlox-tresci-ukryj'); }) === id) return;
+        var main = document.querySelector('main');
+        if (!main || document.querySelector('.zt-bar')) return;
+        ensureCss();
+        var k = KINDS[a.kind] || KINDS.info;
+        var bar = document.createElement('div');
+        bar.className = 'zt-bar'; bar.setAttribute('role', 'status');
+        bar.style.setProperty('--zt-bg', k.bg); bar.style.setProperty('--zt-line', k.line);
+        var ic = document.createElement('span'); ic.className = 'zt-ic'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = k.icon;
+        var tx = document.createElement('span'); tx.className = 'zt-tx'; tx.textContent = String(a.text).trim();
+        bar.append(ic, tx);
+        var url = safeUrl(a.link);
+        if (url) {
+            var l = document.createElement('a'); l.className = 'zt-link'; l.href = url;
+            l.textContent = String(a.link_text || '').trim() || 'Więcej →';
+            if (!/^https?:\/\/(www\.)?zawlox\.pl/i.test(url) && url.indexOf(location.origin) !== 0) { l.target = '_blank'; l.rel = 'noopener noreferrer'; }
+            bar.appendChild(l);
+        }
+        var x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Ukryj komunikat'); x.textContent = '×';
+        x.addEventListener('click', function () {
+            store(function () { localStorage.setItem('zawlox-tresci-ukryj', id); });
+            bar.remove();
+        });
+        bar.appendChild(x);
+        main.insertBefore(bar, main.firstChild);
+    }
+
+    // przycisk „✏️ Edytuj” widzi tylko właściciel (to tylko skrót – zmiany i tak sprawdza baza)
+    function isOwnerHint() { return store(function () { return localStorage.getItem('zawlox-tworca'); }) === '1'; }
+    function editLink(tab) {
+        if (!isOwnerHint()) return null;
+        var a = document.createElement('a');
+        a.className = 'zt-edit'; a.href = 'ustawienia.html#tresci-' + tab; a.textContent = '✏️ Edytuj';
+        ensureCss();
+        return a;
+    }
+
+    function init() {
+        if (inObs()) return;
+        load().then(function (d) { renderBar(d.ogloszenie); });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+    return { load: load, clearCache: clearCache, safeUrl: safeUrl, editLink: editLink, inObs: inObs, ensureCss: ensureCss };
+})();

@@ -1,0 +1,124 @@
+/* =====================================================================
+   WYGLĄD „SZKŁO” – świeższa wersja podstawowego motywu
+   • ścięte rogi zostają, w środku kart półprzezroczyste szkło z rozmyciem,
+   • jaśniejsza krawędź od góry, w tle miękka poświata w kolorze akcentu.
+   Działa tylko w motywie podstawowym (Zawlox) – motywy z Ustawień i profilu
+   wyglądają jak dotąd. Wyłączenie: usuń linijkę z wyglad.css w <head>.
+   ===================================================================== */
+:root[data-motyw="domyslny"], :root:not([data-motyw]) {
+    --glass-in: linear-gradient(160deg, rgba(36, 36, 46, 0.68) 0%, rgba(16, 16, 22, 0.64) 100%);
+    --glass-sheen: radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, 0.07), transparent 55%);
+    --glass-blur: blur(18px) saturate(150%);
+    /* krawędzie kart: jasna u góry, w środku odrobina akcentu */
+    --steel: linear-gradient(155deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.09) 30%, rgba(var(--accent-rgb), 0.30) 68%, rgba(255, 255, 255, 0.05) 100%);
+    --silver: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(220, 220, 232, 0.50) 26%, rgba(var(--accent-rgb), 0.55) 64%, rgba(255, 255, 255, 0.18) 100%);
+    --surface-2: rgba(255, 255, 255, 0.055);
+    --line: rgba(255, 255, 255, 0.11);
+}
+
+/* ---------- tło: poświata, przez którą widać szkło ---------- */
+:root[data-motyw="domyslny"] .bg-glow, :root:not([data-motyw]) .bg-glow {
+    background:
+        radial-gradient(ellipse 55% 38% at 50% -6%, rgba(var(--accent-rgb), 0.30), transparent 70%),
+        radial-gradient(ellipse 35% 30% at 95% 95%, rgba(var(--accent-rgb), 0.14), transparent 70%);
+    overflow: hidden;
+}
+:root[data-motyw="domyslny"] .bg-glow::before, :root[data-motyw="domyslny"] .bg-glow::after,
+:root:not([data-motyw]) .bg-glow::before, :root:not([data-motyw]) .bg-glow::after {
+    content: ''; position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.42; pointer-events: none;
+}
+:root[data-motyw="domyslny"] .bg-glow::before, :root:not([data-motyw]) .bg-glow::before {
+    width: 46vmax; height: 46vmax; left: -12vmax; top: 18vh;
+    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.45), transparent 65%);
+    animation: zg-dryf-1 26s ease-in-out infinite alternate;
+}
+:root[data-motyw="domyslny"] .bg-glow::after, :root:not([data-motyw]) .bg-glow::after {
+    width: 38vmax; height: 38vmax; right: -10vmax; top: 48vh;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 65%);
+    animation: zg-dryf-2 32s ease-in-out infinite alternate;
+}
+@keyframes zg-dryf-1 { to { transform: translate(14vmax, 10vh) scale(1.15); } }
+@keyframes zg-dryf-2 { to { transform: translate(-12vmax, -14vh) scale(0.9); } }
+
+/* ---------- karty (.hud): szkło w ściętych rogach ---------- */
+:root[data-motyw="domyslny"] .hud > .hud-in, :root:not([data-motyw]) .hud > .hud-in {
+    background: var(--glass-sheen), var(--glass-in) !important;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+}
+/* wyjątki: zdjęcia, filmy i menu zostają pełne */
+:root[data-motyw="domyslny"] .avatar > .hud-in, :root[data-motyw="domyslny"] .modal-frame > .hud-in,
+:root[data-motyw="domyslny"] .vrow-thumb > .hud-in, :root[data-motyw="domyslny"] .media-thumb,
+:root:not([data-motyw]) .avatar > .hud-in, :root:not([data-motyw]) .modal-frame > .hud-in,
+:root:not([data-motyw]) .vrow-thumb > .hud-in {
+    background: #0b0b0e !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root[data-motyw="domyslny"] .nav-menu > .hud-in, :root:not([data-motyw]) .nav-menu > .hud-in {
+    background: rgba(16, 16, 22, 0.86) !important;
+}
+/* najechanie na klikalne karty – krawędź się rozjaśnia */
+:root[data-motyw="domyslny"] a.hud:hover, :root[data-motyw="domyslny"] .tile:hover, :root[data-motyw="domyslny"] .dtile:hover,
+:root[data-motyw="domyslny"] .media-card:hover {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 32%, rgba(var(--accent-rgb), 0.65) 70%, rgba(255, 255, 255, 0.10) 100%);
+}
+:root[data-motyw="domyslny"] .hud, :root[data-motyw="domyslny"] .dtile { transition: background 0.3s ease, transform 0.3s ease; }
+
+/* ---------- przyciski ---------- */
+:root[data-motyw="domyslny"] .btn-primary {
+    background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 60%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -10px 18px rgba(0, 0, 0, 0.12);
+}
+:root[data-motyw="domyslny"] .btn-primary:hover { background: linear-gradient(135deg, #c39bff 0%, var(--accent-2) 60%); }
+:root[data-motyw="domyslny"] .btn-ghost {
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+:root[data-motyw="domyslny"] .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+:root[data-motyw="domyslny"] .btn-discord { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+
+/* ---------- górne menu, pasek „Na bieżąco”, komunikaty ---------- */
+:root[data-motyw="domyslny"] .topnav.is-scrolled {
+    background: rgba(14, 14, 20, 0.55);
+    -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+:root[data-motyw="domyslny"] .ticker {
+    background: rgba(16, 16, 22, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+:root[data-motyw="domyslny"] .zt-bar, :root[data-motyw="domyslny"] .missed {
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+:root[data-motyw="domyslny"] .missed { background: rgba(30, 30, 40, 0.5); }
+:root[data-motyw="domyslny"] .toast {
+    background: rgba(20, 20, 28, 0.78);
+    -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+}
+
+/* ---------- pola formularzy i drobne elementy ---------- */
+:root[data-motyw="domyslny"] input[type="text"], :root[data-motyw="domyslny"] input[type="search"],
+:root[data-motyw="domyslny"] input[type="url"], :root[data-motyw="domyslny"] input[type="email"],
+:root[data-motyw="domyslny"] input[type="password"], :root[data-motyw="domyslny"] input[type="datetime-local"],
+:root[data-motyw="domyslny"] textarea, :root[data-motyw="domyslny"] select {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+:root[data-motyw="domyslny"] input:focus, :root[data-motyw="domyslny"] textarea:focus, :root[data-motyw="domyslny"] select:focus {
+    border-color: var(--accent-2) !important;
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
+}
+:root[data-motyw="domyslny"] select option { background: #16161c; }
+:root[data-motyw="domyslny"] .dt-bar, :root[data-motyw="domyslny"] .bar { background: rgba(255, 255, 255, 0.08); }
+
+@media (prefers-reduced-motion: reduce) {
+    .bg-glow::before, .bg-glow::after { animation: none !important; }
+}
+/* słabsze telefony: mniej rozmycia */
+@media (max-width: 640px) {
+    :root[data-motyw="domyslny"] { --glass-blur: blur(10px) saturate(140%); }
+    :root[data-motyw="domyslny"] .bg-glow::before, :root[data-motyw="domyslny"] .bg-glow::after { filter: blur(50px); }
+}

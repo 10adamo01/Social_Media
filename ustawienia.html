@@ -81,6 +81,33 @@
         .gate p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
         .gate code { padding: 2px 6px; background: var(--surface-2); color: var(--text); }
 
+
+        /* ---------- treści strony ---------- */
+        .ctabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 18px; padding: 4px; background: var(--surface-2); }
+        .ctabs button { padding: 9px 14px; border: 0; background: none; font: 700 14px/1 var(--font-body); color: var(--muted); cursor: pointer; }
+        .ctabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+        .cpane[hidden] { display: none; }
+        .field { display: grid; gap: 6px; margin-bottom: 14px; }
+        .field textarea, .field input, .field select, .li-row input, .li-row textarea {
+            width: 100%; padding: 10px 12px; font: inherit; font-size: 14px; color: var(--text);
+            background: var(--surface-2); border: 1px solid var(--line); resize: vertical;
+        }
+        .field textarea:focus, .field input:focus, .field select:focus, .li-row input:focus, .li-row textarea:focus { outline: none; border-color: var(--accent-2); }
+        .field small, .count { font-size: 12px; color: var(--dim); }
+        .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+        .li-list { display: grid; gap: 8px; margin-bottom: 10px; }
+        .li-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 10px; background: #18181c; box-shadow: inset 3px 0 0 var(--line); }
+        .li-fields { display: grid; gap: 6px; }
+        .li-fields.cols { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+        .li-fields label { display: grid; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+        .li-tools { display: flex; flex-direction: column; gap: 4px; }
+        .li-tools button { width: 32px; height: 30px; border: 0; background: var(--surface-2); color: var(--muted); font-size: 14px; cursor: pointer; }
+        .li-tools button:hover { color: #fff; background: #2a2a30; }
+        .li-tools button.x:hover { color: #ff8a8b; }
+        .bar-preview { margin: 4px 0 6px; }
+        .bar-preview .zt-bar { margin: 0; }
+        .saved-at { font-size: 12px; color: var(--dim); align-self: center; }
+        @media (max-width: 700px) { .row2, .li-fields.cols { grid-template-columns: 1fr; } }
         .wide { grid-column: 1 / -1; }
         .dc-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 22px; }
         .lbl { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2); }
@@ -103,6 +130,7 @@
             .swatch { font-size: 11px; }
         }
     </style>
+    <link rel="stylesheet" href="wyglad.css?v=20261206a">
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -123,7 +151,7 @@
                 <p class="kicker">Panel właściciela</p>
                 <h1>Ustawienia</h1>
             </div>
-            <p class="rules">Zmiany zapisują się w bazie i działają od razu dla wszystkich odwiedzających. Tę stronę może zmieniać <b>tylko właściciel</b> – pilnuje tego baza danych.</p>
+            <p class="rules">Treści strony, motyw, kolor i uprawnienia. Zmiany zapisują się w bazie i działają od razu dla wszystkich odwiedzających. Tę stronę może zmieniać <b>tylko właściciel</b> – pilnuje tego baza danych.</p>
         </div>
 
         <!-- komunikat zamiast paneli (ładowanie / logowanie / brak dostępu) -->
@@ -136,6 +164,125 @@
         </div>
 
         <div id="settings" class="settings" hidden>
+            <!-- ===================== TREŚCI STRONY ===================== -->
+            <section id="tresci" class="hud panel wide" aria-labelledby="ct-title">
+                <div class="hud-in">
+                    <h2 id="ct-title" class="panel-title">Treści strony <small>bez pisania kodu</small></h2>
+                    <p class="panel-lead">Tu zmieniasz teksty wyświetlane na stronie. Po „Zapisz” widzowie zobaczą zmianę w ciągu minuty. Zmieniać je możesz <b>tylko Ty</b> – widzowie nie mają tych opcji, pilnuje tego baza.</p>
+                    <div class="ctabs" role="tablist" aria-label="Treści">
+                        <button type="button" role="tab" data-ct="panel" aria-selected="true">Strona główna</button>
+                        <button type="button" role="tab" data-ct="ogloszenie" aria-selected="false">Ważna informacja</button>
+                        <button type="button" role="tab" data-ct="setup" aria-selected="false">Mój setup</button>
+                        <button type="button" role="tab" data-ct="faq" aria-selected="false">FAQ</button>
+                        <button type="button" role="tab" data-ct="wspolpraca" aria-selected="false">Współpraca</button>
+                        <button type="button" role="tab" data-ct="o-mnie" aria-selected="false">O mnie</button>
+                    </div>
+                    <p id="ct-missing" class="warn" hidden>Najpierw uruchom w Supabase plik <b>supabase-tresci.sql</b>, potem odśwież stronę.</p>
+
+                    <!-- strona główna -->
+                    <div class="cpane" data-pane="panel">
+                        <span class="lbl">Kafelki obok „Teraz na kanale”</span>
+                        <p class="panel-lead" style="margin:0 0 10px">Zaznacz, które pokazywać, i ustaw kolejność strzałkami. Gdy wyłączysz wszystkie, stream/film zajmie całą szerokość.</p>
+                        <div id="pn-tiles" class="li-list"></div>
+                        <span class="lbl" style="margin-top:20px">Pasek „Na bieżąco” pod panelem</span>
+                        <label class="check" style="margin-bottom:8px"><input id="pn-tk-on" type="checkbox"> Pokazuj pasek</label>
+                        <label class="check" style="margin-bottom:14px"><input id="pn-tk-auto" type="checkbox"> Automatyczne wiadomości: lider rankingu, ankieta, lista życzeń, nowi widzowie i rekordy</label>
+                        <span class="lbl">Twoje wiadomości w pasku <small style="text-transform:none;letter-spacing:0;color:var(--dim)">– pokazują się jako pierwsze</small></span>
+                        <div id="pn-items" class="li-list"></div>
+                        <button id="pn-item-add" type="button" class="btn btn-ghost btn-sm">+ Dodaj wiadomość</button>
+                    </div>
+
+                    <!-- ważna informacja -->
+                    <div class="cpane" data-pane="ogloszenie" hidden>
+                        <label class="check" style="margin-bottom:14px"><input id="an-on" type="checkbox"> Pokazuj pasek na stronie</label>
+                        <div class="field">
+                            <label class="lbl" for="an-text">Treść</label>
+                            <textarea id="an-text" rows="2" maxlength="220" placeholder="Np. Dziś wyjątkowo stream o 18:00 – gramy GTA 6!"></textarea>
+                            <span class="count" id="an-count"></span>
+                        </div>
+                        <div class="row2">
+                            <div class="field">
+                                <label class="lbl" for="an-kind">Rodzaj</label>
+                                <select id="an-kind">
+                                    <option value="info">ℹ️ Informacja (kolor strony)</option>
+                                    <option value="wazne">⚠️ Ważne (żółty)</option>
+                                    <option value="pilne">🔴 Pilne (czerwony)</option>
+                                    <option value="live">🎮 Stream / wydarzenie (zielony)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label class="lbl" for="an-until">Pokazuj do (opcjonalnie)</label>
+                                <input id="an-until" type="datetime-local">
+                                <small>Po tym czasie pasek sam zniknie.</small>
+                            </div>
+                        </div>
+                        <div class="row2">
+                            <div class="field">
+                                <label class="lbl" for="an-link">Link (opcjonalnie)</label>
+                                <input id="an-link" type="url" maxlength="300" placeholder="https://…">
+                            </div>
+                            <div class="field">
+                                <label class="lbl" for="an-linktext">Napis na przycisku</label>
+                                <input id="an-linktext" type="text" maxlength="30" placeholder="Więcej →">
+                            </div>
+                        </div>
+                        <span class="lbl">Podgląd</span>
+                        <div id="an-preview" class="bar-preview"></div>
+                    </div>
+
+                    <!-- setup -->
+                    <div class="cpane" data-pane="setup" hidden>
+                        <div class="field">
+                            <label class="lbl" for="su-intro">Wstęp</label>
+                            <textarea id="su-intro" rows="2" maxlength="400"></textarea>
+                        </div>
+                        <span class="lbl">Sprzęt <small style="text-transform:none;letter-spacing:0;color:var(--dim)">– pozycje z tą samą kategorią są pokazywane razem</small></span>
+                        <div id="su-list" class="li-list"></div>
+                        <button id="su-add" type="button" class="btn btn-ghost btn-sm">+ Dodaj sprzęt</button>
+                    </div>
+
+                    <!-- faq -->
+                    <div class="cpane" data-pane="faq" hidden>
+                        <p class="panel-lead" style="margin-top:0">Pytania pokazują się na dole strony głównej. Pusta lista = sekcja jest ukryta.</p>
+                        <div id="fq-list" class="li-list"></div>
+                        <button id="fq-add" type="button" class="btn btn-ghost btn-sm">+ Dodaj pytanie</button>
+                    </div>
+
+                    <!-- współpraca -->
+                    <div class="cpane" data-pane="wspolpraca" hidden>
+                        <div class="field">
+                            <label class="lbl" for="ws-intro">Kilka słów o Tobie dla firm</label>
+                            <textarea id="ws-intro" rows="3" maxlength="600"></textarea>
+                        </div>
+                        <div class="field">
+                            <label class="lbl" for="ws-email">Mail do kontaktu</label>
+                            <input id="ws-email" type="email" maxlength="120">
+                        </div>
+                        <span class="lbl">Co oferujesz</span>
+                        <div id="ws-offers" class="li-list"></div>
+                        <button id="ws-offer-add" type="button" class="btn btn-ghost btn-sm">+ Dodaj</button>
+                        <span class="lbl" style="margin-top:20px">Kanały i liczby <small style="text-transform:none;letter-spacing:0;color:var(--dim)">– np. „Twitch” · „1 200 obserwujących”; puste się nie pokazują</small></span>
+                        <div id="ws-stats" class="li-list"></div>
+                        <button id="ws-stat-add" type="button" class="btn btn-ghost btn-sm">+ Dodaj kanał</button>
+                    </div>
+
+                    <!-- o mnie -->
+                    <div class="cpane" data-pane="o-mnie" hidden>
+                        <div class="field">
+                            <label class="lbl" for="om-text">Opis pod Twoim avatarem na stronie głównej</label>
+                            <textarea id="om-text" rows="5" maxlength="800" placeholder="Zostaw puste, żeby został obecny opis."></textarea>
+                            <span class="count" id="om-count"></span>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button id="ct-save" type="button" class="btn btn-primary">Zapisz</button>
+                        <a id="ct-view" class="btn btn-ghost" href="./" target="_blank" rel="noopener">Zobacz na stronie</a>
+                        <span id="ct-saved" class="saved-at"></span>
+                    </div>
+                </div>
+            </section>
+
             <!-- ===================== MOTYW ===================== -->
             <section class="hud panel wide" aria-labelledby="theme-title">
                 <div class="hud-in">
@@ -246,6 +393,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="config.js?v=20261102b"></script>
+    <script src="tresci.js?v=20261206a"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
@@ -534,6 +682,190 @@
             if (await saveDiscord({ webhook_url: null })) { $('dc-url').value = ''; toast('Ogłoszenia wyłączone'); }
         });
         // =====================================================================
+        // TREŚCI STRONY
+        // =====================================================================
+        const T = window.ZawloxTresci;
+        const CT_VIEW = { panel: './', ogloszenie: './', setup: 'setup.html', faq: './#faq', wspolpraca: 'wspolpraca.html', 'o-mnie': './' };
+        const CT_NAME = { panel: 'Strona główna', ogloszenie: 'Ważna informacja', setup: 'Mój setup', faq: 'FAQ', wspolpraca: 'Współpraca', 'o-mnie': 'O mnie' };
+        let content = {}, ctTab = 'panel';
+
+        // edytor listy: pola w wierszu, strzałki ↑ ↓ i usuwanie
+        function listEditor(box, fields, opts) {
+            const rows = [];
+            function draw() {
+                box.innerHTML = '';
+                if (!rows.length) box.innerHTML = '<p class="empty">Pusto – kliknij „+ Dodaj”.</p>';
+                rows.forEach((r, i) => {
+                    const row = document.createElement('div'); row.className = 'li-row';
+                    const f = document.createElement('div'); f.className = 'li-fields' + (opts && opts.cols ? ' cols' : '');
+                    if (opts && opts.cols) f.style.setProperty('--n', opts.cols);
+                    for (const fd of fields) {
+                        const l = document.createElement('label');
+                        l.textContent = fd.label;
+                        if (fd.full) l.style.gridColumn = '1 / -1';
+                        const inp = document.createElement(fd.area ? 'textarea' : 'input');
+                        if (fd.area) inp.rows = 2; else inp.type = 'text';
+                        inp.maxLength = fd.max || 120; inp.placeholder = fd.ph || '';
+                        inp.value = r[fd.k] || '';
+                        inp.addEventListener('input', () => { r[fd.k] = inp.value; });
+                        l.appendChild(inp); f.appendChild(l);
+                    }
+                    const tools = document.createElement('div'); tools.className = 'li-tools';
+                    const mk = (txt, title, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.title = title; if (cls) b.className = cls; b.addEventListener('click', fn); tools.appendChild(b); };
+                    mk('↑', 'W górę', () => { if (i > 0) { [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]]; draw(); } });
+                    mk('↓', 'W dół', () => { if (i < rows.length - 1) { [rows[i + 1], rows[i]] = [rows[i], rows[i + 1]]; draw(); } });
+                    mk('✕', 'Usuń', () => { rows.splice(i, 1); draw(); }, 'x');
+                    row.append(f, tools); box.appendChild(row);
+                });
+            }
+            return {
+                set(list) { rows.length = 0; (list || []).forEach(x => rows.push(typeof x === 'string' ? { v: x } : { ...x })); draw(); },
+                add() { const o = {}; fields.forEach(fd => o[fd.k] = ''); rows.push(o); draw(); const last = box.querySelector('.li-row:last-child input, .li-row:last-child textarea'); if (last) last.focus(); },
+                get() { return rows.map(r => { const o = {}; fields.forEach(fd => o[fd.k] = String(r[fd.k] || '').trim()); return o; }).filter(o => fields.filter(fd => fd.req).every(fd => o[fd.k])); }
+            };
+        }
+        const suList = listEditor($('su-list'), [
+            { k: 'cat', label: 'Kategoria', ph: 'np. Dźwięk', max: 40 },
+            { k: 'name', label: 'Nazwa', ph: 'np. SteelSeries Arctis Nova 7', max: 80, req: true },
+            { k: 'link', label: 'Link (opcjonalnie)', ph: 'https://…', max: 300 },
+            { k: 'desc', label: 'Opis', ph: 'Krótko, do czego służy', max: 200, full: true }
+        ], { cols: 3 });
+        const fqList = listEditor($('fq-list'), [
+            { k: 'q', label: 'Pytanie', max: 140, req: true },
+            { k: 'a', label: 'Odpowiedź', max: 600, area: true }
+        ]);
+        const wsOffers = listEditor($('ws-offers'), [{ k: 'v', label: 'Oferta', max: 140, req: true }]);
+        const wsStats = listEditor($('ws-stats'), [
+            { k: 'label', label: 'Kanał', ph: 'Twitch', max: 40, req: true },
+            { k: 'value', label: 'Liczba / opis', ph: '1 200 obserwujących', max: 40 },
+            { k: 'link', label: 'Link', ph: 'https://…', max: 300 }
+        ], { cols: 3 });
+        const pnItems = listEditor($('pn-items'), [{ k: 'v', label: 'Wiadomość', ph: 'np. Stream w piątek o 20:00 – gramy GTA 6!', max: 120, req: true }]);
+        $('pn-item-add').addEventListener('click', () => pnItems.add());
+        const PN_TILES = { zadania: '📜 Zadania dnia', top: '🏆 Top widzów', ankieta: '🗳️ Ankieta', discord: '💬 Discord', zyczenia: '🎮 Lista życzeń', postep: '⭐ Twój postęp' };
+        let pnTiles = [];
+        function pnDraw() {
+            const box = $('pn-tiles'); box.innerHTML = '';
+            pnTiles.forEach((t, i) => {
+                const row = document.createElement('div'); row.className = 'li-row';
+                const lab = document.createElement('label'); lab.className = 'check';
+                const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!t.on;
+                cb.addEventListener('change', () => { t.on = cb.checked; });
+                lab.append(cb, document.createTextNode(' ' + PN_TILES[t.id]));
+                const tools = document.createElement('div'); tools.className = 'li-tools'; tools.style.flexDirection = 'row';
+                const mk = (txt, title, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.title = title; b.addEventListener('click', fn); tools.appendChild(b); };
+                mk('↑', 'W górę', () => { if (i > 0) { [pnTiles[i - 1], pnTiles[i]] = [pnTiles[i], pnTiles[i - 1]]; pnDraw(); } });
+                mk('↓', 'W dół', () => { if (i < pnTiles.length - 1) { [pnTiles[i + 1], pnTiles[i]] = [pnTiles[i], pnTiles[i + 1]]; pnDraw(); } });
+                row.style.alignItems = 'center'; row.append(lab, tools); box.appendChild(row);
+            });
+        }
+        $('su-add').addEventListener('click', () => suList.add());
+        $('fq-add').addEventListener('click', () => fqList.add());
+        $('ws-offer-add').addEventListener('click', () => wsOffers.add());
+        $('ws-stat-add').addEventListener('click', () => wsStats.add());
+
+        // podgląd paska – ta sama funkcja co na stronie
+        function anPreview() {
+            const box = $('an-preview'); box.innerHTML = ''; T.ensureCss();
+            const text = $('an-text').value.trim();
+            $('an-count').textContent = $('an-text').value.length + ' / 220';
+            if (!text) { box.innerHTML = '<p class="empty">Wpisz treść, żeby zobaczyć podgląd.</p>'; return; }
+            const kinds = { info: ['ℹ️', 'rgba(var(--accent-rgb), 0.16)', 'var(--accent)'], wazne: ['⚠️', 'rgba(245,197,66,0.14)', '#f5c542'], pilne: ['🔴', 'rgba(255,77,94,0.16)', '#ff4d5e'], live: ['🎮', 'rgba(47,209,122,0.14)', '#2fd17a'] };
+            const k = kinds[$('an-kind').value] || kinds.info;
+            const bar = document.createElement('div'); bar.className = 'zt-bar';
+            bar.style.setProperty('--zt-bg', k[1]); bar.style.setProperty('--zt-line', k[2]);
+            bar.innerHTML = '<span class="zt-ic"></span><span class="zt-tx"></span>';
+            bar.querySelector('.zt-ic').textContent = k[0]; bar.querySelector('.zt-tx').textContent = text;
+            if (T.safeUrl($('an-link').value)) { const a = document.createElement('a'); a.className = 'zt-link'; a.href = '#'; a.textContent = $('an-linktext').value.trim() || 'Więcej →'; a.onclick = () => false; bar.appendChild(a); }
+            if (!$('an-on').checked) bar.style.opacity = '0.45';
+            box.appendChild(bar);
+        }
+        ['an-text', 'an-kind', 'an-link', 'an-linktext', 'an-on'].forEach(id => $(id).addEventListener('input', anPreview));
+        $('an-on').addEventListener('change', anPreview);
+        $('om-text').addEventListener('input', () => { $('om-count').textContent = $('om-text').value.length + ' / 800'; });
+
+        function toLocalInput(iso) { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+        function fillContent() {
+            const pn = content.panel || {};
+            const saved = Array.isArray(pn.tiles) ? pn.tiles.filter(t => t && PN_TILES[t.id]) : [];
+            pnTiles = saved.map(t => ({ id: t.id, on: !!t.on }));
+            Object.keys(PN_TILES).forEach(id => { if (!pnTiles.some(t => t.id === id)) pnTiles.push({ id, on: !saved.length }); });
+            pnDraw();
+            const tk = pn.ticker || {};
+            $('pn-tk-on').checked = tk.on !== false; $('pn-tk-auto').checked = tk.auto !== false;
+            pnItems.set(tk.items);
+            const a = content.ogloszenie || {};
+            $('an-on').checked = !!a.on; $('an-text').value = a.text || ''; $('an-kind').value = a.kind || 'info';
+            $('an-link').value = a.link || ''; $('an-linktext').value = a.link_text || ''; $('an-until').value = toLocalInput(a.until);
+            const su = content.setup || {}; $('su-intro').value = su.intro || ''; suList.set(su.items);
+            fqList.set((content.faq || {}).items);
+            const w = content.wspolpraca || {}; $('ws-intro').value = w.intro || ''; $('ws-email').value = w.email || '';
+            wsOffers.set(w.offers); wsStats.set(w.stats);
+            $('om-text').value = (content['o-mnie'] || {}).text || ''; $('om-count').textContent = $('om-text').value.length + ' / 800';
+            anPreview();
+        }
+
+        function collect(key) {
+            if (key === 'panel') return { tiles: pnTiles.map(t => ({ id: t.id, on: !!t.on })), ticker: { on: $('pn-tk-on').checked, auto: $('pn-tk-auto').checked, items: pnItems.get().map(o => o.v) } };
+            if (key === 'ogloszenie') {
+                const link = $('an-link').value.trim();
+                if (link && !T.safeUrl(link)) throw new Error('Link musi zaczynać się od https://');
+                const until = $('an-until').value ? new Date($('an-until').value).toISOString() : null;
+                return { on: $('an-on').checked, kind: $('an-kind').value, text: $('an-text').value.trim(), link, link_text: $('an-linktext').value.trim(), until };
+            }
+            if (key === 'setup') {
+                const items = suList.get();
+                if (items.some(i => i.link && !T.safeUrl(i.link))) throw new Error('Któryś link w sprzęcie nie zaczyna się od https://');
+                return { intro: $('su-intro').value.trim(), items };
+            }
+            if (key === 'faq') return { items: fqList.get() };
+            if (key === 'wspolpraca') {
+                const email = $('ws-email').value.trim();
+                if (email && !/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(email)) throw new Error('To nie wygląda na adres e-mail');
+                const stats = wsStats.get();
+                if (stats.some(i => i.link && !T.safeUrl(i.link))) throw new Error('Któryś link kanału nie zaczyna się od https://');
+                return { intro: $('ws-intro').value.trim(), email, offers: wsOffers.get().map(o => o.v), stats };
+            }
+            return { text: $('om-text').value.trim() };
+        }
+
+        function setCtTab(key) {
+            if (!CT_NAME[key]) key = 'panel';
+            ctTab = key;
+            document.querySelectorAll('.ctabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ct === key)));
+            document.querySelectorAll('.cpane').forEach(p => p.hidden = p.dataset.pane !== key);
+            $('ct-view').href = CT_VIEW[key];
+            $('ct-save').textContent = 'Zapisz: ' + CT_NAME[key];
+            const c = content[key]; $('ct-saved').textContent = c && c._updated ? 'zapisano ' + new Date(c._updated).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' }) : '';
+        }
+        document.querySelectorAll('.ctabs button').forEach(b => b.addEventListener('click', () => setCtTab(b.dataset.ct)));
+
+        async function loadContent() {
+            const { data, error } = await sb.from('site_content').select('key, data, updated_at');
+            if (error) { $('ct-missing').hidden = false; $('ct-save').disabled = true; return; }
+            content = {};
+            (data || []).forEach(r => { content[r.key] = { ...(r.data || {}), _updated: r.updated_at }; });
+            fillContent();
+            const m = location.hash.match(/^#tresci-([a-z-]+)/);
+            setCtTab(m ? m[1] : ctTab);
+            if (m) setTimeout(() => $('tresci').scrollIntoView({ behavior: 'smooth' }), 200);
+        }
+
+        $('ct-save').addEventListener('click', async () => {
+            let payload;
+            try { payload = collect(ctTab); } catch (e) { toast(e.message, true); return; }
+            const b = $('ct-save'); b.disabled = true;
+            const now = new Date().toISOString();
+            const { data, error } = await sb.from('site_content').update({ data: payload, updated_at: now }).eq('key', ctTab).select('key, data, updated_at');
+            b.disabled = false;
+            if (error || !data || !data.length) { toast('Nie udało się zapisać – tylko właściciel może zmieniać treści', true); return; }
+            content[ctTab] = { ...data[0].data, _updated: data[0].updated_at };
+            T.clearCache();
+            setCtTab(ctTab);
+            toast('Zapisano – widzowie zobaczą zmianę w ciągu minuty');
+        });
+        // =====================================================================
         // START
         // =====================================================================
         async function login() {
@@ -565,7 +897,7 @@
             }
             $('gate').hidden = true;
             $('settings').hidden = false;
-            await Promise.all([loadTheme(), loadColor(), loadPeople(), loadDiscord()]);
+            await Promise.all([loadContent(), loadTheme(), loadColor(), loadPeople(), loadDiscord()]);
         }
 
         if (!sb) {

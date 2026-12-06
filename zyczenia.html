@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="gry.css?v=20261102b">
+    <link rel="stylesheet" href="gry.css?v=20261206audyt">
     <script src="motywy/lista.js?v=20261102b"></script>
     <script src="motyw.js?v=20261102b"></script>
     <style>
@@ -50,7 +50,7 @@
         @media (max-width: 560px) { .wish { grid-template-columns: 26px minmax(0, 1fr); } .wish .side { grid-column: 1 / -1; justify-content: flex-start; } }
 
     </style>
-    <link rel="stylesheet" href="wyglad.css?v=20261206c">
+    <link rel="stylesheet" href="wyglad.css?v=20261206audyt">
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -95,7 +95,7 @@
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261206a"></script>
-    <script src="nawigacja.js?v=20261206a"></script>
+    <script src="nawigacja.js?v=20261206audyt"></script>
     <script src="aplikacja.js?v=20261206a"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
@@ -206,7 +206,7 @@
             if (!owner && status === 'rejected') status = 'open';
             renderAdd(); setTab(status);
         }
-        if (!sb) { $('list').innerHTML = '<li class="empty">Brak połączenia z bazą.</li>'; }
+        if (!sb) { $('list').innerHTML = '<li class="empty">Nie udało się wczytać listy. Sprawdź internet i spróbuj ponownie.<br><button type="button" class="btn btn-ghost btn-sm" onclick="location.reload()" style="margin-top:12px">Spróbuj ponownie</button></li>'; }
         else {
             sb.auth.getSession().then(({ data }) => start(data.session));
             sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => start(session), 0); });

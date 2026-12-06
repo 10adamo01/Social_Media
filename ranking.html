@@ -19,7 +19,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="gry.css?v=20261102b">
+    <link rel="stylesheet" href="gry.css?v=20261206audyt">
     <link rel="stylesheet" href="sklep/przedmioty.css?v=20261108b">
     <script src="motywy/lista.js?v=20261102b"></script>
     <script src="motyw.js?v=20261102b"></script>
@@ -118,7 +118,7 @@
             .filters { gap: 8px; }
         }
     </style>
-    <link rel="stylesheet" href="wyglad.css?v=20261206c">
+    <link rel="stylesheet" href="wyglad.css?v=20261206audyt">
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -187,7 +187,7 @@
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261206a"></script>
-    <script src="nawigacja.js?v=20261206a"></script>
+    <script src="nawigacja.js?v=20261206audyt"></script>
     <script src="aplikacja.js?v=20261206a"></script>
     <script src="punkty.js?v=20261108b"></script>
     <script src="sklep/wyglad.js?v=20261108b"></script>
@@ -360,7 +360,7 @@
         }
 
         syncButtons();
-        if (!sb) { $('rows').innerHTML = '<div class="empty">Brak połączenia z bazą.</div>'; }
+        if (!sb) { $('rows').innerHTML = '<div class="empty">Nie udało się wczytać rankingu. Sprawdź internet i spróbuj ponownie.<br><button type="button" class="btn btn-ghost btn-sm" onclick="location.reload()" style="margin-top:12px">Spróbuj ponownie</button></div>'; }
         else {
             P.ladder($('ladder'), null);
             sb.auth.getSession().then(({ data }) => { user = data.session ? data.session.user : null; load(); loadLadder(); loadHall(); });

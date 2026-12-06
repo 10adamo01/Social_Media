@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="gry.css?v=20261102b">
+    <link rel="stylesheet" href="gry.css?v=20261206audyt">
     <link rel="stylesheet" href="sklep/przedmioty.css?v=20261108b">
     <script src="motywy/lista.js?v=20261102b"></script>
     <script src="motyw.js?v=20261102b"></script>
@@ -185,7 +185,7 @@
             .panel .hud-in { padding: 18px; }
         }
     </style>
-    <link rel="stylesheet" href="wyglad.css?v=20261206c">
+    <link rel="stylesheet" href="wyglad.css?v=20261206audyt">
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -337,7 +337,7 @@
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261206a"></script>
-    <script src="nawigacja.js?v=20261206a"></script>
+    <script src="nawigacja.js?v=20261206audyt"></script>
     <script src="aplikacja.js?v=20261206a"></script>
     <script src="gry-lista.js?v=20261102b"></script>
     <script src="punkty.js?v=20261108b"></script>
@@ -685,7 +685,7 @@
             renderRecords(user); renderHistory(); renderTop(); loadQuests();
         }
 
-        if (!sb) gate('Brak połączenia z bazą', 'Nie udało się wczytać konfiguracji strony.');
+        if (!sb) gate('Nie udało się połączyć', 'Coś poszło nie tak przy ładowaniu. Sprawdź internet i spróbuj ponownie.', (() => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary'; b.textContent = 'Spróbuj ponownie'; b.onclick = () => location.reload(); return b; })());
         else {
             renderHow();
             $('logout').addEventListener('click', async () => { await sb.auth.signOut(); location.href = './'; });

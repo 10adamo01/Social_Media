@@ -38,11 +38,14 @@
         'padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(14,14,16,.92);' +
         '-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line,#27272a)}' +
         '.zn-tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;' +
-        'font:700 11px/1 Inter,system-ui,sans-serif;color:var(--dim,#71717a);text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+        'font:700 11px/1 Inter,system-ui,sans-serif;color:var(--muted,#adadb8);text-decoration:none;-webkit-tap-highlight-color:transparent}' +
         '.zn-tabbar a[aria-current="page"]{color:var(--accent-2,#a970ff)}' +
         '.zn-tabbar svg{width:22px;height:22px;fill:currentColor}' +
         '.zn-tabbar img{width:24px;height:24px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px currentColor}' +
         'body.zn-has-tabbar{padding-bottom:calc(64px + env(safe-area-inset-bottom))}' +
+        /* linki „Wróć do…” u góry dublują dolny pasek – na telefonie je chowamy */
+        'body.zn-has-tabbar .top>.back{display:none}' +
+        'body.zn-has-tabbar .top:not(:has(>:not(.back))){display:none}' +
         'body.zn-has-tabbar .toast.show{bottom:calc(78px + env(safe-area-inset-bottom))}' +
         '}';
 

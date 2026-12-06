@@ -6,6 +6,12 @@
     <title>Ustawienia | Zawlox</title>
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#0e0e10">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="ikony/ikona-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Zawlox">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 0h52v52L52 64H0V12z' fill='%230e0e10' stroke='%23d4d4d8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23a970ff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -108,6 +114,18 @@
         .bar-preview .zt-bar { margin: 0; }
         .saved-at { font-size: 12px; color: var(--dim); align-self: center; }
         @media (max-width: 700px) { .row2, .li-fields.cols { grid-template-columns: 1fr; } }
+
+        /* ---------- powiadomienia ---------- */
+        .pu-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+        .pu-stat { padding: 12px 14px; background: var(--surface-2); }
+        .pu-stat b { display: block; font-family: var(--font-display); font-weight: 900; font-size: 30px; line-height: 1; }
+        .pu-stat small { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+        .pu-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; }
+        .pu-log { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+        .pu-log li { padding: 9px 12px; background: var(--surface-2); font-size: 13px; }
+        .pu-log li b { display: block; color: var(--text); }
+        .pu-log li small { color: var(--dim); }
+        @media (max-width: 760px) { .pu-grid { grid-template-columns: 1fr; } .pu-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .wide { grid-column: 1 / -1; }
         .dc-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 22px; }
         .lbl { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2); }
@@ -130,7 +148,7 @@
             .swatch { font-size: 11px; }
         }
     </style>
-    <link rel="stylesheet" href="wyglad.css?v=20261206a">
+    <link rel="stylesheet" href="wyglad.css?v=20261206b">
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -279,6 +297,41 @@
                         <button id="ct-save" type="button" class="btn btn-primary">Zapisz</button>
                         <a id="ct-view" class="btn btn-ghost" href="./" target="_blank" rel="noopener">Zobacz na stronie</a>
                         <span id="ct-saved" class="saved-at"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== POWIADOMIENIA ===================== -->
+            <section id="powiadomienia" class="hud panel wide" aria-labelledby="pu-title">
+                <div class="hud-in">
+                    <h2 id="pu-title" class="panel-title">Powiadomienia na telefon <small id="pu-state"></small></h2>
+                    <p class="panel-lead">Widzowie włączają je dzwonkiem 🔔 na stronie głównej (na iPhonie po dodaniu strony do ekranu początkowego). Ty możesz wysłać im własny komunikat – trafi do osób, które zaznaczyły „Ogłoszenia”.</p>
+                    <p id="pu-missing" class="warn" hidden>Powiadomienia nie są jeszcze włączone w bazie – napisz „dodaj to”, a uruchomię je razem z funkcją wysyłki.</p>
+                    <div class="pu-stats">
+                        <div class="pu-stat"><b id="pu-total">–</b><small>wszystkie telefony</small></div>
+                        <div class="pu-stat"><b id="pu-live">–</b><small>🔴 start streama</small></div>
+                        <div class="pu-stat"><b id="pu-ankiety">–</b><small>🗳️ ankiety</small></div>
+                        <div class="pu-stat"><b id="pu-ogloszenia">–</b><small>📣 ogłoszenia</small></div>
+                    </div>
+                    <div class="pu-grid">
+                        <div>
+                            <span class="lbl">Wyślij własne powiadomienie</span>
+                            <div class="field"><input id="pu-t" type="text" maxlength="80" placeholder="Tytuł, np. Dziś stream o 18:00!"></div>
+                            <div class="field"><textarea id="pu-b" rows="2" maxlength="200" placeholder="Treść, np. Gramy GTA 6 – wbijajcie!"></textarea></div>
+                            <div class="field"><input id="pu-u" type="url" maxlength="300" placeholder="Link po kliknięciu (opcjonalnie, domyślnie zawlox.pl)"></div>
+                            <div class="actions" style="margin-top:6px">
+                                <button id="pu-send" type="button" class="btn btn-primary">Wyślij do wszystkich</button>
+                                <button id="pu-test" type="button" class="btn btn-ghost">Wyślij próbę do mnie</button>
+                            </div>
+                            <p class="panel-lead" style="margin:10px 0 0;font-size:12.5px">„Próba” trafia tylko na Twoje telefony – włącz najpierw powiadomienia dzwonkiem na stronie głównej, będąc zalogowanym.</p>
+                        </div>
+                        <div>
+                            <span class="lbl">Automatyczne</span>
+                            <label class="check" style="margin-bottom:8px"><input id="pu-auto-live" type="checkbox"> 🔴 Gdy zaczynam streama (Twitch/Kick)</label>
+                            <label class="check" style="margin-bottom:16px"><input id="pu-auto-ank" type="checkbox"> 🗳️ Gdy dodam nową ankietę</label>
+                            <span class="lbl">Ostatnio wysłane</span>
+                            <ul id="pu-log" class="pu-log"></ul>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -866,6 +919,60 @@
             toast('Zapisano – widzowie zobaczą zmianę w ciągu minuty');
         });
         // =====================================================================
+        // POWIADOMIENIA NA TELEFON
+        // =====================================================================
+        const FN_URL = (cfg.supabaseUrl || '') + '/functions/v1/powiadomienia';
+        const TOPIC_NAME = { live: '🔴 stream', ankiety: '🗳️ ankieta', ogloszenia: '📣 ogłoszenie', test: '🧪 próba' };
+        async function loadPush() {
+            const { data, error } = await sb.rpc('push_stats');
+            if (error) { $('pu-missing').hidden = false; document.querySelectorAll('#powiadomienia button, #powiadomienia input, #powiadomienia textarea').forEach(x => x.disabled = true); return; }
+            ['total', 'live', 'ankiety', 'ogloszenia'].forEach(k => { $('pu-' + k).textContent = data[k]; });
+            $('pu-state').textContent = data.mine ? `· Twoje telefony: ${data.mine}` : '· nie masz włączonych na swoim telefonie';
+            $('pu-auto-live').checked = !data.auto || data.auto.live !== false;
+            $('pu-auto-ank').checked = !data.auto || data.auto.ankiety !== false;
+            const ul = $('pu-log'); ul.innerHTML = '';
+            (data.log || []).forEach(l => {
+                const li = document.createElement('li');
+                li.innerHTML = '<b></b><small></small>';
+                li.querySelector('b').textContent = l.title;
+                li.querySelector('small').textContent = `${TOPIC_NAME[l.topic] || l.topic} · ${new Date(l.created_at).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })} · dostarczono ${l.sent}` + (l.failed ? `, nieudane ${l.failed}` : '');
+                ul.appendChild(li);
+            });
+            if (!ul.children.length) ul.innerHTML = '<li class="empty">Jeszcze nic nie wysłano.</li>';
+        }
+        async function saveAuto() {
+            const { error } = await sb.rpc('set_push_auto', { p_live: $('pu-auto-live').checked, p_ankiety: $('pu-auto-ank').checked });
+            toast(error ? 'Nie udało się zapisać' : 'Zapisano automatyczne powiadomienia', !!error);
+        }
+        $('pu-auto-live').addEventListener('change', saveAuto);
+        $('pu-auto-ank').addEventListener('change', saveAuto);
+        async function pushSend(type, btn) {
+            const title = $('pu-t').value.trim();
+            if (!title) { toast('Wpisz tytuł powiadomienia', true); return; }
+            const url = $('pu-u').value.trim();
+            if (url && !T.safeUrl(url)) { toast('Link musi zaczynać się od https://', true); return; }
+            btn.disabled = true;
+            try {
+                const { data: s } = await sb.auth.getSession();
+                const r = await fetch(FN_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + (s.session && s.session.access_token) },
+                    body: JSON.stringify({ type, title, body: $('pu-b').value.trim(), url }) });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(d.error || r.status);
+                toast(type === 'test' ? (d.sent ? 'Próba wysłana – sprawdź telefon' : 'Brak Twoich telefonów – włącz powiadomienia dzwonkiem na stronie głównej') : `Wysłano do ${d.sent} ${d.sent === 1 ? 'telefonu' : 'telefonów'}`);
+                if (type !== 'test') { $('pu-t').value = ''; $('pu-b').value = ''; $('pu-u').value = ''; }
+                loadPush();
+            } catch (e) { toast('Nie udało się wysłać powiadomienia', true); }
+            btn.disabled = false;
+        }
+        let puArmed = false, puT;
+        $('pu-send').addEventListener('click', () => {
+            const b = $('pu-send');
+            if (!puArmed) { puArmed = true; b.textContent = 'Na pewno? Wyślij'; puT = setTimeout(() => { puArmed = false; b.textContent = 'Wyślij do wszystkich'; }, 4000); return; }
+            clearTimeout(puT); puArmed = false; b.textContent = 'Wyślij do wszystkich';
+            pushSend('custom', b);
+        });
+        $('pu-test').addEventListener('click', () => pushSend('test', $('pu-test')));
+        // =====================================================================
         // START
         // =====================================================================
         async function login() {
@@ -897,7 +1004,7 @@
             }
             $('gate').hidden = true;
             $('settings').hidden = false;
-            await Promise.all([loadContent(), loadTheme(), loadColor(), loadPeople(), loadDiscord()]);
+            await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord()]);
         }
 
         if (!sb) {

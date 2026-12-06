@@ -23,6 +23,12 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://zawlox.pl/podglad.png">
     <meta name="theme-color" content="#0e0e10">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="ikony/ikona-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Zawlox">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 0h52v52L52 64H0V12z' fill='%230e0e10' stroke='%23d4d4d8' stroke-width='4'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' font-size='38' fill='%23ffffff'%3EZ%3C/text%3E%3C/svg%3E">
 
@@ -284,6 +290,34 @@
             .tk-lbl { padding: 0 10px; font-size: 13px; }
         }
 
+
+        /* ---------- sociale: zwarty rząd pod nagłówkiem ---------- */
+        .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        section.sociale-compact { margin-top: 26px; }
+        .sociale-compact .links-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+        .sociale-compact .tile { --cut: 12px; }
+        .sociale-compact .tile .hud-in { gap: 10px; padding: 12px 12px 12px 12px; }
+        .sociale-compact .tile-icon { width: 36px; height: 36px; border-radius: 9px; font-size: 18px; }
+        .sociale-compact .tile-icon svg { width: 19px; height: 19px; }
+        .sociale-compact .tile-name { font-size: 18px; }
+        .sociale-compact .tile-desc, .sociale-compact .tile-bg-icon, .sociale-compact .tile-arrow { display: none; }
+        .sociale-compact .tile-stat { margin-top: 3px; font-size: 10px; }
+        .sociale-compact + section { margin-top: 18px; }
+        #punkty .game-teaser > .hud-in { grid-template-columns: 1fr; }
+        #punkty .game-text .note { max-width: 70ch; }
+        #punkty .pts-rules { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+        .faq-head .plate { margin-bottom: 0; }
+        .dt-loginlink { margin-top: auto; align-self: flex-start; padding: 0; border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--accent-2); cursor: pointer; text-align: left; }
+        .contact .note .more-link { display: block; margin-top: 8px; text-align: left; }
+        .dt-loginlink:hover { text-decoration: underline; }
+        .dt-avs { display: flex; margin-top: 2px; }
+        .dt-avs img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #121217; margin-right: -6px; background: #26262c; }
+        @media (max-width: 1000px) { .sociale-compact .links-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 760px) { .topnav-links { display: none !important; } .topnav .nav-auth { margin-left: auto; } }   /* na telefonie nawigację przejmuje dolny pasek */
+        @media (max-width: 560px) {
+            .sociale-compact .links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .sociale-compact .tile-name { font-size: 16px; }
+        }
         /* ---------- FAQ, stopka, „co przegapiłeś” ---------- */
         .faq-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
         .faq-title { margin: 0; font-family: var(--font-display, 'Barlow Condensed', sans-serif); font-weight: 900; font-size: 30px; text-transform: uppercase; }
@@ -1124,7 +1158,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="wyglad.css?v=20261206a">
+    <link rel="stylesheet" href="wyglad.css?v=20261206b">
 </head>
 <body>
 
@@ -1236,96 +1270,9 @@
             </div>
         </header>
 
-        <!-- ===================== TERAZ: STREAM ALBO NAJNOWSZY FILM ===================== -->
-        <section id="teraz" aria-label="Teraz na kanale" data-reveal>
-            <div id="dash" class="dash">
-                <div class="dash-hero">
-                <div id="hero" class="hud hero">
-                    <div class="hud-in">
-                        <div id="hero-media" class="hero-media skeleton"></div>
-                        <div id="hero-chat" class="hero-chat" hidden></div>
-                        <div class="hero-body">
-                            <span id="hero-chip" class="status-chip"><span class="dot"></span> Sprawdzam status…</span>
-                            <h2 id="hero-title" class="hero-title"><span class="skeleton" style="display:block;height:30px;width:85%"></span></h2>
-                            <div id="hero-meta" class="hero-meta"></div>
-                            <p id="hero-sub" class="hero-sub"></p>
-                            <div id="hero-actions" class="hero-actions"></div>
-                            <p id="hero-pts" class="hero-pts" hidden></p>
-                        </div>
-                    </div>
-                </div>
-                </div>
-                <div class="dash-side">
-                    <div id="dash-edit" class="dash-edit"></div>
-                    <div id="dash-tiles" class="dash-tiles" aria-label="Na skróty"></div>
-                </div>
-            </div>
-            <div id="ticker" class="ticker" hidden>
-                <span id="ticker-lbl" class="tk-lbl">NA BIEŻĄCO</span>
-                <div class="tk-view"><div id="ticker-track" class="tk-track"></div></div>
-            </div>
-        </section>
-
-        <!-- ===================== GŁOSOWANIE ===================== -->
-        <section id="glosowanie" aria-labelledby="poll-title" hidden>
-            <div class="hud is-silver plate" data-reveal style="max-width: 420px;">
-                <div class="hud-in">
-                    <span class="plate-icon"><svg class="ic" aria-hidden="true"><use href="#i-poll"/></svg></span>
-                    <h2 id="poll-title" class="plate-title"><span class="tx">Głosowanie</span></h2>
-                </div>
-            </div>
-            <div class="hud poll" data-reveal style="--d: .1s">
-                <div class="hud-in">
-                    <div id="poll-list" class="poll-list" aria-live="polite"></div>
-                    <div id="poll-foot" class="poll-foot"></div>
-
-                    <!-- Panel tworzenia ankiet – widoczny tylko dla administratora (baza i tak blokuje innych) -->
-                    <div id="poll-admin" class="poll-admin" hidden>
-                        <div class="admin-head">
-                            <h3 class="admin-title">Nowa ankieta</h3>
-                            <span class="admin-badge">Panel administratora</span>
-                        </div>
-                        <form id="poll-form" class="poll-form" novalidate>
-                            <label class="field">
-                                <span>Pytanie</span>
-                                <input id="pf-question" type="text" maxlength="140" placeholder="W co gramy na następnym streamie?" required>
-                            </label>
-                            <div class="field">
-                                <span>Odpowiedzi (2–6)</span>
-                                <div id="pf-options" class="pf-options"></div>
-                                <button id="pf-add" type="button" class="btn btn-ghost btn-xs">+ Dodaj odpowiedź</button>
-                            </div>
-                            <label class="field field-inline">
-                                <span>Czas trwania</span>
-                                <select id="pf-duration">
-                                    <option value="0">Bez limitu (zamykasz ręcznie)</option>
-                                    <option value="1">1 godzina</option>
-                                    <option value="3">3 godziny</option>
-                                    <option value="24" selected>24 godziny</option>
-                                    <option value="72">3 dni</option>
-                                    <option value="168">7 dni</option>
-                                </select>
-                            </label>
-                            <p id="pf-error" class="pf-error" role="alert"></p>
-                            <button id="pf-submit" type="submit" class="btn btn-primary">Opublikuj ankietę</button>
-                        </form>
-                        <div class="admin-head" style="margin-top: 26px;">
-                            <h3 class="admin-title">Twoje ankiety</h3>
-                        </div>
-                        <ul id="admin-polls" class="admin-polls"></ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================== SOCIALE ===================== -->
-        <section id="sociale" aria-labelledby="links-title">
-            <div class="hud is-silver plate" data-reveal style="max-width: 420px;">
-                <div class="hud-in">
-                    <span class="plate-icon"><svg class="ic" aria-hidden="true"><use href="#i-hashtag"/></svg></span>
-                    <h2 id="links-title" class="plate-title"><span class="tx">Sociale</span></h2>
-                </div>
-            </div>
+        <!-- ===================== SOCIALE (zwarty rząd pod nagłówkiem) ===================== -->
+        <section id="sociale" class="sociale-compact" aria-labelledby="links-title">
+            <h2 id="links-title" class="visually-hidden">Sociale</h2>
 
             <nav class="links-grid" aria-label="Moje media społecznościowe">
 
@@ -1419,6 +1366,90 @@
             </nav>
         </section>
 
+        <!-- ===================== TERAZ: STREAM ALBO NAJNOWSZY FILM ===================== -->
+        <section id="teraz" aria-label="Teraz na kanale" data-reveal>
+            <div id="dash" class="dash">
+                <div class="dash-hero">
+                <div id="hero" class="hud hero">
+                    <div class="hud-in">
+                        <div id="hero-media" class="hero-media skeleton"></div>
+                        <div id="hero-chat" class="hero-chat" hidden></div>
+                        <div class="hero-body">
+                            <span id="hero-chip" class="status-chip"><span class="dot"></span> Sprawdzam status…</span>
+                            <h2 id="hero-title" class="hero-title"><span class="skeleton" style="display:block;height:30px;width:85%"></span></h2>
+                            <div id="hero-meta" class="hero-meta"></div>
+                            <p id="hero-sub" class="hero-sub"></p>
+                            <div id="hero-actions" class="hero-actions"></div>
+                            <p id="hero-pts" class="hero-pts" hidden></p>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                <div class="dash-side">
+                    <div id="dash-edit" class="dash-edit"></div>
+                    <div id="dash-tiles" class="dash-tiles" aria-label="Na skróty"></div>
+                </div>
+            </div>
+            <div id="ticker" class="ticker" hidden>
+                <span id="ticker-lbl" class="tk-lbl">NA BIEŻĄCO</span>
+                <div class="tk-view"><div id="ticker-track" class="tk-track"></div></div>
+            </div>
+        </section>
+
+        <!-- ===================== GŁOSOWANIE ===================== -->
+        <section id="glosowanie" aria-labelledby="poll-title" hidden>
+            <div class="hud is-silver plate" data-reveal style="max-width: 420px;">
+                <div class="hud-in">
+                    <span class="plate-icon"><svg class="ic" aria-hidden="true"><use href="#i-poll"/></svg></span>
+                    <h2 id="poll-title" class="plate-title"><span class="tx">Głosowanie</span></h2>
+                </div>
+            </div>
+            <div class="hud poll" data-reveal style="--d: .1s">
+                <div class="hud-in">
+                    <div id="poll-list" class="poll-list" aria-live="polite"></div>
+                    <div id="poll-foot" class="poll-foot"></div>
+
+                    <!-- Panel tworzenia ankiet – widoczny tylko dla administratora (baza i tak blokuje innych) -->
+                    <div id="poll-admin" class="poll-admin" hidden>
+                        <div class="admin-head">
+                            <h3 class="admin-title">Nowa ankieta</h3>
+                            <span class="admin-badge">Panel administratora</span>
+                        </div>
+                        <form id="poll-form" class="poll-form" novalidate>
+                            <label class="field">
+                                <span>Pytanie</span>
+                                <input id="pf-question" type="text" maxlength="140" placeholder="W co gramy na następnym streamie?" required>
+                            </label>
+                            <div class="field">
+                                <span>Odpowiedzi (2–6)</span>
+                                <div id="pf-options" class="pf-options"></div>
+                                <button id="pf-add" type="button" class="btn btn-ghost btn-xs">+ Dodaj odpowiedź</button>
+                            </div>
+                            <label class="field field-inline">
+                                <span>Czas trwania</span>
+                                <select id="pf-duration">
+                                    <option value="0">Bez limitu (zamykasz ręcznie)</option>
+                                    <option value="1">1 godzina</option>
+                                    <option value="3">3 godziny</option>
+                                    <option value="24" selected>24 godziny</option>
+                                    <option value="72">3 dni</option>
+                                    <option value="168">7 dni</option>
+                                </select>
+                            </label>
+                            <p id="pf-error" class="pf-error" role="alert"></p>
+                            <button id="pf-submit" type="submit" class="btn btn-primary">Opublikuj ankietę</button>
+                        </form>
+                        <div class="admin-head" style="margin-top: 26px;">
+                            <h3 class="admin-title">Twoje ankiety</h3>
+                        </div>
+                        <ul id="admin-polls" class="admin-polls"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== SOCIALE ===================== -->
+
         <!-- ===================== DISCORD NA ŻYWO (widżet serwera) ===================== -->
         <section id="discord" aria-labelledby="dc-title" hidden>
             <div class="hud is-silver plate" data-reveal style="max-width: 420px;">
@@ -1509,11 +1540,6 @@
                         <ol id="pts-ranks" class="pts-ranks"></ol>
                         <div id="pts-cta" class="pts-cta"></div>
                     </div>
-                    <div class="game-board pts-side">
-                        <p class="game-board-title">Top widzów</p>
-                        <p class="note" style="margin:0">Aktualna czołówka jest w kafelku na górze strony.</p>
-                        <a class="btn btn-ghost btn-sm" href="ranking.html">Pełny ranking →</a>
-                    </div>
                     <div hidden><ol id="pts-board" class="home-board" aria-live="polite"><li class="home-empty">Ranking wkrótce</li></ol></div>
                     </div>
                 </div>
@@ -1576,7 +1602,12 @@
         <!-- ===================== FAQ (treść z Ustawień) ===================== -->
         <section id="faq" aria-labelledby="faq-title" hidden>
             <div class="faq-head">
-                <h2 id="faq-title" class="faq-title">Najczęstsze pytania</h2>
+                <div class="hud is-silver plate">
+                    <div class="hud-in">
+                        <span class="plate-icon" aria-hidden="true">?</span>
+                        <h2 id="faq-title" class="plate-title">Najczęstsze pytania</h2>
+                    </div>
+                </div>
                 <span id="faq-edit"></span>
             </div>
             <div id="faq-list" class="faq-list"></div>
@@ -1617,6 +1648,7 @@
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261206a"></script>
     <script src="nawigacja.js?v=20261206a"></script>
+    <script src="aplikacja.js?v=20261206a"></script>
     <script>
     // =====================================================================
     // TREŚCI Z USTAWIEŃ: FAQ i „O mnie”
@@ -1734,7 +1766,7 @@
     <script src="sklep/wyglad.js?v=20261108b"></script>
     <!-- Biblioteka Supabase: logowanie Discord + głosowanie -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="panel.js?v=20261206a"></script>
+    <script src="panel.js?v=20261206b"></script>
     <script>
         // =====================================================================
         // USTAWIENIA – tu zmieniasz linki i nazwy
@@ -2059,7 +2091,8 @@
                 const busyNames = channels.filter(c => inVoice.some(m => m.channel_id === c.id)).map(c => `${c.name} (${inVoice.filter(m => m.channel_id === c.id).length})`);
                 document.dispatchEvent(new CustomEvent('zawlox-discord', { detail: {
                     online: typeof d.presence_count === 'number' ? d.presence_count : members.length,
-                    voice: busyNames.slice(0, 2).join(', ')
+                    voice: busyNames.slice(0, 2).join(', '),
+                    avatars: members.filter(m => m.avatar_url).slice(0, 7).map(m => ({ url: m.avatar_url, name: m.username || '' }))
                 } }));
                 $('dc-voice-count').textContent = inVoice.length ? ` · ${inVoice.length} na głosowych` : '';
                 const voice = $('dc-voice');
@@ -2125,7 +2158,7 @@
                     const d = await r.json();
                     const key = JSON.stringify([d.presence_count, (d.members || []).map(m => [m.id, m.status, m.channel_id, m.game && m.game.name, m.self_mute])]);
                     if (key !== lastKey) { lastKey = key; render(d); }
-                    if (section.hidden) { section.hidden = false; revealScan(); }
+                    // pełna sekcja Discorda jest ukryta – dane trafiają do kafelka na górze
                 } catch (e) {
                     if (!lastKey) section.hidden = true;   // widżet wyłączony – sekcji po prostu nie ma
                 }
@@ -2939,7 +2972,7 @@
             // ---------- widok ----------
             function render() {
                 const vis = visiblePolls();
-                const show = vis.length > 0 || isAdmin;
+                const show = polls.some(isActive) || isAdmin;      // po zakończeniu ankieta zostaje tylko w historii kafelka
                 section.hidden = !show;
                 $('nav-poll').hidden = !show;
                 $('nav-menu-poll').hidden = !show;

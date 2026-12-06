@@ -19,7 +19,7 @@
         zadania:  { k: 'Zadania dnia',  ico: '📜', href: 'profil.html#zadania', more: 'Profil' },
         top:      { k: 'Top widzów',    ico: '🏆', href: 'ranking.html',        more: 'Ranking' },
         ankieta:  { k: 'Ankieta',       ico: '🗳️', href: '#glosowanie',         more: 'Głosuj' },
-        discord:  { k: 'Discord',       ico: '💬', href: '#discord',            more: 'Kto jest' },
+        discord:  { k: 'Discord',       ico: '💬', href: 'https://discord.gg/GgkJnQAcsa', more: 'Dołącz', ext: true },
         zyczenia: { k: 'Lista życzeń',  ico: '🎮', href: 'zyczenia.html',       more: 'Zagłosuj' },
         postep:   { k: 'Twój postęp',   ico: '⭐', href: 'profil.html',         more: 'Profil' }
     };
@@ -38,7 +38,7 @@
     }
     function bar(pct) { var b = el('div', 'dt-bar'); var i = el('i'); i.style.width = Math.max(0, Math.min(100, pct)) + '%'; b.appendChild(i); return b; }
     function loginBtn(text) {
-        var b = el('button', 'btn btn-discord btn-sm dt-login', text || 'Zaloguj przez Discord');
+        var b = el('button', 'dt-loginlink', (text || 'Zaloguj się') + ' →');
         b.type = 'button';
         b.addEventListener('click', function () { var n = document.getElementById('nav-login'); if (n) n.click(); });
         return b;
@@ -58,6 +58,7 @@
             var head = el('div', 'dt-head');
             var k = el('span', 'dt-k'); k.textContent = d.ico + ' ' + d.k;
             var more = el('a', 'dt-more', d.more + ' →'); more.href = d.href;
+            if (d.ext) { more.target = '_blank'; more.rel = 'noopener noreferrer'; }
             head.append(k, more);
             var body = el('div', 'dt-body');
             inn.append(head, body); a.appendChild(inn); grid.appendChild(a);
@@ -78,7 +79,7 @@
             b.innerHTML = '';
             if (!state.user) {
                 b.appendChild(el('p', 'dt-txt', 'Codziennie 3 zadania za punkty i skrzynka za komplet.'));
-                b.appendChild(loginBtn());
+                b.appendChild(loginBtn('Zaloguj się, żeby je dostać'));
                 return;
             }
             if (!state.quests) { b.appendChild(el('p', 'dt-txt dt-dim', 'Wczytuję zadania…')); return; }
@@ -97,6 +98,8 @@
             var d = state.polls;
             if (!d) { b.appendChild(el('p', 'dt-txt dt-dim', 'Sprawdzam ankiety…')); return; }
             var p = (d.polls || [])[0];
+            var more = b.parentNode.querySelector('.dt-more');
+            if (more) { more.textContent = p ? 'Głosuj →' : 'Lista życzeń →'; more.href = p ? '#glosowanie' : 'zyczenia.html'; }
             if (!p) {
                 b.appendChild(el('p', 'dt-txt', 'Teraz nie ma ankiety.'));
                 var a = el('a', 'dt-link', 'Zaproponuj grę na stream →'); a.href = 'zyczenia.html'; b.appendChild(a);
@@ -123,6 +126,11 @@
             }
             var big = el('p', 'dt-num'); big.append(document.createTextNode(nf.format(d.online) + ' '), el('small', null, 'online'));
             b.appendChild(big);
+            if (d.avatars && d.avatars.length) {
+                var avs = el('div', 'dt-avs');
+                d.avatars.forEach(function (a) { var i = el('img'); i.src = a.url; i.alt = ''; i.title = a.name; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; avs.appendChild(i); });
+                b.appendChild(avs);
+            }
             b.appendChild(el('p', 'dt-txt', d.voice ? '🔊 ' + d.voice : 'Nikt teraz nie gada – wbij pierwszy!'));
         },
         zyczenia: function (b) {
@@ -139,7 +147,7 @@
             b.innerHTML = '';
             if (!state.user) {
                 b.appendChild(el('p', 'dt-txt', 'Zbieraj punkty za oglądanie, gry i ankiety. Wydawaj je w Sklepiku.'));
-                b.appendChild(loginBtn('Zacznij zbierać'));
+                b.appendChild(loginBtn('Zaloguj się i zacznij zbierać'));
                 return;
             }
             var p = state.profile;

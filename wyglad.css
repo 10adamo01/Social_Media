@@ -6,12 +6,12 @@
    wyglądają jak dotąd. Wyłączenie: usuń linijkę z wyglad.css w <head>.
    ===================================================================== */
 :root[data-motyw="domyslny"], :root:not([data-motyw]) {
-    --glass-in: linear-gradient(160deg, rgba(36, 36, 46, 0.68) 0%, rgba(16, 16, 22, 0.64) 100%);
+    --glass-in: linear-gradient(160deg, rgba(34, 34, 40, 0.70) 0%, rgba(15, 15, 19, 0.66) 100%);
     --glass-sheen: radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, 0.07), transparent 55%);
     --glass-blur: blur(18px) saturate(150%);
     /* krawędzie kart: jasna u góry, w środku odrobina akcentu */
-    --steel: linear-gradient(155deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.09) 30%, rgba(var(--accent-rgb), 0.30) 68%, rgba(255, 255, 255, 0.05) 100%);
-    --silver: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(220, 220, 232, 0.50) 26%, rgba(var(--accent-rgb), 0.55) 64%, rgba(255, 255, 255, 0.18) 100%);
+    --steel: linear-gradient(155deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.07) 34%, rgba(255, 255, 255, 0.04) 70%, rgba(255, 255, 255, 0.10) 100%);
+    --silver: linear-gradient(155deg, rgba(255, 255, 255, 0.85) 0%, rgba(210, 210, 220, 0.42) 30%, rgba(255, 255, 255, 0.10) 70%, rgba(255, 255, 255, 0.22) 100%);
     --surface-2: rgba(255, 255, 255, 0.055);
     --line: rgba(255, 255, 255, 0.11);
 }
@@ -25,7 +25,7 @@
 }
 :root[data-motyw="domyslny"] .bg-glow::before, :root[data-motyw="domyslny"] .bg-glow::after,
 :root:not([data-motyw]) .bg-glow::before, :root:not([data-motyw]) .bg-glow::after {
-    content: ''; position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.42; pointer-events: none;
+    content: ''; position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.30; pointer-events: none;
 }
 :root[data-motyw="domyslny"] .bg-glow::before, :root:not([data-motyw]) .bg-glow::before {
     width: 46vmax; height: 46vmax; left: -12vmax; top: 18vh;
@@ -57,7 +57,7 @@
     background: rgba(16, 16, 22, 0.86) !important;
 }
 /* najechanie na klikalne karty – krawędź się rozjaśnia */
-:root[data-motyw="domyslny"] a.hud:hover, :root[data-motyw="domyslny"] .tile:hover, :root[data-motyw="domyslny"] .dtile:hover,
+:root[data-motyw="domyslny"] a.hud:not(.tile):hover, :root[data-motyw="domyslny"] .dtile:hover,
 :root[data-motyw="domyslny"] .media-card:hover {
     background: linear-gradient(155deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 32%, rgba(var(--accent-rgb), 0.65) 70%, rgba(255, 255, 255, 0.10) 100%);
 }
@@ -122,3 +122,33 @@
     :root[data-motyw="domyslny"] { --glass-blur: blur(10px) saturate(140%); }
     :root[data-motyw="domyslny"] .bg-glow::before, :root[data-motyw="domyslny"] .bg-glow::after { filter: blur(50px); }
 }
+
+/* ---------- lżejsze nagłówki sekcji (zamiast ciężkich plakietek) ---------- */
+:root[data-motyw="domyslny"] .plate, :root:not([data-motyw]) .plate {
+    background: none !important; clip-path: none; padding: 0; max-width: none !important; margin-bottom: 16px;
+}
+:root[data-motyw="domyslny"] .plate > .hud-in, :root:not([data-motyw]) .plate > .hud-in {
+    background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; clip-path: none; padding: 0; gap: 12px;
+}
+:root[data-motyw="domyslny"] .plate-icon, :root:not([data-motyw]) .plate-icon {
+    width: 34px; height: 34px; border-radius: 9px; font-size: 17px; font-weight: 800;
+    background: rgba(var(--accent-rgb), 0.16); color: var(--accent-2);
+    box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.38);
+}
+:root[data-motyw="domyslny"] .plate-icon .ic, :root:not([data-motyw]) .plate-icon .ic { width: 17px; height: 17px; }
+:root[data-motyw="domyslny"] .plate-title, :root:not([data-motyw]) .plate-title { font-size: clamp(26px, 3vw, 32px); }
+
+/* ---------- elementy, które były płaskie: komunikaty, FAQ, wiersze ---------- */
+:root[data-motyw="domyslny"] .panel-msg, :root:not([data-motyw]) .panel-msg {
+    background: var(--glass-sheen), var(--glass-in) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+:root[data-motyw="domyslny"] .faq-list details, :root:not([data-motyw]) .faq-list details {
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+:root[data-motyw="domyslny"] .faq-list details[open], :root:not([data-motyw]) .faq-list details[open] { background: rgba(255, 255, 255, 0.07); }

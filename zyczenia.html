@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="gry.css?v=20261102b">
+    <link rel="stylesheet" href="gry.css?v=20261209a">
     <script src="motywy/lista.js?v=20261209a"></script>
     <script src="motyw.js?v=20261209a"></script>
     <style>
@@ -209,7 +209,7 @@
             if (!owner && status === 'rejected') status = 'open';
             renderAdd(); setTab(status);
         }
-        if (!sb) { $('list').innerHTML = '<li class="empty">Brak połączenia z bazą.</li>'; }
+        if (!sb) { $('list').innerHTML = '<li class="empty">Nie udało się wczytać listy. Sprawdź internet i spróbuj ponownie.<br><button type="button" class="btn btn-ghost btn-sm" onclick="location.reload()" style="margin-top:12px">Spróbuj ponownie</button></li>'; }
         else {
             sb.auth.getSession().then(({ data }) => start(data.session));
             sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => start(session), 0); });

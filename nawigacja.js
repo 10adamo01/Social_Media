@@ -106,6 +106,12 @@
         '.zm-acts .ic,.zm-acts svg{width:18px!important;height:18px!important}',
         '.zm-acts .za-bell-dot{right:5px;top:5px}',
         '.zm-close{display:none}',
+        '.zm-online{display:flex;align-items:center;gap:8px;margin:0 4px 6px;padding:7px 10px;border-radius:12px;background:var(--zm-card,rgba(255,255,255,.05));font-size:13px;font-weight:600;color:var(--muted,#a1a1aa)}',
+        '.zm-online[hidden]{display:none}',
+        '.zm-dot{width:8px;height:8px;border-radius:50%;background:#30d158;box-shadow:0 0 0 3px rgba(48,209,88,.18);flex-shrink:0}',
+        '.zm-on-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+        '.zm-avs{display:flex}.zm-avs img,.zm-avs span{width:22px;height:22px;border-radius:50%;object-fit:cover;margin-left:-6px;box-shadow:0 0 0 2px var(--glass-strong,#1a1a20);background:linear-gradient(135deg,#5865f2,var(--accent,#9147ff));color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}',
+        '.zm-avs > :first-child{margin-left:0}',
         '.zm-groups{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}',
         '.zm-groups::-webkit-scrollbar{display:none}',
         '.zm-gname{font-size:12px;font-weight:600;color:var(--muted,#a1a1aa);padding:10px 10px 4px}',
@@ -170,6 +176,7 @@
         var path = location.pathname, h = '';
         h += '<div class="zm-head"><a class="zm-logo" href="./"><span class="zm-mark">Z</span>Zawlox</a><span class="zm-live">LIVE</span>' +
              '<div class="zm-acts"></div><button type="button" class="zm-close" aria-label="Zamknij menu">' + ic('close') + '</button></div>';
+        h += '<div class="zm-online" hidden><span class="zm-dot" aria-hidden="true"></span><span class="zm-on-t"></span><span class="zm-avs" aria-hidden="true"></span></div>';
         h += '<div class="zm-groups">';
         GROUPS.forEach(function (g) {
             h += '<div class="zm-gname">' + g[0] + '</div>';
@@ -274,6 +281,11 @@
             bell.addEventListener('click', function () { if (window.ZawloxApp && window.ZawloxApp.open) { setOpen(false); window.ZawloxApp.open(); } else toast('Powiadomienia działają na stronie głównej'); });
             sub.appendChild(bell);
             sub.appendChild(row('a', 'palette', 'Motywy strony', 'profil.html#motywy'));
+            if (window.ZawloxNaZywo) {
+                var vis = row('button', 'user', window.ZawloxNaZywo.hidden() ? 'Pokazuj mnie online' : 'Nie pokazuj mnie online');
+                vis.addEventListener('click', function () { window.ZawloxNaZywo.setHidden(!window.ZawloxNaZywo.hidden()); lastKey = null; render(); });
+                sub.appendChild(vis);
+            }
             if (prof && prof.role === 'owner') sub.appendChild(row('a', 'crown', 'Panel właściciela', 'ustawienia.html'));
             var out = row('button', 'out', 'Wyloguj się'); out.classList.add('zm-out');
             out.addEventListener('click', logout);
@@ -366,6 +378,23 @@
         upd();
     }
 
+    // ---------- kto jest teraz na stronie ----------
+    function osoby(n) { var d = n % 10, s = n % 100; return n === 1 ? 'osoba' : (d >= 2 && d <= 4 && (s < 12 || s > 14) ? 'osoby' : 'osób'); }
+    function online(o) {
+        var box = side && side.querySelector('.zm-online');
+        if (!box || !o) return;
+        box.hidden = !o.count;
+        box.querySelector('.zm-on-t').textContent = o.count + ' ' + osoby(o.count) + ' na stronie';
+        box.title = o.users.length ? 'Zalogowani: ' + o.users.map(function (u) { return u.name; }).join(', ') : '';
+        var avs = box.querySelector('.zm-avs'); avs.innerHTML = '';
+        o.users.slice(0, 5).forEach(function (u) {
+            var a;
+            if (u.av) { a = document.createElement('img'); a.src = u.av; a.alt = ''; a.referrerPolicy = 'no-referrer'; a.loading = 'lazy'; }
+            else { a = document.createElement('span'); a.textContent = (u.name || '?').charAt(0).toUpperCase(); }
+            avs.appendChild(a);
+        });
+    }
+
     // ---------- start ----------
     function init() {
         if (document.getElementById('zm-side')) return;
@@ -384,6 +413,7 @@
         document.addEventListener('zawlox-auth', function () { setTimeout(function () { loadProfile(true); }, 300); });
         document.addEventListener('zawlox-points-changed', function () { setTimeout(function () { loadProfile(true); }, 300); });
         document.addEventListener('zawlox-tryb', function () { render(); });
+        document.addEventListener('zawlox-online', function (e) { online(e.detail); });
         document.addEventListener('zawlox-motyw', function () { render(); });
     }
     if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);

@@ -243,6 +243,12 @@
     if (hero) { new MutationObserver(syncLive).observe(hero, { attributes: true, attributeFilter: ['class'] }); syncLive(); }
     build(DEFAULT);
     ticker.load();
+    // zmiany na żywo (nazywo.js): lista życzeń i treści z Ustawień
+    document.addEventListener('zawlox-rt', function (e) {
+        var ev = e.detail && e.detail.event;
+        if (ev === 'zyczenia') rest('rpc/list_wishes', { p_status: 'open' }).then(function (rows) { state.wishes = rows || []; rerender('zyczenia'); ticker.refresh(); });
+        if (ev === 'tresci' && window.ZawloxTresci) { window.ZawloxTresci.clearCache(); ticker.load(); }
+    });
     // pasek przesuwa się tylko, gdy jest widoczny na ekranie
     (function () {
         var box = document.getElementById('ticker');

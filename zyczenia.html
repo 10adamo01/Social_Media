@@ -96,6 +96,7 @@
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
     <script src="nawigacja.js?v=20261209a"></script>
+    <script src="nazywo.js?v=20261209a"></script>
     <script src="aplikacja.js?v=20261209a"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
@@ -193,6 +194,8 @@
             load();
         }
         document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.st)));
+        // ktoś dodał grę albo zagłosował – lista odświeża się sama
+        let rtT; document.addEventListener('zawlox-rt', e => { if (e.detail.event === 'zyczenia') { clearTimeout(rtT); rtT = setTimeout(load, 400); } });
 
         let startedFor;
         async function start(session) {

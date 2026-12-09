@@ -174,6 +174,11 @@ window.ZawloxTresci = (function () {
     function init() {
         if (inObs()) return;
         load().then(function (d) { renderBar(d.ogloszenie); });
+        document.addEventListener('zawlox-rt', function (e) {
+            if (!e.detail || e.detail.event !== 'tresci' || (e.detail.payload || {}).key !== 'ogloszenie') return;
+            clearCache();
+            load(true).then(function (d) { var old = document.querySelector('.zt-bar'); if (old) old.remove(); renderBar(d.ogloszenie); });
+        });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 

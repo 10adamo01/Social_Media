@@ -1614,6 +1614,7 @@
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
     <script src="nawigacja.js?v=20261209a"></script>
+    <script src="nazywo.js?v=20261209a"></script>
     <script src="aplikacja.js?v=20261209a"></script>
     <script>
     // =====================================================================
@@ -1734,7 +1735,7 @@
     <script src="sklep/wyglad.js?v=20261108b"></script>
     <!-- Biblioteka Supabase: logowanie Discord + głosowanie -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="panel.js?v=20261206c"></script>
+    <script src="panel.js?v=20261209a"></script>
     <script>
         // =====================================================================
         // USTAWIENIA – tu zmieniasz linki i nazwy
@@ -3085,6 +3086,14 @@
                         await checkAdmin(); await loadPolls();
                     }, 0);
                 });
+                // zmiany na żywo (nazywo.js): nowy głos albo nowa/zamknięta ankieta
+                let rtPoll;
+                document.addEventListener('zawlox-rt', (e) => {
+                    const ev = e.detail.event;
+                    if (ev !== 'ankieta' && ev !== 'ankiety') return;
+                    clearTimeout(rtPoll);
+                    rtPoll = setTimeout(() => { if (ev === 'ankiety') loadPolls(); else refreshResults(); }, 300 + Math.random() * 700);
+                });
                 // wyniki odświeżają się same, gdy sekcja jest na ekranie
                 setInterval(() => {
                     if (document.hidden || section.hidden) return;
@@ -3218,6 +3227,7 @@
             }
 
             // ---------- ranking ----------
+            let rtTop; document.addEventListener('zawlox-rt', (e) => { if (e.detail.event === 'top') { clearTimeout(rtTop); rtTop = setTimeout(loadBoard, 500 + Math.random() * 1500); } });
             async function loadBoard() {
                 const board = $('pts-board');
                 if (!sb) return;

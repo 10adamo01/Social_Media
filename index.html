@@ -515,6 +515,7 @@
         /* Czat Twitcha obok streama (tylko podczas transmisji) */
         .hero-chat { grid-area: chat; position: relative; min-height: 0; background: #0e0e10; border-left: 1px solid var(--line); }
         .hero-chat iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .hero-chat .cz { position: absolute; inset: 0; }
         .hero.has-chat .hud-in {
             grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
             grid-template-areas: "media chat" "body body";
@@ -1613,6 +1614,7 @@
     <!-- Ustawienia rankingu i lista minigierek (wspólne z grami) -->
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
+    <script src="czat.js?v=20261209a"></script>
     <script src="nawigacja.js?v=20261209a"></script>
     <script src="nazywo.js?v=20261209a"></script>
     <script src="aplikacja.js?v=20261209a"></script>
@@ -2137,6 +2139,9 @@
         })();
 
         let heroKey = '';
+        // ustawienia wspólnego czatu (Ustawienia → Strona główna)
+        let czatInst = null, czatCfg = { on: true };
+        if (window.ZawloxTresci) window.ZawloxTresci.load().then(d => { czatCfg = Object.assign({ on: true }, ((d.panel || {}).czat) || {}); });
         function renderHero() {
             const { status, latestVideo } = heroState;
             if (!status) return;
@@ -2156,8 +2161,13 @@
                     heroKey = key;
                     media.classList.remove('skeleton');
                     const chatBox = $('hero-chat');
-                    // Czat Twitcha da się osadzić na stronie; Kick na to nie pozwala – wtedy jest przycisk
-                    if (!isKick && canEmbed && location.hostname) {
+                    // wspólny czat Twitch + Kick (czat.js, włączany w Ustawieniach); inaczej – sam czat Twitcha
+                    if (czatInst) { czatInst.destroy(); czatInst = null; }
+                    if (window.ZawloxCzat && czatCfg.on !== false && !(window.ZawloxTresci && window.ZawloxTresci.inObs())) {
+                        chatBox.hidden = false;
+                        hero.classList.add('has-chat');
+                        czatInst = window.ZawloxCzat.mount(chatBox, { twitch: TWITCH_USER, kick: KICK_USER, kickRoom: czatCfg.kick_id });
+                    } else if (!isKick && canEmbed && location.hostname) {
                         chatBox.innerHTML = `<iframe src="https://www.twitch.tv/embed/${TWITCH_USER}/chat?parent=${encodeURIComponent(location.hostname)}&darkpopout" title="Czat streama"></iframe>`;
                         chatBox.hidden = false;
                         hero.classList.add('has-chat');
@@ -2197,6 +2207,7 @@
 
             // --- OFFLINE: najnowszy film ---
             hero.classList.remove('is-live', 'has-chat');
+            if (czatInst) { czatInst.destroy(); czatInst = null; }
             if (!$('hero-chat').hidden) { $('hero-chat').innerHTML = ''; $('hero-chat').hidden = true; }
             chip.className = 'status-chip';
             chip.innerHTML = '<span class="dot"></span> Stream offline';

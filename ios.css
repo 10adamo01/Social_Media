@@ -178,6 +178,10 @@
 :root:is([data-motyw="domyslny"], :not([data-motyw])) .ticker .tk-lbl { border-radius: 99px; margin: 6px; padding: 0 14px; font-family: var(--font-body); font-weight: 700; font-size: 13px; letter-spacing: 0; text-transform: none; }
 :root:is([data-motyw="domyslny"], :not([data-motyw])) .ticker { height: 50px; border-radius: 99px; corner-shape: round; }
 
+/* ---------- czat obok streama ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .hero-chat { background: var(--surface-2) !important; border-left-color: var(--line) !important; }
+@media (max-width: 900px) { :root:is([data-motyw="domyslny"], :not([data-motyw])) .hero-chat { min-height: 360px; } }
+
 /* ---------- strona główna: duży napis ZAWLOX zostaje w innych motywach ---------- */
 :root:is([data-motyw="domyslny"], :not([data-motyw])) #mega { display: none; }
 :root:is([data-motyw="domyslny"], :not([data-motyw])) .profile { padding-top: 28px; }

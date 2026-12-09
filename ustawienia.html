@@ -211,6 +211,13 @@
                         <span class="lbl" style="margin-top:20px">Pasek „Na bieżąco” pod panelem</span>
                         <label class="check" style="margin-bottom:8px"><input id="pn-tk-on" type="checkbox"> Pokazuj pasek</label>
                         <label class="check" style="margin-bottom:14px"><input id="pn-tk-auto" type="checkbox"> Automatyczne wiadomości: lider rankingu, ankieta, lista życzeń, nowi widzowie i rekordy</label>
+                        <span class="lbl">Czat podczas streama</span>
+                        <label class="check" style="margin-bottom:8px"><input id="pn-cz-on" type="checkbox"> Wspólny czat Twitch + Kick obok streama (tylko podgląd – pisze się na Twitchu/Kicku)</label>
+                        <div class="field" style="max-width:420px">
+                            <label class="lbl" for="pn-cz-kick">Numer czatu Kick (zwykle niepotrzebny)</label>
+                            <input id="pn-cz-kick" type="text" inputmode="numeric" maxlength="12" placeholder="strona znajdzie go sama">
+                            <small style="color:var(--dim)">Gdy przy czacie Kick świeci się na czerwono: otwórz kick.com/api/v2/channels/zawlox, znajdź <b>"chatroom":{"id":</b> i wpisz tutaj tę liczbę.</small>
+                        </div>
                         <span class="lbl">Twoje wiadomości w pasku <small style="text-transform:none;letter-spacing:0;color:var(--dim)">– pokazują się jako pierwsze</small></span>
                         <div id="pn-items" class="li-list"></div>
                         <button id="pn-item-add" type="button" class="btn btn-ghost btn-sm">+ Dodaj wiadomość</button>
@@ -923,6 +930,7 @@
             pnDraw();
             const tk = pn.ticker || {};
             $('pn-tk-on').checked = tk.on !== false; $('pn-tk-auto').checked = tk.auto !== false;
+            const cz = pn.czat || {}; $('pn-cz-on').checked = cz.on !== false; $('pn-cz-kick').value = cz.kick_id || '';
             pnItems.set(tk.items);
             const a = content.ogloszenie || {};
             $('an-on').checked = !!a.on; $('an-text').value = a.text || ''; $('an-kind').value = a.kind || 'info';
@@ -938,7 +946,11 @@
         }
 
         function collect(key) {
-            if (key === 'panel') return { tiles: pnTiles.map(t => ({ id: t.id, on: !!t.on })), ticker: { on: $('pn-tk-on').checked, auto: $('pn-tk-auto').checked, items: pnItems.get().map(o => o.v) } };
+            if (key === 'panel') {
+                const kid = $('pn-cz-kick').value.trim();
+                if (kid && !/^\d{1,12}$/.test(kid)) throw new Error('Numer czatu Kick to same cyfry');
+                return { tiles: pnTiles.map(t => ({ id: t.id, on: !!t.on })), ticker: { on: $('pn-tk-on').checked, auto: $('pn-tk-auto').checked, items: pnItems.get().map(o => o.v) }, czat: { on: $('pn-cz-on').checked, kick_id: kid } };
+            }
             if (key === 'ogloszenie') {
                 const link = $('an-link').value.trim();
                 if (link && !T.safeUrl(link)) throw new Error('Link musi zaczynać się od https://');

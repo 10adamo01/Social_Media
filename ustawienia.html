@@ -102,6 +102,12 @@
         .field small, .count { font-size: 12px; color: var(--dim); }
         .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
         .li-list { display: grid; gap: 8px; margin-bottom: 10px; }
+        .img-pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 2px 0 14px; }
+        .li-row .img-pick { margin: 0; }
+        .img-pick .ip-prev { width: 72px; height: 72px; flex-shrink: 0; display: grid; place-items: center; border-radius: 12px; background: var(--surface-2); color: var(--dim); font-size: 11px; text-align: center; overflow: hidden; }
+        .img-pick .ip-prev img { width: 100%; height: 100%; object-fit: cover; }
+        .img-pick .ip-msg { font-size: 12px; color: var(--muted); }
+        .img-pick input[type=file] { display: none; }
         .li-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 10px; background: #18181c; box-shadow: inset 3px 0 0 var(--line); }
         .li-fields { display: grid; gap: 6px; }
         .li-fields.cols { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
@@ -244,6 +250,8 @@
                                 <input id="an-linktext" type="text" maxlength="30" placeholder="Więcej →">
                             </div>
                         </div>
+                        <span class="lbl">Obrazek przy komunikacie (opcjonalnie)</span>
+                        <div id="an-img" class="img-slot"></div>
                         <span class="lbl">Podgląd</span>
                         <div id="an-preview" class="bar-preview"></div>
                     </div>
@@ -276,6 +284,8 @@
                             <label class="lbl" for="ws-email">Mail do kontaktu</label>
                             <input id="ws-email" type="email" maxlength="120">
                         </div>
+                        <span class="lbl">Zdjęcie lub baner na górze strony (opcjonalnie)</span>
+                        <div id="ws-img" class="img-slot"></div>
                         <span class="lbl">Co oferujesz</span>
                         <div id="ws-offers" class="li-list"></div>
                         <button id="ws-offer-add" type="button" class="btn btn-ghost btn-sm">+ Dodaj</button>
@@ -291,6 +301,8 @@
                             <textarea id="om-text" rows="5" maxlength="800" placeholder="Zostaw puste, żeby został obecny opis."></textarea>
                             <span class="count" id="om-count"></span>
                         </div>
+                        <span class="lbl">Zdjęcie obok opisu (opcjonalnie)</span>
+                        <div id="om-img" class="img-slot"></div>
                     </div>
 
                     <div class="actions">
@@ -450,7 +462,7 @@
     <script src="nawigacja.js?v=20261209a"></script>
 
     <script src="aplikacja.js?v=20261209a"></script>
-    <script src="tresci.js?v=20261206a"></script>
+    <script src="tresci.js?v=20261209a"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
@@ -765,6 +777,37 @@
         const CT_NAME = { panel: 'Strona główna', ogloszenie: 'Ważna informacja', setup: 'Mój setup', faq: 'FAQ', wspolpraca: 'Współpraca', 'o-mnie': 'O mnie' };
         let content = {}, ctTab = 'panel';
 
+        // wybór zdjęcia: zmniejsza, wysyła do magazynu „strona” i zapamiętuje adres (zapis treści – przyciskiem „Zapisz”)
+        function imgPicker(folder, get, set) {
+            const w = document.createElement('div'); w.className = 'img-pick';
+            const prev = document.createElement('div'); prev.className = 'ip-prev';
+            const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*';
+            const add = document.createElement('button'); add.type = 'button'; add.className = 'btn btn-ghost btn-sm';
+            const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-ghost btn-sm'; del.textContent = 'Usuń zdjęcie';
+            const msg = document.createElement('span'); msg.className = 'ip-msg';
+            function draw() {
+                prev.innerHTML = '';
+                const im = T.img(get(), '', 'Podgląd zdjęcia');
+                if (im) prev.appendChild(im); else prev.textContent = 'brak zdjęcia';
+                add.textContent = im ? 'Zmień zdjęcie' : '+ Dodaj zdjęcie';
+                del.hidden = !im;
+            }
+            add.addEventListener('click', () => file.click());
+            del.addEventListener('click', () => { set(''); msg.textContent = 'Usunięte – kliknij „Zapisz”'; draw(); });
+            file.addEventListener('change', async () => {
+                const f = file.files && file.files[0]; file.value = '';
+                if (!f) return;
+                add.disabled = true; msg.textContent = 'Wysyłam…';
+                try { set(await T.upload(sb, f, folder)); msg.textContent = 'Gotowe – kliknij „Zapisz”, żeby pokazać na stronie'; }
+                catch (e) { msg.textContent = e.message || 'Nie udało się'; toast(e.message || 'Nie udało się wysłać zdjęcia', true); }
+                add.disabled = false; draw();
+            });
+            w.append(prev, add, del, file, msg); draw();
+            return w;
+        }
+        const slots = {};
+        function slot(id, folder) { const box = $(id); if (!box) return; slots[id] = ''; box.innerHTML = ''; const p = imgPicker(folder, () => slots[id], v => { slots[id] = v; if (id === 'an-img') anPreview(); }); box.appendChild(p); box._redraw = () => { box.innerHTML = ''; box.appendChild(imgPicker(folder, () => slots[id], v => { slots[id] = v; if (id === 'an-img') anPreview(); })); }; }
+
         // edytor listy: pola w wierszu, strzałki ↑ ↓ i usuwanie
         function listEditor(box, fields, opts) {
             const rows = [];
@@ -776,6 +819,11 @@
                     const f = document.createElement('div'); f.className = 'li-fields' + (opts && opts.cols ? ' cols' : '');
                     if (opts && opts.cols) f.style.setProperty('--n', opts.cols);
                     for (const fd of fields) {
+                        if (fd.img) {
+                            const l = document.createElement('div'); l.style.gridColumn = '1 / -1';
+                            l.appendChild(imgPicker(fd.img, () => r[fd.k], v => { r[fd.k] = v; }));
+                            f.appendChild(l); continue;
+                        }
                         const l = document.createElement('label');
                         l.textContent = fd.label;
                         if (fd.full) l.style.gridColumn = '1 / -1';
@@ -797,14 +845,15 @@
             return {
                 set(list) { rows.length = 0; (list || []).forEach(x => rows.push(typeof x === 'string' ? { v: x } : { ...x })); draw(); },
                 add() { const o = {}; fields.forEach(fd => o[fd.k] = ''); rows.push(o); draw(); const last = box.querySelector('.li-row:last-child input, .li-row:last-child textarea'); if (last) last.focus(); },
-                get() { return rows.map(r => { const o = {}; fields.forEach(fd => o[fd.k] = String(r[fd.k] || '').trim()); return o; }).filter(o => fields.filter(fd => fd.req).every(fd => o[fd.k])); }
+                get() { return rows.map(r => { const o = {}; fields.forEach(fd => { o[fd.k] = String(r[fd.k] || '').trim(); if (fd.img && !T.imgUrl(o[fd.k])) o[fd.k] = ''; }); return o; }).filter(o => fields.filter(fd => fd.req).every(fd => o[fd.k])); }
             };
         }
         const suList = listEditor($('su-list'), [
             { k: 'cat', label: 'Kategoria', ph: 'np. Dźwięk', max: 40 },
             { k: 'name', label: 'Nazwa', ph: 'np. SteelSeries Arctis Nova 7', max: 80, req: true },
             { k: 'link', label: 'Link (opcjonalnie)', ph: 'https://…', max: 300 },
-            { k: 'desc', label: 'Opis', ph: 'Krótko, do czego służy', max: 200, full: true }
+            { k: 'desc', label: 'Opis', ph: 'Krótko, do czego służy', max: 200, full: true },
+            { k: 'img', label: 'Zdjęcie', img: 'setup' }
         ], { cols: 3 });
         const fqList = listEditor($('fq-list'), [
             { k: 'q', label: 'Pytanie', max: 140, req: true },
@@ -835,6 +884,7 @@
                 row.style.alignItems = 'center'; row.append(lab, tools); box.appendChild(row);
             });
         }
+        slot('an-img', 'ogloszenie'); slot('ws-img', 'wspolpraca'); slot('om-img', 'o-mnie');
         $('su-add').addEventListener('click', () => suList.add());
         $('fq-add').addEventListener('click', () => fqList.add());
         $('ws-offer-add').addEventListener('click', () => wsOffers.add());
@@ -852,6 +902,7 @@
             bar.style.setProperty('--zt-bg', k[1]); bar.style.setProperty('--zt-line', k[2]);
             bar.innerHTML = '<span class="zt-ic"></span><span class="zt-tx"></span>';
             bar.querySelector('.zt-ic').textContent = k[0]; bar.querySelector('.zt-tx').textContent = text;
+            const pic = T.img(slots['an-img'], 'zt-img'); if (pic) bar.insertBefore(pic, bar.firstChild);
             if (T.safeUrl($('an-link').value)) { const a = document.createElement('a'); a.className = 'zt-link'; a.href = '#'; a.textContent = $('an-linktext').value.trim() || 'Więcej →'; a.onclick = () => false; bar.appendChild(a); }
             if (!$('an-on').checked) bar.style.opacity = '0.45';
             box.appendChild(bar);
@@ -879,6 +930,8 @@
             const w = content.wspolpraca || {}; $('ws-intro').value = w.intro || ''; $('ws-email').value = w.email || '';
             wsOffers.set(w.offers); wsStats.set(w.stats);
             $('om-text').value = (content['o-mnie'] || {}).text || ''; $('om-count').textContent = $('om-text').value.length + ' / 800';
+            slots['an-img'] = T.imgUrl(a.img); slots['ws-img'] = T.imgUrl(w.img); slots['om-img'] = T.imgUrl((content['o-mnie'] || {}).img);
+            ['an-img', 'ws-img', 'om-img'].forEach(id => $(id)._redraw && $(id)._redraw());
             anPreview();
         }
 
@@ -888,7 +941,7 @@
                 const link = $('an-link').value.trim();
                 if (link && !T.safeUrl(link)) throw new Error('Link musi zaczynać się od https://');
                 const until = $('an-until').value ? new Date($('an-until').value).toISOString() : null;
-                return { on: $('an-on').checked, kind: $('an-kind').value, text: $('an-text').value.trim(), link, link_text: $('an-linktext').value.trim(), until };
+                return { on: $('an-on').checked, kind: $('an-kind').value, text: $('an-text').value.trim(), link, link_text: $('an-linktext').value.trim(), until, img: T.imgUrl(slots['an-img']) };
             }
             if (key === 'setup') {
                 const items = suList.get();
@@ -901,9 +954,9 @@
                 if (email && !/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(email)) throw new Error('To nie wygląda na adres e-mail');
                 const stats = wsStats.get();
                 if (stats.some(i => i.link && !T.safeUrl(i.link))) throw new Error('Któryś link kanału nie zaczyna się od https://');
-                return { intro: $('ws-intro').value.trim(), email, offers: wsOffers.get().map(o => o.v), stats };
+                return { intro: $('ws-intro').value.trim(), email, offers: wsOffers.get().map(o => o.v), stats, img: T.imgUrl(slots['ws-img']) };
             }
-            return { text: $('om-text').value.trim() };
+            return { text: $('om-text').value.trim(), img: T.imgUrl(slots['om-img']) };
         }
 
         function setCtTab(key) {

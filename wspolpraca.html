@@ -27,6 +27,7 @@
         .edit-slot:empty { display: none; }
         .empty { padding: 16px; font-size: 14px; color: var(--dim); text-align: center; background: var(--surface-2); }
 
+        .ws-ban { display: block; width: 100%; max-height: 340px; aspect-ratio: 21 / 9; object-fit: cover; margin: 0 0 18px; border-radius: 14px 22px 14px 22px; corner-shape: superellipse(0.15) round superellipse(0.15) round; }
         .intro { margin: 0; max-width: 70ch; font-size: 16px; line-height: 1.65; color: var(--muted); }
         .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 22px 0; }
         .stat { display: grid; gap: 4px; padding: 16px 18px; background: var(--surface-2); text-decoration: none; color: inherit; }
@@ -94,7 +95,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="config.js?v=20261102b"></script>
-    <script src="tresci.js?v=20261206a"></script>
+    <script src="tresci.js?v=20261209a"></script>
     <script src="nawigacja.js?v=20261209a"></script>
     <script src="aplikacja.js?v=20261209a"></script>
     <script>
@@ -106,6 +107,7 @@
         T.load().then(d => {
             const w = d.wspolpraca || {};
             $('intro').textContent = w.intro || '';
+            const ban = T.img(w.img, 'ws-ban', 'Zawlox'); if (ban) $('intro').before(ban);
             const stats = (w.stats || []).filter(s => s && String(s.label || '').trim() && (String(s.value || '').trim() || T.safeUrl(s.link)));
             const sb = $('stats'); sb.hidden = !stats.length;
             for (const s of stats) {

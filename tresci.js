@@ -22,6 +22,57 @@ window.ZawloxTresci = (function () {
         catch (e) { return ''; }
     }
 
+    // zdjęcia z panelu: tylko z własnego magazynu Supabase (folder „strona”), nic z zewnątrz
+    var IMG_BASE = (cfg.supabaseUrl || '').replace(/\/$/, '') + '/storage/v1/object/public/strona/';
+    function imgUrl(u) {
+        u = String(u || '').trim();
+        if (!u || !cfg.supabaseUrl || u.indexOf(IMG_BASE) !== 0) return '';
+        var rest = u.slice(IMG_BASE.length);
+        return /^[a-z0-9-]+\/[A-Za-z0-9._-]+\.(webp|jpe?g|png|gif)$/.test(rest) ? u : '';
+    }
+    function img(u, cls, alt) {
+        var src = imgUrl(u); if (!src) return null;
+        var i = document.createElement('img'); i.src = src; i.alt = alt || ''; i.loading = 'lazy'; i.decoding = 'async';
+        if (cls) i.className = cls;
+        return i;
+    }
+
+    // wgrywanie (tylko Ustawienia – zapis i tak sprawdza baza: może tylko właściciel)
+    // zdjęcie jest zmniejszane do 1600 px i zapisywane jako WebP/JPEG, żeby strona ładowała się szybko
+    function compress(file, max) {
+        max = max || 1600;
+        return new Promise(function (ok, bad) {
+            if (!file || !/^image\/(png|jpe?g|webp|gif|heic|heif)$/i.test(file.type || '')) return bad(new Error('To nie jest zdjęcie (JPG, PNG, WebP)'));
+            if (file.size > 25 * 1024 * 1024) return bad(new Error('Zdjęcie jest za duże (max 25 MB)'));
+            var url = URL.createObjectURL(file), im = new Image();
+            im.onload = function () {
+                var sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+                var c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(im.naturalWidth * sc)); c.height = Math.max(1, Math.round(im.naturalHeight * sc));
+                c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url);
+                c.toBlob(function (b) {
+                    if (b && b.type === 'image/webp') return ok(b);
+                    c.toBlob(function (j) { j ? ok(j) : bad(new Error('Nie udało się przygotować zdjęcia')); }, 'image/jpeg', 0.85);
+                }, 'image/webp', 0.82);
+            };
+            im.onerror = function () { URL.revokeObjectURL(url); bad(new Error('Nie udało się odczytać zdjęcia')); };
+            im.src = url;
+        });
+    }
+    function upload(sb, file, folder) {
+        folder = String(folder || 'inne').replace(/[^a-z0-9-]/g, '') || 'inne';
+        return compress(file).then(function (blob) {
+            if (blob.size > 3 * 1024 * 1024) throw new Error('Zdjęcie po zmniejszeniu nadal ma ponad 3 MB');
+            var ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+            var name = folder + '/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+            return sb.storage.from('strona').upload(name, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false }).then(function (r) {
+                if (r.error) throw new Error(/row-level|403|Unauthorized/i.test(r.error.message || '') ? 'Tylko właściciel może wgrywać zdjęcia' : 'Nie udało się wysłać zdjęcia');
+                return IMG_BASE + name;
+            });
+        });
+    }
+
     function fetchAll() {
         if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return Promise.resolve({});
         return fetch(cfg.supabaseUrl + '/rest/v1/site_content?select=key,data,updated_at', {
@@ -56,6 +107,7 @@ window.ZawloxTresci = (function () {
     };
     var css = '.zt-bar{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 14px 12px 16px;font:600 14px/1.45 Inter,system-ui,sans-serif;color:#f4f4f5;' +
         'border-left:3px solid var(--zt-line);background:var(--zt-bg);animation:zt-in .35s ease-out}' +
+        '.zt-bar .zt-img{width:44px;height:44px;flex-shrink:0;border-radius:10px;object-fit:cover}.zt-bar .zt-img + .zt-ic{display:none}' +
         '.zt-bar .zt-ic{font-size:18px;flex-shrink:0}.zt-bar .zt-tx{flex:1;min-width:0;overflow-wrap:anywhere}' +
         '.zt-bar a.zt-link{flex-shrink:0;padding:7px 12px;font-weight:800;font-size:13px;color:#fff;background:rgba(255,255,255,.1);text-decoration:none;white-space:nowrap}' +
         '.zt-bar a.zt-link:hover{background:rgba(255,255,255,.18)}' +
@@ -90,6 +142,8 @@ window.ZawloxTresci = (function () {
         bar.style.setProperty('--zt-bg', k.bg); bar.style.setProperty('--zt-line', k.line);
         var ic = document.createElement('span'); ic.className = 'zt-ic'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = k.icon;
         var tx = document.createElement('span'); tx.className = 'zt-tx'; tx.textContent = String(a.text).trim();
+        var pic = img(a.img, 'zt-img');
+        if (pic) bar.append(pic);
         bar.append(ic, tx);
         var url = safeUrl(a.link);
         if (url) {
@@ -123,5 +177,5 @@ window.ZawloxTresci = (function () {
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
-    return { load: load, clearCache: clearCache, safeUrl: safeUrl, editLink: editLink, inObs: inObs, ensureCss: ensureCss };
+    return { load: load, clearCache: clearCache, safeUrl: safeUrl, imgUrl: imgUrl, img: img, upload: upload, editLink: editLink, inObs: inObs, ensureCss: ensureCss };
 })();

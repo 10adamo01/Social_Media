@@ -498,6 +498,7 @@
             color: var(--muted);
         }
         .about { max-width: 62ch; }
+        .about-img { display: block; width: min(100%, 420px); aspect-ratio: 16 / 10; object-fit: cover; margin: 0 0 12px; border-radius: 12px 18px 12px 18px; corner-shape: superellipse(0.15) round superellipse(0.15) round; }
 
         /* =========================================================
            TERAZ NA ŻYWO / NAJNOWSZY FILM
@@ -1611,7 +1612,7 @@
 
     <!-- Ustawienia rankingu i lista minigierek (wspólne z grami) -->
     <script src="config.js?v=20261102b"></script>
-    <script src="tresci.js?v=20261206a"></script>
+    <script src="tresci.js?v=20261209a"></script>
     <script src="nawigacja.js?v=20261209a"></script>
     <script src="aplikacja.js?v=20261209a"></script>
     <script>
@@ -1624,6 +1625,8 @@
             const about = String((d['o-mnie'] || {}).text || '').trim();
             const aboutEl = document.querySelector('.note.about');
             if (about && aboutEl) aboutEl.textContent = about;
+            const omPic = T.img((d['o-mnie'] || {}).img, 'about-img', 'Zawlox');
+            if (omPic && aboutEl) aboutEl.before(omPic);
             const items = ((d.faq || {}).items || []).filter(i => i && String(i.q || '').trim());
             if (!items.length) return;
             const list = document.getElementById('faq-list');

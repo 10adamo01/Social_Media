@@ -33,6 +33,7 @@
         .gear-item { display: grid; gap: 6px; align-content: start; padding: 16px 18px; background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
         .gear-item h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: 0.01em; }
         .gear-item p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+        .gear-img { width: calc(100% + 36px); margin: -16px -18px 6px; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--surface-2); }
         .gear-item a { justify-self: start; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--accent-2); }
 
     </style>
@@ -67,7 +68,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="config.js?v=20261102b"></script>
-    <script src="tresci.js?v=20261206a"></script>
+    <script src="tresci.js?v=20261209a"></script>
     <script src="nawigacja.js?v=20261209a"></script>
     <script src="aplikacja.js?v=20261209a"></script>
     <script>
@@ -86,6 +87,7 @@
                 const g = document.createElement('div'); g.className = 'gear';
                 for (const i of list) {
                     const c = document.createElement('div'); c.className = 'gear-item';
+                    const pic = T.img(i.img, 'gear-img', i.name); if (pic) c.appendChild(pic);
                     const t = document.createElement('h3'); t.textContent = i.name; c.appendChild(t);
                     if (i.desc) { const p = document.createElement('p'); p.textContent = i.desc; c.appendChild(p); }
                     const url = T.safeUrl(i.link);

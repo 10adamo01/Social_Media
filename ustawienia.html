@@ -403,7 +403,7 @@
             <section class="hud panel wide" aria-labelledby="dc-title">
                 <div class="hud-in">
                     <h2 id="dc-title" class="panel-title">Ogłoszenia na Discordzie <small id="dc-state"></small></h2>
-                    <p class="panel-lead">Strona sama wrzuci na wybrany kanał ogłoszenie o <b>nowej ankiecie</b>, a po jej zakończeniu <b>wyniki</b>. Adres webhooka jest tajny – widzisz go tylko Ty, nie ma go w żadnym pliku na GitHubie.</p>
+                    <p class="panel-lead">Strona sama wrzuci na wybrany kanał ogłoszenie o <b>nowej ankiecie</b>, a po jej zakończeniu <b>wyniki</b>. Adres webhooka jest tajny – trafia do zaszyfrowanego sejfu w bazie, nie ma go w żadnym pliku na GitHubie i nawet tutaj widać tylko jego końcówkę.</p>
                     <div class="dc-grid">
                         <div>
                             <label class="lbl" for="dc-url">Adres webhooka</label>
@@ -676,22 +676,31 @@
         // OGŁOSZENIA NA DISCORDZIE
         // =====================================================================
         const DC_RE = /^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/api\/webhooks\/[0-9]+\/[A-Za-z0-9_-]+$/;
-        let dcSaved = null;
+        let dcSaved = null, dcVault = true;
+        // adres webhooka leży w sejfie (Vault) – strona widzi tylko jego końcówkę
+        function dcOn() { return !!(dcSaved && (dcSaved.webhook_hint || dcSaved.webhook_url)); }
         function dcState() {
-            const on = !!(dcSaved && dcSaved.webhook_url);
+            const on = dcOn();
             $('dc-state').innerHTML = on ? '<span class="ok-dot">● włączone</span>' : 'wyłączone';
             $('dc-test').disabled = !on;
             $('dc-clear').hidden = !on;
+            $('dc-url').placeholder = dcSaved && dcSaved.webhook_hint
+                ? 'Zapisany w sejfie (' + dcSaved.webhook_hint + ') – wklej nowy, żeby zmienić'
+                : 'https://discord.com/api/webhooks/…';
         }
         async function loadDiscord() {
-            const { data, error } = await sb.from('discord_settings').select('webhook_url, mention, announce_new_poll, announce_poll_results').eq('id', 1).maybeSingle();
+            let { data, error } = await sb.from('discord_settings').select('webhook_hint, mention, announce_new_poll, announce_poll_results').eq('id', 1).maybeSingle();
+            if (error) {        // baza jeszcze bez sejfu – stary sposób
+                dcVault = false;
+                ({ data, error } = await sb.from('discord_settings').select('webhook_url, mention, announce_new_poll, announce_poll_results').eq('id', 1).maybeSingle());
+            }
             if (error) {
                 $('dc-state').textContent = 'uruchom supabase-discord.sql';
                 document.querySelectorAll('#dc-save, #dc-test').forEach(b => b.disabled = true);
                 return;
             }
             dcSaved = data || {};
-            $('dc-url').value = dcSaved.webhook_url || '';
+            $('dc-url').value = dcVault ? '' : (dcSaved.webhook_url || '');
             $('dc-mention').value = dcSaved.mention || '';
             $('dc-new').checked = dcSaved.announce_new_poll !== false;
             $('dc-res').checked = dcSaved.announce_poll_results !== false;
@@ -700,7 +709,16 @@
         async function saveDiscord(patch) {
             const { data, error } = await sb.from('discord_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', 1).select();
             if (error || !data || !data.length) { toast('Nie udało się zapisać', true); return false; }
-            dcSaved = data[0];
+            dcSaved = { ...dcSaved, ...data[0] };
+            dcState();
+            return true;
+        }
+        // zapis albo wyłączenie samego adresu (null) – do sejfu
+        async function saveWebhook(url) {
+            if (!dcVault) return saveDiscord({ webhook_url: url });
+            const { data, error } = await sb.rpc('set_discord_webhook', { p_url: url });
+            if (error || !data) { toast('Nie udało się zapisać adresu', true); return false; }
+            dcSaved = { ...dcSaved, webhook_hint: data.hint, webhook_url: null };
             dcState();
             return true;
         }
@@ -716,13 +734,14 @@
                 err.textContent = 'To nie wygląda na adres webhooka Discorda (powinien zaczynać się od https://discord.com/api/webhooks/…).';
                 err.hidden = false; return;
             }
+            // puste pole = adres bez zmian (zapisany zostaje w sejfie)
+            if (url && !(await saveWebhook(url))) return;
             const ok = await saveDiscord({
-                webhook_url: url || null,
                 mention: $('dc-mention').value,
                 announce_new_poll: $('dc-new').checked,
                 announce_poll_results: $('dc-res').checked
             });
-            if (ok) toast(url ? 'Zapisano – wyślij wiadomość testową, żeby sprawdzić' : 'Zapisano – ogłoszenia wyłączone');
+            if (ok) { if (dcVault) $('dc-url').value = ''; toast(dcOn() ? (url ? 'Zapisano w sejfie – wyślij wiadomość testową, żeby sprawdzić' : 'Zapisano') : 'Zapisano – wklej adres webhooka, żeby włączyć ogłoszenia'); }
         });
         $('dc-test').addEventListener('click', async () => {
             const b = $('dc-test'); b.disabled = true;
@@ -736,7 +755,7 @@
             const b = $('dc-clear');
             if (!dcArmed) { dcArmed = true; b.textContent = 'Na pewno?'; dcT = setTimeout(() => { dcArmed = false; b.textContent = 'Wyłącz ogłoszenia'; }, 3000); return; }
             clearTimeout(dcT); dcArmed = false; b.textContent = 'Wyłącz ogłoszenia';
-            if (await saveDiscord({ webhook_url: null })) { $('dc-url').value = ''; toast('Ogłoszenia wyłączone'); }
+            if (await saveWebhook(null)) { $('dc-url').value = ''; toast('Ogłoszenia wyłączone'); }
         });
         // =====================================================================
         // TREŚCI STRONY

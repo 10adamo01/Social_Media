@@ -78,10 +78,32 @@
             } else if (link.getAttribute('href') !== href) link.setAttribute('href', href);
         } else if (link) link.parentNode.removeChild(link);
         paint(t.akcent || siteAccent);
+        if (mq !== undefined) applyTryb();
         return t.id;
     }
 
     useTheme(wanted());
+
+    // ---------- tryb jasny / ciemny (motyw podstawowy) ----------
+    // widz wybiera: 'jasny', 'ciemny' albo 'auto' (jak w telefonie / systemie)
+    var KEY_TRYB = 'zawlox-tryb';
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+    function trybPref() { var v = get(KEY_TRYB); return v === 'jasny' || v === 'ciemny' ? v : 'auto'; }
+    function trybNow() { var p = trybPref(); return p !== 'auto' ? p : (mq && mq.matches ? 'jasny' : 'ciemny'); }
+    function applyTryb() {
+        var t = trybNow();
+        root.setAttribute('data-tryb', t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', current === 'domyslny' ? (t === 'jasny' ? '#f2f2f7' : '#09090c') : '#0e0e10');
+        try { document.dispatchEvent(new CustomEvent('zawlox-tryb', { detail: { tryb: t, wybor: trybPref() } })); } catch (e) {}
+        return t;
+    }
+    applyTryb();
+    if (mq) {
+        var onScheme = function () { if (trybPref() === 'auto') applyTryb(); };
+        if (mq.addEventListener) mq.addEventListener('change', onScheme); else if (mq.addListener) mq.addListener(onScheme);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyTryb);
 
     // ---------- świeże ustawienia z bazy ----------
     async function refresh() {
@@ -154,6 +176,10 @@
         setMine: function (id) { set(KEY_MINE, id || null); return useTheme(wanted()); },
         setLevel: function (lvl, creator) { set(KEY_LVL, String(lvl || 1)); set('zawlox-tworca', creator ? '1' : null); var w = wanted(); if (w !== current) useTheme(w); },
         canUse: canUse,
-        cards: cards
+        cards: cards,
+        // tryb jasny / ciemny
+        tryb: trybPref,
+        trybTeraz: trybNow,
+        setTryb: function (v) { set(KEY_TRYB, v === 'jasny' || v === 'ciemny' ? v : null); return applyTryb(); }
     };
 })();

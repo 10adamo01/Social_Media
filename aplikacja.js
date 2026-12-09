@@ -251,7 +251,7 @@ window.ZawloxApp = (function () {
 
     function updateBell(on) { if (bellBtn) { bellBtn.classList.toggle('is-on', !!on); bellBtn.setAttribute('aria-label', on ? 'Powiadomienia włączone – zmień' : 'Włącz powiadomienia'); } }
 
-    // dzwonek w górnym menu strony głównej (obok przycisku udostępniania)
+    // dzwonek w menu strony (obok przycisku udostępniania)
     function addBell() {
         var share = document.getElementById('share-btn');
         if (!share || document.querySelector('.za-bell')) return;
@@ -305,7 +305,7 @@ window.ZawloxApp = (function () {
         if (inObs || !cfg.supabaseUrl) return;
         register().then(function () {
             addBell(); resync();
-            if (document.getElementById('share-btn')) {     // zachęty tylko na stronie głównej
+            if (document.getElementById('hero')) {          // zachęty tylko na stronie głównej
                 maybeIosGuide();
                 setTimeout(promptCard, standalone ? 2500 : 20000);
             }

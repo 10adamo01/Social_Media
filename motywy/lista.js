@@ -23,7 +23,7 @@ window.ZAWLOX_MOTYWY = [
     {
         id: 'domyslny',
         nazwa: 'Zawlox',
-        opis: 'Klasyczny wygląd kanału – ciemne tło, srebrne ramki i kolor akcentu z Ustawień.',
+        opis: 'Wygląd w stylu iPhone’a – jasny albo ciemny (każdy widz wybiera sam), szkło, ścięte rogi i kolor akcentu z Ustawień.',
         kolory: ['#0e0e10', '#9147ff', '#d4d4d8'],
         odPoziomu: 1
     },

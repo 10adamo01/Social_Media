@@ -1,0 +1,278 @@
+/* =====================================================================
+   WYGLĄD „iOS / LIQUID GLASS” – motyw podstawowy Zawlox
+   • jasny albo ciemny (wybór widza: Jasny / Ciemny / Auto w menu),
+   • szkło z rozmyciem, rogi: lewy górny i prawy dolny lekko ścięte
+     (z miękkim zaokrągleniem ścięcia), prawy górny i lewy dolny okrągłe,
+   • inne motywy (GTA 6, Inferno…) wyglądają jak dotąd – ten plik działa
+     tylko w motywie podstawowym.
+   Przeglądarki bez „corner-shape” dostają to samo ścięcie maską (na dole).
+   ===================================================================== */
+
+/* ---------- kolory i zmienne: ciemny ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) {
+    --bg: #09090c;
+    --surface: rgba(255, 255, 255, 0.06);
+    --surface-2: rgba(255, 255, 255, 0.07);
+    --line: rgba(255, 255, 255, 0.10);
+    --text: #f5f5f7;
+    --muted: #a1a1aa;
+    --dim: #8b8b94;
+    --glass: rgba(36, 36, 42, 0.56);
+    --glass-strong: rgba(26, 26, 32, 0.84);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.32);
+    --blur: blur(26px) saturate(170%);
+    --r: 24px;            /* zaokrąglone rogi */
+    --rc: 18px;           /* ścięte rogi */
+    --blob1: rgba(var(--accent-rgb), 0.34);
+    --blob2: rgba(10, 132, 255, 0.22);
+    --zm-btn: rgba(255, 255, 255, 0.08);
+    --zm-hover: rgba(255, 255, 255, 0.08);
+    --zm-card: rgba(255, 255, 255, 0.05);
+    --zm-seg: rgba(255, 255, 255, 0.08);
+    --zm-seg-on: rgba(255, 255, 255, 0.18);
+    --zm-topbar: rgba(12, 12, 16, 0.72);
+    --zm-active: rgba(var(--accent-rgb), 0.18);
+    --steel: none;
+    --silver: none;
+    --font-display: 'Inter', -apple-system, system-ui, sans-serif;
+    --font-body: 'Inter', -apple-system, system-ui, sans-serif;
+    --thumb-bg: #0b0b0e;
+    color-scheme: dark;
+}
+/* ---------- jasny ---------- */
+:root[data-motyw="domyslny"][data-tryb="jasny"] {
+    --bg: #f2f2f7;
+    --surface: rgba(255, 255, 255, 0.72);
+    --surface-2: rgba(0, 0, 0, 0.045);
+    --line: rgba(0, 0, 0, 0.09);
+    --text: #1c1c1e;
+    --muted: #5e5e66;
+    --dim: #6e6e76;
+    --glass: rgba(255, 255, 255, 0.62);
+    --glass-strong: rgba(255, 255, 255, 0.84);
+    --glass-border: rgba(255, 255, 255, 0.92);
+    --glass-shadow: 0 8px 30px rgba(40, 40, 90, 0.10), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --blob1: rgba(var(--accent-rgb), 0.22);
+    --blob2: rgba(10, 132, 255, 0.16);
+    --zm-btn: rgba(0, 0, 0, 0.05);
+    --zm-hover: rgba(0, 0, 0, 0.05);
+    --zm-card: rgba(0, 0, 0, 0.035);
+    --zm-seg: rgba(0, 0, 0, 0.06);
+    --zm-seg-on: #ffffff;
+    --zm-topbar: rgba(246, 246, 250, 0.78);
+    --zm-active: rgba(var(--accent-rgb), 0.12);
+    /* ciemniejszy akcent do napisów na jasnym tle (czytelność) */
+    --accent-2: color-mix(in srgb, var(--accent) 74%, #000) !important;
+    --thumb-bg: #1c1c22;
+    color-scheme: light;
+}
+
+/* ---------- tło ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) body { background: var(--bg); color: var(--text); font-family: var(--font-body); }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .bg-glow {
+    background:
+        radial-gradient(ellipse 50% 45% at 22% -8%, var(--blob1), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 100% 100%, var(--blob2), transparent 70%) !important;
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .bg-glow::before,
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .bg-glow::after,
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .bg-grid { display: none !important; }
+
+/* ---------- karty: szkło + kształt rogów ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.hud, .panel-msg, .ticker, .zt-bar, .missed, :where(.faq-list) details, .hudbar) {
+    clip-path: none !important;
+    background: var(--glass) !important;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow) !important;
+    border-radius: var(--rc) var(--r) var(--rc) var(--r);
+    corner-shape: superellipse(0.15) round superellipse(0.15) round;
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .hud { padding: 0 !important; overflow: hidden; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .hud > .hud-in {
+    clip-path: none !important;
+    background: transparent !important;
+    border-radius: inherit;
+    corner-shape: inherit;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+/* karta w karcie – bez podwójnego szkła */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .hud .hud:not(.plate) {
+    background: var(--surface-2) !important; box-shadow: none !important; border-color: transparent;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+/* małe elementy w ramkach: mniejsze rogi */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.icon-btn, .tile, .nav-user, .chip-hud, .btn-sm.hud) { --r: 16px; --rc: 12px; }
+/* zdjęcia, filmy i okna – pełne tło zamiast szkła */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.vrow-thumb, .media-thumb, .modal-frame) > .hud-in { background: var(--thumb-bg) !important; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .modal-frame { background: var(--glass-strong) !important; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.avatar.hud, .avatar .hud) { border-radius: 50%; corner-shape: round; }
+
+/* ---------- przyciski ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .btn {
+    clip-path: none !important;
+    font-family: var(--font-body); font-weight: 600; font-size: 15px; letter-spacing: 0; text-transform: none;
+    padding: 12px 20px; border-radius: 10px 15px 10px 15px;
+    corner-shape: superellipse(0.15) round superellipse(0.15) round;
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .btn-sm { padding: 8px 14px; font-size: 14px; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.28); }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .btn-ghost {
+    background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line);
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .btn-ghost:hover { background: var(--zm-hover); }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .btn:hover { transform: none; }
+
+/* ---------- jedna czcionka i zwykłe litery w całej stronie (jak w iOS) ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :where(body *:not(svg, svg *, .ic, code, pre, kbd)) {
+    font-family: var(--font-body); text-transform: none; letter-spacing: normal;
+}
+
+/* ---------- nagłówki: zwykłe litery zamiast wąskich wersalików ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) h1:not(.mega) {
+    font-family: var(--font-display); font-weight: 700; text-transform: none; letter-spacing: -0.025em; line-height: 1.05;
+    font-size: clamp(32px, 5vw, 44px);
+    background: none !important; color: var(--text) !important; -webkit-text-fill-color: currentColor;
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.plate-title, .hero-title, h2, h3) {
+    font-family: var(--font-display); text-transform: none; letter-spacing: -0.015em;
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .plate-title { font-weight: 700; color: var(--text) !important; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .kicker { letter-spacing: 0.04em; text-transform: none; font-size: 13px; font-weight: 600; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .back { letter-spacing: 0; text-transform: none; font-size: 14px; font-weight: 600; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .back:hover { color: var(--text); }
+
+/* ---------- lżejsze nagłówki sekcji ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .hud.plate {
+    background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 14px;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; max-width: none !important;
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .plate > .hud-in { padding: 0 !important; gap: 12px; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .plate-icon {
+    width: 34px; height: 34px; border-radius: 8px 11px 8px 11px; corner-shape: superellipse(0.15) round superellipse(0.15) round;
+    font-size: 17px; background: rgba(var(--accent-rgb), 0.16); color: var(--accent-2);
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .plate-icon .ic { width: 17px; height: 17px; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .plate-title { font-size: clamp(24px, 2.6vw, 30px); }
+
+/* ---------- pola formularzy ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :is(input[type="text"], input[type="search"], input[type="url"], input[type="email"], input[type="number"], input[type="password"], input[type="datetime-local"], textarea, select) {
+    background-color: var(--surface-2) !important; color: var(--text) !important;
+    border: 1px solid var(--line) !important; border-radius: 10px;
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :is(input, textarea, select):focus {
+    border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18); outline: none;
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) select option { background: var(--bg); color: var(--text); }
+
+/* ---------- drobiazgi ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .toast {
+    background: var(--glass-strong) !important; color: var(--text) !important; border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 14px; clip-path: none !important;
+}
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.dt-bar, .bar) { background: var(--surface-2); }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .ticker .tk-lbl { border-radius: 99px; margin: 6px; padding: 0 14px; font-family: var(--font-body); font-weight: 700; font-size: 13px; letter-spacing: 0; text-transform: none; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .ticker { height: 50px; border-radius: 99px; corner-shape: round; }
+
+/* ---------- strona główna: duży napis ZAWLOX zostaje w innych motywach ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) #mega { display: none; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .profile { padding-top: 28px; }
+
+/* ---------- tryb jasny: miejsca, gdzie strony mają na sztywno biały tekst ---------- */
+:root[data-motyw="domyslny"][data-tryb="jasny"] :is(.topnav-links a:hover, .modal-link:hover, .nav-menu a:hover, a.tr:hover, .tabs button:hover, .seg button:hover) { color: var(--text) !important; }
+:root[data-motyw="domyslny"][data-tryb="jasny"] .stage { color: #f5f5f7; }
+:root[data-motyw="domyslny"][data-tryb="jasny"] .vote:not([aria-pressed="true"]) { background: var(--surface-2) !important; color: var(--text) !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
+:root[data-motyw="domyslny"][data-tryb="jasny"] .stage :is(.btn-ghost, .btn-ghost *) { color: #f5f5f7 !important; }
+:root[data-motyw="domyslny"][data-tryb="jasny"] .stage .btn-ghost { background: rgba(255, 255, 255, 0.12) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2) !important; }
+:root[data-motyw="domyslny"][data-tryb="jasny"] .pts-ranks li.is-me { background: rgba(var(--accent-rgb), 0.14) !important; }
+:root[data-motyw="domyslny"][data-tryb="jasny"] .pts-ranks li.is-me small { color: var(--accent-2) !important; }
+:root[data-motyw="domyslny"][data-tryb="jasny"] :is(
+    .back:hover,
+    .ladder-head b,
+    .rung-req,
+    .seg button:hover,
+    .me-note b,
+    .swatch:hover,
+    .swatch[aria-pressed="true"],
+    .li-tools button:hover,
+    .vote[aria-pressed="true"],
+    .bar-txt b,
+    .card-pts .sub2 b,
+    .wallet-line b,
+    .streak-note b,
+    .me-sub b,
+    .tabs button:hover,
+    .prev .nm,
+    .foot-links a:hover,
+    .missed-body a,
+    .missed button:hover,
+    .icon-btn:hover .ic,
+    .tile-stat,
+    .tile:hover .tile-arrow,
+    .tab-btn:hover,
+    .hero-pts .link-btn,
+    .pts-rules b,
+    
+    .pts-me b,
+    .dc-name,
+    .dc-count b,
+    .dc-chan-name,
+    .dc-who .nm,
+    .poll-state.is-open,
+    .popt.is-mine .popt-pct,
+    .popt.is-winner .popt-pct,
+    .link-btn:hover,
+    .pf-row button:hover:not(:disabled),
+    .vrow:hover .vrow-title,
+    .vrow:focus-visible .vrow-title,
+    .vrow:hover .vrow-arrow,
+    .home-game:hover,
+    .contact-email
+) { color: var(--text) !important; }
+
+
+
+/* ---------- panel właściciela i listy ---------- */
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .li-row { background: var(--surface-2) !important; box-shadow: none !important; border-radius: 12px; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .li-tools button { border-radius: 8px; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .li-tools button:hover { background: var(--zm-hover) !important; color: var(--text) !important; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.swatch:hover, .swatch[aria-pressed="true"]) { background: var(--surface-2) !important; color: var(--text) !important; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .swatch i { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px transparent !important; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) .swatch[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text) !important; }
+:root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.swatch, .tabs, .seg, .ctabs, .tabs button, .seg button, .ctabs button, .vote, .chip, .pts-rules li, .pts-ranks li, .wish, .gear-item, .mini-row, .pf-row, .popt) { border-radius: 10px; }
+
+/* =====================================================================
+   PRZEGLĄDARKI BEZ „corner-shape” (np. starsze Safari, Firefox):
+   to samo ścięcie zrobione maską – dwa narożniki odcięte pod 45°.
+   ===================================================================== */
+@supports not (corner-shape: bevel) {
+    :root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.hud, .panel-msg, .zt-bar, .missed, .faq-list details, .hudbar, .btn, .plate-icon),
+    .zm-side, .zm-me, .zm-mark, .zm-login {
+        border-top-left-radius: 0 !important; border-bottom-right-radius: 0 !important;
+        --zm-cut: calc(var(--rc, 18px) * 0.62);
+        -webkit-mask:
+            linear-gradient(135deg, transparent var(--zm-cut), #000 calc(var(--zm-cut) + 0.6px)),
+            linear-gradient(-45deg, transparent var(--zm-cut), #000 calc(var(--zm-cut) + 0.6px));
+        -webkit-mask-composite: source-in;
+        mask:
+            linear-gradient(135deg, transparent var(--zm-cut), #000 calc(var(--zm-cut) + 0.6px)),
+            linear-gradient(-45deg, transparent var(--zm-cut), #000 calc(var(--zm-cut) + 0.6px));
+        mask-composite: intersect;
+    }
+    :root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.btn, .plate-icon), .zm-mark, .zm-login, .zm-me { --rc: 12px; }
+    .zm-side { --rc: 22px; }
+    /* okrągłe zostają okrągłe */
+    :root:is([data-motyw="domyslny"], :not([data-motyw])) :is(.avatar.hud, .avatar .hud, .ticker) {
+        border-radius: 50% !important; -webkit-mask: none; mask: none;
+    }
+    :root:is([data-motyw="domyslny"], :not([data-motyw])) .ticker { border-radius: 99px !important; }
+}
+
+/* słabsze telefony: mniej rozmycia */
+@media (max-width: 640px) {
+    :root:is([data-motyw="domyslny"], :not([data-motyw])) { --blur: blur(16px) saturate(150%); --r: 20px; --rc: 15px; }
+}

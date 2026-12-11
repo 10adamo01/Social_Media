@@ -90,7 +90,8 @@ window.ZawloxPunkty = (function () {
         vote:         { label: 'Głos w ankiecie',   icon: '🗳️' },
         quest:        { label: 'Zadanie dnia',      icon: '📜' },
         quest_bonus:  { label: 'Skrzynka za komplet zadań', icon: '🎁' },
-        streak:       { label: 'Bonus za 7 dni z rzędu',    icon: '🔥' }
+        streak:       { label: 'Bonus za 7 dni z rzędu',    icon: '🔥' },
+        detektyw:     { label: 'Sprawa w Biurze Śledczym',  icon: '🔍' }
     };
 
     // jak zdobywać punkty – ta sama tabelka na stronie głównej i w profilu
@@ -102,7 +103,8 @@ window.ZawloxPunkty = (function () {
         ['🗳️', 'Głos w ankiecie', '+5 pkt', 'za każdą ankietę'],
         ['📅', 'Codzienna wizyta', '+10–40 pkt', 'rośnie z każdym dniem serii'],
         ['🔥', 'Co 7. dzień z rzędu', '+50 pkt', 'bonus za serię'],
-        ['📜', 'Zadania dnia', '+15 pkt', '3 dziennie, +30 za komplet']
+        ['📜', 'Zadania dnia', '+15 pkt', '3 dziennie, +30 za komplet'],
+        ['🔍', 'Rozwiązana sprawa w Biurze Śledczym', '+5–60 pkt', 'zależnie od wyniku, raz na sprawę, do 2 dziennie']
     ];
 
     // bonus dzienny dla N-tego dnia serii (tak samo liczy baza)

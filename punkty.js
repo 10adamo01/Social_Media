@@ -104,7 +104,7 @@ window.ZawloxPunkty = (function () {
         ['📅', 'Codzienna wizyta', '+10–40 pkt', 'rośnie z każdym dniem serii'],
         ['🔥', 'Co 7. dzień z rzędu', '+50 pkt', 'bonus za serię'],
         ['📜', 'Zadania dnia', '+15 pkt', '3 dziennie, +30 za komplet'],
-        ['🔍', 'Rozwiązana sprawa w Biurze Śledczym', '+5–60 pkt', 'zależnie od wyniku, raz na sprawę, do 2 dziennie']
+        ['🔍', 'Rozwiązana sprawa w Biurze Śledczym', '+5–60 pkt', 'za każdą sprawę, zależnie od wyniku (powtórka sprawy nie liczy się)']
     ];
 
     // bonus dzienny dla N-tego dnia serii (tak samo liczy baza)

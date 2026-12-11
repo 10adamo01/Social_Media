@@ -399,22 +399,42 @@
         });
     }
 
+    // ---------- logowanie dla gier w osobnych folderach (np. Biuro Śledcze) ----------
+    // Gra odsyła tu z ?zaloguj=1 i zapamiętuje, dokąd wrócić. Po zalogowaniu wracamy do gry.
+    function backToGame() {
+        var w; try { w = JSON.parse(localStorage.getItem('zawlox-wroc') || 'null'); } catch (e) { w = null; }
+        if (!w || !w.url) return false;
+        if (Date.now() - (w.t || 0) > 15 * 60000 || !/^\/[a-z0-9_-]+\//i.test(w.url)) { try { localStorage.removeItem('zawlox-wroc'); } catch (e) {} return false; }
+        if (!lsGet(TOKEN_KEY)) return false;
+        try { localStorage.removeItem('zawlox-wroc'); } catch (e) {}
+        location.replace(w.url);
+        return true;
+    }
+    function loginRequest() {
+        if (!/[?&]zaloguj=1\b/.test(location.search)) return;
+        history.replaceState(null, '', location.pathname + location.hash);
+        if (backToGame()) return;
+        setTimeout(login, 700);                         // strona główna musi najpierw przygotować swoje logowanie
+    }
+
     // ---------- start ----------
     function init() {
         if (document.getElementById('zm-side')) return;
+        if (backToGame()) return;
         // powrót z logowania na stronie bez klienta Supabase – trzeba odebrać sesję z adresu
         if (/access_token=/.test(location.hash) && !window.supabase && cfg.supabaseUrl) withSb(function () { setTimeout(function () { loadProfile(true); }, 600); });
         build();
         loadProfile(false);
+        loginRequest();
         var lastTok = lsGet(TOKEN_KEY), n = 0;
         var iv = setInterval(function () {               // strona może jeszcze kończyć logowanie
             var t = lsGet(TOKEN_KEY);
-            if (t !== lastTok) { lastTok = t; ssSet('zm-prof', null); loadProfile(true); }
+            if (t !== lastTok) { lastTok = t; ssSet('zm-prof', null); loadProfile(true); if (t && backToGame()) return; }
             if (++n > 20) clearInterval(iv);
         }, 1500);
         window.addEventListener('storage', function (e) { if (e.key === TOKEN_KEY) loadProfile(true); });
         window.addEventListener('focus', function () { loadProfile(false); });
-        document.addEventListener('zawlox-auth', function () { setTimeout(function () { loadProfile(true); }, 300); });
+        document.addEventListener('zawlox-auth', function () { if (backToGame()) return; setTimeout(function () { loadProfile(true); }, 300); });
         document.addEventListener('zawlox-points-changed', function () { setTimeout(function () { loadProfile(true); }, 300); });
         document.addEventListener('zawlox-tryb', function () { render(); });
         document.addEventListener('zawlox-online', function (e) { online(e.detail); });

@@ -14,11 +14,19 @@ const HOME_LABEL = CFG.HOME_LABEL || "Strona główna";
 function homeLink(cls = "btn tiny ghost") { return HOME_URL ? `<a class="${cls}" href="${esc(HOME_URL)}">← ${esc(HOME_LABEL)}</a>` : ""; }
 const CASE_FORMAT = "detektyw-case/1";
 const configured = CFG.SUPABASE_URL && !/TWOJ/.test(CFG.SUPABASE_URL) && CFG.SUPABASE_ANON_KEY && !/TWOJ/.test(CFG.SUPABASE_ANON_KEY);
+// Logowanie wspólne ze stroną zawlox.pl: ta sama baza i ten sam zapis sesji w przeglądarce,
+// więc kto jest zalogowany na stronie, jest od razu zalogowany w grze.
+try { Object.keys(localStorage).filter(k => k.startsWith("sb-epdgfpavcuwndiwrigty")).forEach(k => localStorage.removeItem(k)); } catch { /* stara baza gry */ }
 const sb = window.supabase.createClient(
   configured ? CFG.SUPABASE_URL : "https://example.supabase.co",
   configured ? CFG.SUPABASE_ANON_KEY : "public-anon-key",
-  { auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true } }
+  { auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } }
 );
+// Logowanie odbywa się na stronie głównej zawlox.pl, po nim strona odsyła z powrotem do gry
+function loginOnSite() {
+  try { localStorage.setItem("zawlox-wroc", JSON.stringify({ url: location.pathname + location.hash, t: Date.now() })); } catch { /* ignore */ }
+  location.href = (HOME_URL || "../") + "?zaloguj=1";
+}
 
 /* ------------------------------------------------------------------ */
 /*  Narzędzia                                                          */
@@ -786,7 +794,8 @@ function renderLogin(notConfigured = false) {
       <p class="lead">Rozwiązujcie zagadki kryminalne razem. Akta, tablica dowodów z czerwonymi nitkami, wspólny notatnik — wszystko na żywo.</p>
       ${notConfigured
         ? `<div class="warn">Strona nie jest jeszcze skonfigurowana. Uzupełnij <b>config.js</b> danymi z Supabase (instrukcja w README).</div>`
-        : `<button class="btn discord" id="loginBtn">${discordIcon()} Zaloguj przez Discord</button>`}
+        : `<button class="btn discord" id="loginBtn">${discordIcon()} Zaloguj się na zawlox.pl</button>
+           <p class="small center">To samo konto co na stronie. Jeśli jesteś już zalogowany na zawlox.pl, odśwież tę stronę.</p>`}
       <div class="login-sep"><span>albo</span></div>
       <label class="btn ghost file-btn">📂 Podgląd pliku sprawy (offline)
         <input type="file" accept=".json,application/json" id="previewFile" hidden></label>
@@ -798,8 +807,7 @@ function renderLogin(notConfigured = false) {
   $("#loginBtn")?.addEventListener("click", async () => {
     const m = location.hash.match(/^#\/join\/([A-Za-z0-9]+)/);
     if (m) localStorage.setItem("pendingJoin", m[1]);
-    const { error } = await sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname } });
-    if (error) toast(errMsg(error), "error");
+    loginOnSite();
   });
   $("#previewFile").addEventListener("change", e => openPreviewFromFile(e.target.files[0], () => renderLogin(notConfigured)));
 }

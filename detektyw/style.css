@@ -779,3 +779,222 @@ mark.flash { background: #ffd54a; color: #000; box-shadow: 0 0 0 3px rgba(255,21
 .bug-info .mono { font-family: var(--mono); font-size: .72rem; word-break: break-all; }
 .prompt-form .sw { display: flex; gap: 8px; align-items: center; }
 .prompt-form .sw input { width: auto; }
+
+
+/* =====================================================================
+   v5 — ODŚWIEŻONY WYGLĄD: gabinet detektywa noir
+   Ciepła ciemność, ziarno filmu, światło lampy, mosiądz, teczki z aktami.
+   (nadpisuje wcześniejsze reguły — wszystko poniżej to tylko wygląd)
+   ===================================================================== */
+:root {
+  --bg: #100d0a;
+  --bg2: #1a1510;
+  --panel: #1e1913;
+  --panel2: #29221a;
+  --line: #3a3024;
+  --line2: #4d3f2c;
+  --text: #efe6d2;
+  --muted: #a89a80;
+  --accent: #c9a24a;
+  --accent2: #e6c46e;
+  --brass: linear-gradient(180deg, #e9cc7d 0%, #c9a24a 55%, #a8832f 100%);
+  --red: #b3322a;
+  --paper: #f3ead3;
+  --paper2: #e9dec2;
+  --display: "Playfair Display", "Source Serif 4", Georgia, serif;
+  --radius: 12px;
+  --shadow: 0 18px 50px rgba(0,0,0,.55), 0 2px 0 rgba(255,255,255,.02) inset;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --paper-tex: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .22  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+}
+
+/* tło: lampa biurowa + winieta + ziarno filmu */
+body {
+  background:
+    radial-gradient(900px 600px at 12% -8%, rgba(230, 180, 90, .13), transparent 60%),
+    radial-gradient(1200px 700px at 100% 0%, rgba(120, 60, 30, .10), transparent 65%),
+    radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.65), transparent 60%),
+    linear-gradient(180deg, #15110c 0%, #0d0b08 100%) fixed;
+}
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: var(--grain); opacity: .22; mix-blend-mode: overlay; }
+#app { position: relative; z-index: 1; }
+::selection { background: rgba(201,162,74,.35); }
+* { scrollbar-width: thin; scrollbar-color: #4d3f2c transparent; }
+
+h2 { font-family: var(--display); font-weight: 700; letter-spacing: .01em; }
+a { color: var(--accent2); }
+
+/* przyciski — mosiądz i grafit */
+.btn { border-radius: 10px; border-color: var(--line2); background: linear-gradient(180deg, #30281e, #241e16); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 2px 6px rgba(0,0,0,.25); transition: background .15s, border-color .15s, transform .08s, box-shadow .15s; }
+.btn:hover { background: linear-gradient(180deg, #3a3024, #2b241a); border-color: #6b5634; }
+.btn.primary { background: var(--brass); color: #20180a; border-color: #b8933c; text-shadow: 0 1px 0 rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(201,162,74,.22); }
+.btn.primary:hover { filter: brightness(1.06); background: var(--brass); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 18px rgba(201,162,74,.32); }
+.btn.ghost { background: rgba(255,255,255,.015); }
+.btn.ghost:hover { background: rgba(201,162,74,.08); border-color: #6b5634; }
+.btn.danger { border-color: #6b2b26; }
+.btn.danger:hover { background: rgba(179,50,42,.12); }
+.btn.discord { background: linear-gradient(180deg, #6974f5, #4f5be8); border-color: #4f5be8; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 6px 18px rgba(88,101,242,.3); }
+.btn.discord:hover { filter: brightness(1.07); background: linear-gradient(180deg, #6974f5, #4f5be8); }
+.badge { border-radius: 6px; letter-spacing: .02em; }
+input, textarea, select { background: rgba(0,0,0,.28); border-color: var(--line2); border-radius: 10px; transition: border-color .15s, box-shadow .15s; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201,162,74,.18); }
+
+/* toasty, okienka */
+.toast { background: linear-gradient(180deg, #2b241b, #211b14); border-color: var(--line2); border-radius: 10px; box-shadow: 0 14px 40px rgba(0,0,0,.55); }
+.modal-back { background: rgba(5,4,3,.72); backdrop-filter: blur(3px); }
+.modal { background: linear-gradient(180deg, #241e17, #1b1611); border-color: var(--line2); border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.04); }
+.modal h2 { font-family: var(--display); }
+
+/* ---------- ekran logowania: teczka z aktami ---------- */
+.login { background: radial-gradient(600px 420px at 50% 42%, rgba(230,180,90,.12), transparent 70%); }
+.login-card { max-width: 460px; border-radius: 4px 4px 6px 6px; padding: 40px 36px 30px; background-color: var(--paper); background-image: var(--paper-tex), linear-gradient(180deg, #f6eeda, #efe4c8); box-shadow: 0 1px 0 #d8caa6, 0 40px 90px rgba(0,0,0,.7); }
+.login-card::before { content: ""; position: absolute; inset: -18px -22px -22px -16px; z-index: -1; border-radius: 6px 14px 10px 10px; background: linear-gradient(160deg, #d8bf8c, #b99a62); box-shadow: 0 30px 70px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.15); transform: rotate(1.8deg); }
+.login-card::after { content: ""; position: absolute; top: -14px; right: 54px; width: 22px; height: 62px; border: 3px solid #8e8e96; border-radius: 12px; border-bottom-color: transparent; transform: rotate(8deg); box-shadow: 1px 2px 2px rgba(0,0,0,.25); }
+.login-card h1 { font-family: var(--display); font-weight: 800; font-size: 2.6rem; letter-spacing: -.01em; margin: 12px 0 8px; }
+.login-badge { font-family: var(--type); border-width: 2.5px; padding: 3px 12px; font-size: .78rem; letter-spacing: 2px; background: rgba(179,50,42,.04); }
+.login-card .lead { font-family: var(--serif); font-size: 1.04rem; line-height: 1.55; }
+.login-card .btn.ghost { background: rgba(255,255,255,.35); }
+.login-sep span { background: #f1e7cf; }
+.help-link { font-family: var(--type); font-weight: 400; color: #1d3a6b; text-decoration: none; border-bottom: 1px dashed rgba(29,58,107,.45); width: fit-content; margin: 12px auto 0; }
+.help-link:hover { border-bottom-style: solid; }
+
+/* ---------- górny pasek ---------- */
+.lobby-top, .topbar { background: linear-gradient(180deg, rgba(26,21,16,.92), rgba(18,15,11,.88)); border-bottom: 1px solid #000; box-shadow: 0 1px 0 rgba(201,162,74,.22), 0 10px 30px rgba(0,0,0,.35); backdrop-filter: blur(8px); }
+.lobby-top { position: sticky; top: 0; z-index: 30; flex-wrap: wrap; row-gap: 8px; }
+.brand { font-family: var(--display); font-weight: 800; font-size: 1.5rem; letter-spacing: .01em; background: linear-gradient(180deg, #f3dc9a, #c9a24a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)); }
+.tb-case { font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
+.userchip .ava, .member .ava { box-shadow: 0 0 0 2px rgba(201,162,74,.5); }
+.code-chip { background: rgba(0,0,0,.3); border-color: rgba(201,162,74,.6); }
+.timer { background: rgba(0,0,0,.35); border-color: var(--line2); }
+
+/* ---------- lobby ---------- */
+.lobby-grid { max-width: 1180px; gap: 22px; padding: 28px 22px 60px; align-items: start; }
+.panel { background: linear-gradient(180deg, rgba(36,30,23,.92), rgba(26,22,16,.92)); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px 22px; box-shadow: var(--shadow); position: relative; }
+.panel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+.lobby .panel > h2, .profile-main .panel > h2, .answer .panel > h2 { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; margin-bottom: 14px; }
+.lobby .panel > h2::after, .profile-main .panel > h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(201,162,74,.45), transparent); }
+
+/* karty pokoi — fiszki śledztw */
+.rooms { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.room-card { position: relative; background: linear-gradient(180deg, #2c251c, #221c15); border: 1px solid var(--line2); border-radius: 10px; padding: 14px 16px 12px 20px; box-shadow: 0 8px 20px rgba(0,0,0,.35); transition: transform .15s, border-color .15s, box-shadow .15s; overflow: hidden; }
+.room-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--accent); }
+.room-card:has(.badge.ok)::before { background: #5fae6e; }
+.room-card:hover { transform: translateY(-2px); border-color: #8a6f3e; box-shadow: 0 14px 30px rgba(0,0,0,.45); }
+.rc-title { font-family: var(--display); font-size: 1.15rem; }
+.rc-case { font-family: var(--serif); font-style: italic; }
+.code { background: rgba(0,0,0,.35); border: 1px solid var(--line2); color: var(--accent2); }
+
+/* sprawy — teczki z zakładką i spinaczem */
+.cases { gap: 18px; margin-top: 16px; }
+.case-card { position: relative; border-radius: 3px 10px 10px 10px; padding: 18px 18px 16px; margin-top: 14px; background-color: var(--paper); background-image: var(--paper-tex), linear-gradient(180deg, #f6eedb, #ecdfc1); box-shadow: 0 1px 0 #d8caa6, 0 14px 30px rgba(0,0,0,.45); }
+.case-card:not(.custom)::before { content: "AKTA"; position: absolute; top: -18px; left: 0; height: 19px; padding: 0 16px; display: flex; align-items: center; background: #e2d2ac; border-radius: 6px 6px 0 0; font-family: var(--mono); font-size: .62rem; font-weight: 700; letter-spacing: 2px; color: #6b5a3a; box-shadow: 0 -1px 0 rgba(0,0,0,.06) inset; }
+.case-card:not(.custom)::after { content: ""; position: absolute; top: -10px; right: 22px; width: 16px; height: 46px; border: 3px solid #8b8b93; border-radius: 10px; border-bottom-color: transparent; transform: rotate(6deg); }
+.cc-title { font-family: var(--display); font-weight: 800; font-size: 1.32rem; line-height: 1.2; padding-right: 30px; }
+.case-card .small { font-family: var(--serif); font-style: italic; }
+.cc-meta { font-family: var(--mono); font-size: .76rem; letter-spacing: .02em; border-top: 1px dashed #c9b88f; border-bottom: 1px dashed #c9b88f; padding: 6px 0; margin: 8px 0 12px; }
+.case-card .btn.primary { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 3px 10px rgba(120,90,30,.3); }
+.case-card input, .case-card .diff-sel { background: #fffaf0; border-color: #cdbd96; }
+.case-card.custom { border: 1.5px dashed rgba(201,162,74,.7); background: rgba(201,162,74,.04); border-radius: 12px; margin-top: 0; }
+.case-card.custom .cc-title { font-size: 1.15rem; }
+.lb-btn { background: rgba(255,255,255,.35) !important; }
+.case-card.locked { filter: grayscale(.5); }
+.series { border-color: var(--line2); border-radius: 12px; background: rgba(0,0,0,.2); padding: 14px; }
+.series-title { font-family: var(--display); font-weight: 700; }
+.admin { border-color: #6b5520; background: linear-gradient(180deg, rgba(46,39,22,.9), rgba(30,25,15,.9)); }
+#joinCode { font-size: 1.15rem; text-align: center; }
+
+/* ---------- pokój: zakładki jak przekładki w segregatorze ---------- */
+.tabs { background: linear-gradient(180deg, #17130e, #120f0b); border-bottom: 1px solid #000; box-shadow: 0 1px 0 rgba(201,162,74,.15); padding: 8px 12px 0; gap: 4px; }
+.tabs button { border: 1px solid transparent; border-bottom: none; border-radius: 10px 10px 0 0; padding: 9px 16px 10px; color: var(--muted); transition: color .15s, background .15s; }
+.tabs button:hover { color: var(--text); background: rgba(255,255,255,.03); }
+.tabs button.active { color: #20180a; background: var(--brass); border-color: #b8933c; box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+
+/* lista dokumentów — skorowidz akt */
+.doclist { background: linear-gradient(180deg, rgba(20,16,12,.85), rgba(14,12,9,.85)); border-right: 1px solid #000; box-shadow: 1px 0 0 rgba(201,162,74,.12); padding: 12px 10px 20px; }
+.dl-group { font-family: var(--type); font-weight: 400; color: var(--accent); letter-spacing: 2px; margin: 18px 8px 6px; display: flex; align-items: center; gap: 8px; }
+.dl-group::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(201,162,74,.35), transparent); }
+.docitem { border-radius: 8px; padding: 8px 10px; transition: background .12s, border-color .12s; }
+.docitem:hover { background: rgba(201,162,74,.07); }
+.docitem.active { background: linear-gradient(90deg, rgba(201,162,74,.18), rgba(201,162,74,.05)); border-color: rgba(201,162,74,.35); box-shadow: inset 3px 0 0 var(--accent); }
+.di-no { font-family: var(--mono); font-weight: 600; min-width: 26px; height: 22px; display: inline-grid; place-items: center; background: rgba(0,0,0,.35); border: 1px solid var(--line2); border-radius: 5px; color: var(--accent2); font-size: .72rem; }
+.docitem.active .di-no { background: var(--accent); color: #20180a; border-color: var(--accent); }
+
+/* papier dokumentów: faktura, spinacz, cień jak na biurku */
+.viewer { padding: 28px 26px 40px; }
+.paper { position: relative; border-radius: 2px; background-color: var(--paper); background-image: var(--paper-tex), repeating-linear-gradient(0deg, transparent 0 31px, rgba(150,125,80,.06) 31px 32px), linear-gradient(180deg, #f7efdc, #efe4c9);
+  box-shadow: 0 1px 0 #d6c8a3, 0 2px 0 #cbbb92, 0 3px 0 #e8dcbd, 0 4px 0 #c4b389, 0 30px 60px rgba(0,0,0,.55); }
+.paper::before { content: ""; position: absolute; top: -12px; right: 46px; width: 18px; height: 52px; border: 3px solid #8b8b93; border-radius: 10px; border-bottom-color: transparent; transform: rotate(-6deg); z-index: 2; box-shadow: 1px 2px 2px rgba(0,0,0,.2); }
+.doc-head { border-bottom: 3px double var(--ink); padding-bottom: 10px; }
+.doc-head h2 { font-family: var(--display); font-weight: 800; font-size: 1.55rem; line-height: 1.25; letter-spacing: -.005em; }
+.doc-no { font-family: var(--type); font-weight: 400; letter-spacing: 2px; padding: 5px 12px; border-radius: 2px; background: #1f1c18; }
+.doc-sub { font-family: var(--type); font-size: .82rem; color: #6b604c; }
+.doc-body h3 { font-family: var(--display); font-weight: 700; font-size: 1.12rem; }
+.stamp { font-family: var(--type); font-weight: 400; border-width: 3px; border-radius: 4px; letter-spacing: 3px; opacity: .85; mix-blend-mode: multiply; box-shadow: inset 0 0 0 2px rgba(179,50,42,.15); }
+.grid th { background: #2a2620; letter-spacing: .02em; }
+.box { border-radius: 2px; background: rgba(255,250,240,.75); box-shadow: 3px 3px 0 rgba(0,0,0,.08); }
+.receipt { box-shadow: 0 6px 16px rgba(0,0,0,.18); transform: rotate(-.6deg); }
+.receipts .receipt:nth-child(2n) { transform: rotate(.8deg); }
+.email { box-shadow: 0 4px 12px rgba(0,0,0,.08); border-radius: 4px; overflow: hidden; }
+.notebook { box-shadow: 0 6px 16px rgba(0,0,0,.12); transform: rotate(-.3deg); }
+.figure img { border-radius: 2px; box-shadow: 0 6px 16px rgba(0,0,0,.15); }
+.unlock { border-radius: 4px; background: rgba(255,250,240,.8); }
+.msg { border-radius: 4px; background: rgba(255,250,240,.85); box-shadow: 3px 3px 0 rgba(0,0,0,.06); }
+
+/* ---------- tablica korkowa w drewnianej ramie ---------- */
+.boardbar { background: linear-gradient(180deg, #19140f, #141009); border-bottom: 1px solid #000; }
+.board-wrap { background: radial-gradient(ellipse at center, #2a1f15, #120d08); box-shadow: inset 0 0 0 10px #3d2a19, inset 0 0 0 12px #241810, inset 0 12px 40px rgba(0,0,0,.6); }
+.board { background-color: #a5774a;
+  background-image: var(--grain), radial-gradient(rgba(70,40,15,.35) 1px, transparent 1.6px), radial-gradient(rgba(255,230,190,.10) 1px, transparent 1.6px), radial-gradient(ellipse at 30% 20%, rgba(255,220,170,.15), transparent 60%);
+  background-size: 160px 160px, 6px 6px, 9px 9px, 100% 100%; }
+.card { border-radius: 2px; box-shadow: 0 2px 2px rgba(0,0,0,.25), 0 10px 22px rgba(0,0,0,.4); }
+.card.doc { background-image: var(--paper-tex), linear-gradient(180deg, #f8f1de, #efe4c9); }
+.card .pin { width: 18px; height: 18px; margin-left: -9px; top: -7px; background: radial-gradient(circle at 35% 30%, #ff9b8f 0 18%, #d32f2f 45%, #8e1b1b 100%); box-shadow: 0 3px 4px rgba(0,0,0,.45); }
+.card.note { box-shadow: 0 2px 2px rgba(0,0,0,.2), 0 12px 20px rgba(0,0,0,.35); }
+.card.c-yellow.note { background: linear-gradient(180deg, #fff59a, #f6e56a); }
+.card.c-pink.note { background: linear-gradient(180deg, #ffc6d4, #f9a8bd); }
+.card.c-blue.note { background: linear-gradient(180deg, #c0e3ff, #9fd0f7); }
+.card.c-green.note { background: linear-gradient(180deg, #ccf5bf, #ace99a); }
+.links .thread { stroke: #b3241c; stroke-width: 2.8; }
+.card.person { box-shadow: 0 2px 2px rgba(0,0,0,.25), 0 12px 24px rgba(0,0,0,.4); }
+
+/* ---------- notatki, oś czasu, rozwiązanie ---------- */
+#notesArea { background: rgba(0,0,0,.3); background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgba(201,162,74,.07) 27px 28px); line-height: 28px; padding: 12px 16px; }
+.tl-card { border-radius: 3px; background-image: var(--paper-tex), linear-gradient(180deg, #f7efdc, #efe4c9); }
+.tl-item::after { background: var(--brass); box-shadow: 0 0 0 3px rgba(201,162,74,.18); }
+.tl-day { font-family: var(--display); font-weight: 700; }
+.option { border-radius: 10px; background: rgba(0,0,0,.22); border-color: var(--line2); transition: border-color .15s, background .15s; }
+.option:hover { border-color: #6b5634; }
+.option:has(input:checked) { background: linear-gradient(90deg, rgba(201,162,74,.18), rgba(201,162,74,.06)); border-color: var(--accent); }
+.question h3 { font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
+.score-num { font-family: var(--display); font-weight: 800; font-size: 4.6rem; background: var(--brass); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rank { font-family: var(--display); font-style: italic; font-size: 1.35rem; }
+.res { border-radius: 10px; background: rgba(0,0,0,.22); }
+.suspect { border-radius: 10px; background: rgba(0,0,0,.22); border-color: var(--line2); }
+.suspect.mine { background: rgba(201,162,74,.1); }
+
+/* ---------- profil: legitymacja ---------- */
+.id-card { border-radius: 6px; background-image: var(--paper-tex), linear-gradient(135deg, #f6eedb, #e9dcbc); border: 1px solid #cdbd96; box-shadow: 0 2px 0 #cbbb92, 0 24px 50px rgba(0,0,0,.5); }
+.id-name { font-family: var(--display); font-weight: 800; font-size: 2rem; }
+.stat { background: linear-gradient(180deg, #2a231a, #201a13); border-color: var(--line2); border-radius: 12px; transition: transform .15s, border-color .15s; }
+.stat:hover { transform: translateY(-2px); border-color: #6b5634; }
+.stat-val { font-family: var(--display); font-weight: 800; font-size: 1.7rem; color: var(--accent2); }
+.sc-bar { background: var(--brass); }
+.medal { border-radius: 12px; }
+.medal.got { background: linear-gradient(180deg, rgba(201,162,74,.16), rgba(201,162,74,.05)); border-color: #8a6f3e; }
+.lb tr.me td { background: rgba(201,162,74,.12); }
+
+/* teczka startowa */
+.folder-front { background-image: var(--paper-tex), linear-gradient(160deg, #e0c99a, #c9ad78); }
+.f-title { font-family: var(--display); font-weight: 800; }
+
+@media (max-width: 860px) {
+  .lobby-grid { padding: 16px 12px 40px; gap: 16px; }
+  .panel { padding: 16px; }
+  .login-card { padding: 34px 22px 24px; }
+  .login-card::before { inset: -10px -8px -14px -8px; }
+  .viewer { padding: 14px 10px 30px; }
+  .paper::before { right: 22px; }
+  .tabs { padding: 6px 8px 0; }
+  .brand { font-size: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .room-card, .stat { transition: none; } }

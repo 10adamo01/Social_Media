@@ -26,6 +26,7 @@
         star: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z',
         game: 'M6 12h4M8 10v4M15 13h.01M18 11h.01M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6z',
         bag: 'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2',
+        lupa: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM20 20l-4.8-4.8',
         setup: 'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20h8M12 16v4',
         work: 'M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 7V5h6v2',
         faq: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01',
@@ -58,6 +59,7 @@
         ]],
         ['Rozrywka', [
             ['gry', 'Minigierki', 'minigierki.html', 'game', /(minigierki|gra|refleks|pamiec|snake)\.html$/],
+            ['detektyw', 'Biuro Śledcze', 'detektyw/', 'lupa', /\/detektyw\/(index\.html)?$/],
             ['sklep', 'Sklepik', 'sklep.html', 'bag', /sklep\.html$/]
         ]],
         ['O mnie', [

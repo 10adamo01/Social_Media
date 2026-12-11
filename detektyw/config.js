@@ -1,11 +1,11 @@
 // ============================================================
 //  KONFIGURACJA — Biuro Śledcze (gra detektywistyczna)
-//  Klucz "publishable" jest PUBLICZNY i może być na stronie.
+//  Ta sama baza co zawlox.pl (jedno logowanie). Klucz "anon" jest PUBLICZNY.
 //  NIGDY nie wklejaj tu klucza "service_role" / "secret"!
 // ============================================================
 window.CONFIG = {
-  SUPABASE_URL: "https://epdgfpavcuwndiwrigty.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_Eam5eq36BnX4wnW6-ZzQvg_hOvv3KgR",
+  SUPABASE_URL: "https://ctadqyemlotgxafzosdg.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0YWRxeWVtbG90Z3hhZnpvc2RnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5MTIzOTQsImV4cCI6MjEwNzQ4ODM5NH0.jCslhvfEB1W5aZ54p-IHYJZGWjrhHMJts4CoU8cNtFc",
 
   // Nazwa wyświetlana w nagłówku strony
   SITE_NAME: "Biuro Śledcze",

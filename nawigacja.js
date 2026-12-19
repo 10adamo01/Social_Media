@@ -48,24 +48,34 @@
     var HOME = isHome ? '' : './';
     // [klucz, nazwa, adres, ikona, wzór adresu dla „jesteś tutaj”]
     var GROUPS = [
-        ['Kanał', [
+        ['Kanał',[
             ['start', 'Start', isHome ? '#top' : './', 'start', null],
             ['live', 'Na żywo', HOME + '#teraz', 'live', null]
         ]],
-        ['Społeczność', [
-            ['ankiety', 'Ankiety', HOME + '#glosowanie', 'poll', null],
+        ['Moje konto',[
+            ['profil','Mój profil','profil.html','user',/profil\.html$/],
             ['ekwipunek', 'Ekwipunek', 'ekwipunek.html', 'bag', /ekwipunek\.html$/],
+            ['trofea','Osiągnięcia','profil.html#trofea','trophy',null]
+        ]],
+        ['Rozrywka',[
+            ['gry', 'Minigierki', 'minigierki.html', 'game', /(minigierki|gra|refleks|pamiec|snake)\.html$/],
+            ['arena', 'Arena 1 na 1', 'arena.html', 'game', /arena\.html$/],
+            ['detektyw', 'Biuro Śledcze', 'detektyw/', 'lupa', /\/detektyw\/(index\.html)?$/]
+        ]],
+        ['Rywalizacja',[
             ['ranking', 'Ranking', 'ranking.html', 'trophy', /(ranking|widz)\.html$/],
+            ['sezony', 'Zawlox Pass', 'sezony.html', 'star', /sezony\.html$/],
+            ['events','Wydarzenia','sezony.html#events','star',null]
+        ]],
+        ['Sklep',[
+            ['sklep', 'Skrzynki', 'sklep.html', 'bag', /sklep\.html$/],
+            ['catalog','Przedmioty','sklep.html#przedmioty','palette',null]
+        ]],
+        ['Społeczność',[
+            ['ankiety', 'Ankiety', HOME + '#glosowanie', 'poll', null],
             ['zyczenia', 'Lista życzeń gier', 'zyczenia.html', 'star', /zyczenia\.html$/]
         ]],
-        ['Rozrywka', [
-            ['sezony', 'Zawlox Pass', 'sezony.html', 'star', /sezony\.html$/],
-            ['arena', 'Arena 1 na 1', 'arena.html', 'game', /arena\.html$/],
-            ['gry', 'Minigierki', 'minigierki.html', 'game', /(minigierki|gra|refleks|pamiec|snake)\.html$/],
-            ['detektyw', 'Biuro Śledcze', 'detektyw/', 'lupa', /\/detektyw\/(index\.html)?$/],
-            ['sklep', 'Sklepik', 'sklep.html', 'bag', /sklep\.html$/]
-        ]],
-        ['O mnie', [
+        ['Informacje',[
             ['setup', 'Mój setup', 'setup.html', 'setup', /setup\.html$/],
             ['wspolpraca', 'Współpraca', 'wspolpraca.html', 'work', /wspolpraca\.html$/],
             ['faq', 'FAQ', HOME + '#faq', 'faq', null]
@@ -186,14 +196,34 @@
         h += '<div class="zm-online" hidden><span class="zm-dot" aria-hidden="true"></span><span class="zm-on-t"></span><span class="zm-avs" aria-hidden="true"></span></div>';
         h += '<div class="zm-groups">';
         GROUPS.forEach(function (g) {
-            h += '<div class="zm-gname">' + g[0] + '</div>';
+            h += '<details class="zm-fold"><summary class="zm-gname">' + g[0] + '</summary>';
             g[1].forEach(function (it) {
                 var cur = (it[4] && it[4].test(path)) || (it[0] === 'start' && isHome);
                 h += '<a class="zm-link" data-k="' + it[0] + '" href="' + it[2] + '"' + (cur ? ' aria-current="page"' : '') + '>' + ic(it[3]) + '<span>' + it[1] + '</span></a>';
             });
+            h+='</details>';
         });
         h += '</div><div class="zm-me"></div>';
         side.innerHTML = h;
+        const folders=side.querySelectorAll('.zm-fold');
+        folders.forEach((folder,i)=>{
+            const key='z-menu-open-'+i;
+            folder.open=lsGet(key)==='yes'||(lsGet(key)===null&&i===0);
+            folder.addEventListener('toggle',()=>{try{localStorage.setItem(key,folder.open?'yes':'no')}catch{}});
+        });
+        function highlight(){
+            const hash=location.hash;
+            let active=isHome?({'#teraz':'live','#glosowanie':'ankiety','#faq':'faq'}[hash]||'start'):null;
+            GROUPS.forEach(g=>g[1].forEach(it=>{if(it[4]&&it[4].test(path))active=it[0]}));
+            if(active==='profil'&&hash==='#trofea')active='trofea';
+            if(active==='sklep'&&hash==='#przedmioty')active='catalog';
+            if(active==='sezony'&&hash==='#events')active='events';
+            side.querySelectorAll('.zm-fold a').forEach(a=>{
+                if(a.dataset.k===active){a.setAttribute('aria-current','page');a.closest('details').open=true}
+                else a.removeAttribute('aria-current');
+            });
+        }
+        highlight();window.addEventListener('hashchange',highlight);window.addEventListener('z-section',highlight);
         meBox = side.querySelector('.zm-me');
 
         // udostępnianie + dzwonek powiadomień (dzwonek dokłada aplikacja.js obok #share-btn)
@@ -242,7 +272,12 @@
         var style = el('style');
         style.textContent = `
         .zm-dock { display:none }
-        .zm-side .zm-gname { font-size:10px; text-transform:uppercase; letter-spacing:.15em; font-weight:800; padding-top:16px }
+        .zm-side .zm-fold{border:0;margin:0;padding:0;background:none}
+.zm-side .zm-fold summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:42px;list-style:none}
+.zm-fold summary::-webkit-details-marker{display:none}
+.zm-side .zm-fold summary::after{content:"＋";font-size:14px}
+.zm-side .zm-fold[open] summary::after{content:"−"}
+.zm-side .zm-gname { font-size:11px; text-transform:uppercase; letter-spacing:.15em; font-weight:800; padding-top:16px }
         .zm-side .zm-link { height:42px; gap:13px }
         .zm-side .zm-link[aria-current] { box-shadow:inset 3px 0 var(--accent); background:linear-gradient(100deg,rgba(var(--accent-rgb,145,71,255),.22),rgba(var(--accent-rgb,145,71,255),.05)); color:var(--text) }
         .zm-side .zm-link[aria-current] .zm-ic { color:var(--accent-2) }
@@ -297,7 +332,7 @@
         if (/ustawienia\.html$/.test(location.pathname)) return;
         var dock=el('nav','zm-dock');
         dock.setAttribute('aria-label','Szybki dostęp');
-        [['start','Start'],['live','Kanał'],['gry','Gry'],['ranking','Ranking'],['sklep','Sklepik']].forEach(function(pair){
+        [['start','Start'],['live','Kanał'],['gry','Gry'],['sklep','Sklep'],['profil','Profil']].forEach(function(pair){
             var original=side.querySelector('[data-k="'+pair[0]+'"]');
             if(!original) return;
             var link=original.cloneNode(true);

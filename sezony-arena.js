@@ -30,7 +30,7 @@ function act(action,arg){return run(async()=>{
 function drawTabs(){nav.replaceChildren();for(const [id,title] of Object.entries({...tabs,...(state?.owner?{owner:'Panel właściciela'}:{})})){
  const b=btn(title,()=>go(id));b.setAttribute('aria-pressed',String(page===id));nav.append(b)
 }}
-function go(id){clearTimeout(timer);clearInterval(tick);room=null;page=id;history.replaceState(null,'',arena?'arena.html':'sezony.html#'+id);msg('');refresh().catch(error)}
+function go(id){clearTimeout(timer);clearInterval(tick);room=null;page=id;history.replaceState(null,'',arena?'arena.html':'sezony.html#'+id);window.dispatchEvent(new Event('z-section'));msg('');refresh().catch(error)}
 function claim(card,r,ready){if(r.claimed)card.append(el('strong','✓ Odebrano','won'));else if(ready)card.append(btn('Odbierz',()=>act('claim',{key:r.key}),true));else card.append(p('W trakcie'))}
 function pass(){
  const lvl=Math.min(30,Math.floor(state.score/50)),top=box();
@@ -179,5 +179,7 @@ async function init(){
  db.auth.onAuthStateChange((_,next)=>{if(session?.user.id!==next?.user.id){session=next;clearInterval(tick);clearTimeout(timer);setTimeout(()=>refresh().catch(error),0)}});
  await refresh();
 }
+if(!arena)window.addEventListener('hashchange',()=>{const id=location.hash.slice(1)||'pass';if(id!==page)go(id)});
 init().catch(error)
 })();
+;

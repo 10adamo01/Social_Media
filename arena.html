@@ -47,7 +47,28 @@
 #zs .board .a{background:radial-gradient(circle at 30% 20%,#ddffff,#35dcd6 50%,#087e90)}#zs .board .b{border-radius:24%;background:radial-gradient(circle at 30% 20%,#fff5b4,#ffae38 50%,#c0511e)}
 #zs .cyan{color:#77f8ee}#zs .amber{color:#ffcb6e}
 @media(max-width:550px){#zs #switch button{flex:1;padding:10px 7px;font-size:12px}#zs .track{grid-template-columns:1fr 1fr}#zs .mast p{max-width:100%;font-size:12px}#zs .emblem{height:70%}#zs .track button{font-size:12px;padding:8px 4px}}
-</style></head>
+</style><script>
+if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.search).has('obs')){
+ const fx=document.createElement('style');
+ fx.textContent=`@view-transition{navigation:auto}
+ @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+ @media(prefers-reduced-motion:no-preference){
+ ::view-transition-old(root){animation:zmOut 225ms ease-in both}
+ ::view-transition-new(root){animation:zmIn 225ms cubic-bezier(.2,.72,.24,1) both}
+ ::view-transition-image-pair(root){isolation:isolate}
+ ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+ @keyframes zmOut{to{opacity:1}}
+ @keyframes zmIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+ @supports not selector(::view-transition-new(root)){
+ main{animation:zmFallback .22s ease-out}
+ @keyframes zmFallback{from{opacity:.4;translate:0 6px}to{opacity:1;translate:0 0}}
+ }
+ }`;
+ document.head.append(fx);
+}
+</script>
+<script defer src="ruch.js?v=1"></script>
+</head>
 <body><main><div id="zs">
 <div class="mast">
 <svg class="emblem" viewBox="0 0 300 260" aria-hidden="true">

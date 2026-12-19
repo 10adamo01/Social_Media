@@ -54,6 +54,7 @@
         ]],
         ['Społeczność', [
             ['ankiety', 'Ankiety', HOME + '#glosowanie', 'poll', null],
+            ['ekwipunek', 'Ekwipunek', 'ekwipunek.html', 'bag', /ekwipunek\.html$/],
             ['ranking', 'Ranking', 'ranking.html', 'trophy', /(ranking|widz)\.html$/],
             ['zyczenia', 'Lista życzeń gier', 'zyczenia.html', 'star', /zyczenia\.html$/]
         ]],

@@ -18,7 +18,8 @@ const all=series.flatMap(([kind,label,names],k)=>names.split('|').map((name,i)=>
  const [a,b]=palette[i].split(' '),g=tier[i];
  return {id:['ramka','nick','tytul','tlo'][k]+'-nova-'+(i+1),kind,label,name,i,g,a:'#'+a,b:'#'+b,price:costs[g],icon:icons[i]};
 }));
-const byId=new Map(all.map(x=>[x.id,x]));
+const relics=[{"id":"ramka-kuznia-1","kind":"frame","label":"Ramki","name":"Wrota bastionu","g":2,"key":"kuznia","title":"Smocza Kuźnia","price":240},{"id":"ramka-kuznia-2","kind":"frame","label":"Ramki","name":"Kuźnia króla","g":3,"key":"kuznia","title":"Smocza Kuźnia","price":400},{"id":"ramka-kuznia-3","kind":"frame","label":"Ramki","name":"Skrzydła feniksa","g":4,"key":"kuznia","title":"Smocza Kuźnia","price":700},{"id":"ramka-kuznia-4","kind":"frame","label":"Ramki","name":"Smocze rogi","g":5,"key":"kuznia","title":"Smocza Kuźnia","price":1400},{"id":"nick-kuznia-5","kind":"name","label":"Kolory nicku","name":"Rozżarzone złoto","g":2,"key":"kuznia","title":"Smocza Kuźnia","price":240},{"id":"tytul-kuznia-6","kind":"title","label":"Tytuły","name":"Władca Kuźni","g":3,"key":"kuznia","title":"Smocza Kuźnia","price":400},{"id":"tlo-kuznia-7","kind":"banner","label":"Tła profilu","name":"Czarna twierdza","g":3,"key":"kuznia","title":"Smocza Kuźnia","price":400},{"id":"tlo-kuznia-8","kind":"banner","label":"Tła profilu","name":"Dolina lawy","g":4,"key":"kuznia","title":"Smocza Kuźnia","price":700},{"id":"ramka-glebiny-1","kind":"frame","label":"Ramki","name":"Kompas kapitana","g":2,"key":"glebiny","title":"Głębiny","price":520},{"id":"ramka-glebiny-2","kind":"frame","label":"Ramki","name":"Rafa koralowa","g":3,"key":"glebiny","title":"Głębiny","price":840},{"id":"ramka-glebiny-3","kind":"frame","label":"Ramki","name":"Szczęki rekina","g":4,"key":"glebiny","title":"Głębiny","price":1500},{"id":"ramka-glebiny-4","kind":"frame","label":"Ramki","name":"Kraken","g":5,"key":"glebiny","title":"Głębiny","price":3000},{"id":"nick-glebiny-5","kind":"name","label":"Kolory nicku","name":"Bioluminescencja","g":2,"key":"glebiny","title":"Głębiny","price":520},{"id":"tytul-glebiny-6","kind":"title","label":"Tytuły","name":"Admirał Otchłani","g":3,"key":"glebiny","title":"Głębiny","price":840},{"id":"tlo-glebiny-7","kind":"banner","label":"Tła profilu","name":"Zatopiona świątynia","g":3,"key":"glebiny","title":"Głębiny","price":840},{"id":"tlo-glebiny-8","kind":"banner","label":"Tła profilu","name":"Ławica mant","g":4,"key":"glebiny","title":"Głębiny","price":1500}];
+const byId=new Map(all.concat(relics).map(x=>[x.id,x]));
 const style=document.createElement('style');
 style.textContent=all.map(({id,a,b,g,kind,i})=>{
  const grad='linear-gradient(115deg,'+a+','+b+','+(g>=3?'#fff':a)+','+a+')';
@@ -130,48 +131,73 @@ function shop(api){
  document.getElementById('gate').before(root);
  const q=s=>root.querySelector(s),roll=q('.nv-roll'),strip=q('.nv-strip'),result=q('.nv-result'),info=q('.nv-info'),actions=q('.nv-actions');
  actions.after(soundSwitch());
+ const packs=[['nova','Nova',100,odds],['kuznia','Smocza Kuźnia',350,[0,0,45,34,17,4]],['glebiny','Głębiny',750,[0,0,30,40,22,8]]];
+ let pack=packs[0],stock=all;
+ const tabs=element('div','nv-flex'),chest=q('.nv-box'),original=chest.innerHTML;
+ root.prepend(tabs);
+ chest.parentNode.style.position='relative';
+ const controls=packs.map((p,i)=>{
+ const b=button(p[1]+' · '+p[2]+' ZC',()=>{if(!busy&&!pending){choose(i);refresh()}});tabs.append(b);return b});
+ function choose(i){
+ pack=packs[i];stock=i?relics.filter(x=>x.key===pack[0]):all;armed=false;filter='frame';result.replaceChildren();
+ controls.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+ const hue=['#ac94ff','#ffaf49','#59eedf'][i];
+ q('.nv-top').style.background='radial-gradient(ellipse at 18% 55%,'+hue+'30,transparent 58%)';
+ q('.nv-top small').textContent='KOLEKCJA 0'+(i+1)+' · '+stock.length+' PRZEDMIOTÓW';
+ q('.nv-top h2').textContent='Skrzynka '+pack[1];
+ q('.nv-top p').textContent=i?(i===1?'Feniks, smocze rogi i twierdza na tle słońca.':'Kraken, szczęki rekina i zatopiona świątynia.')+' Jeden przedmiot na otwarcie. Powtórki możesz sprzedać.':'Jeden z 60 przedmiotów. Powtórki możesz sprzedać za Z Coins.';
+ chest.innerHTML=original;
+ if(i){
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.innerHTML='<path fill="'+hue+'" opacity=".36" d="M37 99L224 110 259 89V155L209 186 38 171Z"/><path fill="#101426" stroke="'+hue+'" stroke-width="3" d="M67 98L131 70 189 103 181 163 127 191 72 159Z"/><image x="65" y="68" width="126" height="126"/>';
+ g.querySelector('image').setAttribute('href',window.relicSeal(i===1?3:7).slice(5,-2));chest.append(g);
+ chest.querySelector('.nv-lid').style.filter='hue-rotate('+(i===1?150:-78)+'deg)';
+ }
+ }
  let busy=false,armed=false,filter='frame',pending=null,account='';
+ choose(0);
  const owned=()=>new Set(api.me()?.owned||[]);
- function pool(){return all.filter(x=>!api.me()||api.items().some(i=>i.id===x.id&&i.buyable))}
- function weights(a){return odds.map((n,g)=>a.some(x=>x.g===g)?n:0)}
+ function pool(){return stock.filter(x=>!api.me()||api.items().some(i=>i.id===x.id&&(x.key||i.buyable)))}
+ function weights(a){return pack[3].map((n,g)=>a.some(x=>x.g===g)?n:0)}
  function example(a){const w=weights(a);let v=Math.random()*w.reduce((a,b)=>a+b,0);let g=w.findIndex(n=>(v-=n)<0);let group=a.filter(x=>x.g===g);return group[Math.floor(Math.random()*group.length)]}
  function gallery(){
  const own=owned(),grid=q('.nv-grid');grid.replaceChildren();
- for(const x of all.filter(x=>x.kind===filter)){
+ for(const x of stock.filter(x=>x.kind===filter)){
  const card=cell(x,api.name());if(own.has(x.id))card.append(element('b','','W kolekcji ×'+(api.me()?.copies?.[x.id]||1)));grid.append(card)}
  q('.nv-filter').replaceChildren(...series.map(([k,label])=>{let b=button(label,()=>{filter=k;gallery()});b.setAttribute('aria-pressed',String(filter===k));return b}));
  }
  function refresh(){
  if(busy)return;
- const m=api.me(),a=pool(),w=weights(a),sum=w.reduce((x,y)=>x+y,0),price=m?.role==='owner'?0:100;
+ const m=api.me(),a=pool(),w=weights(a),sum=w.reduce((x,y)=>x+y,0),price=m?.role==='owner'?0:pack[2];
  if(account!==api.uid()){
  account=api.uid();pending=null;armed=false;result.replaceChildren();
- try{if(account)pending=sessionStorage.getItem('nova:'+account)}catch{}
+ try{if(account){pending=sessionStorage.getItem('nova:'+account);if(pending){choose(Math.max(0,packs.findIndex(p=>p[0]===sessionStorage.getItem('box:'+account))));return refresh()}}}catch{}
  }
+ controls.forEach(b=>b.disabled=!!pending);
  const preview=button('Podgląd otwarcia',()=>open(true));
  actions.replaceChildren();
  if(m){
  let buy=button(pending?'Ponów zakup':armed?'Potwierdź za '+price+' ZC':'Kup i otwórz · '+price+' ZC',()=>{if(!armed&&!pending){armed=true;refresh();return}open(false)},'nv-buy');
  buy.disabled=!pending&&(!a.length||m.balance<price);actions.append(buy);
  if(armed)actions.append(button('Anuluj',()=>{armed=false;refresh()}));
- info.textContent='Saldo: '+m.balance+' ZC · '+all.filter(x=>owned().has(x.id)).length+'/60'+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' ZC':'');
- }else info.textContent='100 ZC · Zaloguj się przez Discord poniżej, aby kupić.';
+ info.textContent='Saldo: '+m.balance+' ZC · '+stock.filter(x=>owned().has(x.id)).length+'/'+stock.length+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' ZC':'');
+ }else info.textContent=pack[2]+' ZC · Zaloguj się przez Discord poniżej, aby kupić.';
  actions.append(preview);
- q('.nv-odds').replaceChildren(...w.map((n,g)=>{const label=element('small','',grades[g]+' '+(sum?n*100/sum:0).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%');label.style.color=inks[g];return label}));
+ q('.nv-odds').replaceChildren(...w.map((n,g)=>{const label=element('small','',grades[g]+' '+(sum?n*100/sum:0).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%');label.style.color=inks[g];return label}).filter((_,i)=>w[i]));
  gallery();
  }
  async function open(demo){
  if(busy)return;
- unlock();const a=pool(),list=a.length?a:all;
- busy=true;armed=false;actions.querySelectorAll('button').forEach(b=>b.disabled=true);
+ unlock();const a=pool(),list=a.length?a:stock;
+ busy=true;controls.forEach(b=>b.disabled=true);armed=false;actions.querySelectorAll('button').forEach(b=>b.disabled=true);
  result.textContent=demo?'Podgląd bez opłat':'Sprawdzam zakup…';
  let x,paid;
  try{
  if(demo)x=example(list);
  else{
  pending=pending||crypto.randomUUID();
- try{sessionStorage.setItem('nova:'+account,pending)}catch{}
- const {data,error}=await api.buy(pending);
+ try{sessionStorage.setItem('box:'+account,pack[0]);sessionStorage.setItem('nova:'+account,pending)}catch{}
+ const {data,error}=await api.buy(pending,pack[0]);
  if(error){if(error.code==='P0001')pending=null;throw error}
  x=byId.get(data.id);paid=data.paid;pending=null;
  if(account!==api.uid()||!x)throw Error('unknown');
@@ -208,12 +234,12 @@ function profile(p,own){
  const box=element('section','nv');box.id='nova-profile';
  const equipped=[p.frame,p.name_color,p.title,p.banner].filter(Boolean);
  const ids=new Set(own?p.owned||[]:equipped);
- const collection=all.filter(x=>ids.has(x.id)).sort((a,b)=>b.g-a.g);
- box.append(element('small','','Nova · '+(own?'Twoja kolekcja':'Styl gracza')));
+ const collection=all.concat(relics).filter(x=>ids.has(x.id)).sort((a,b)=>b.g-a.g);
+ box.append(element('small','','Skrzynki · '+(own?'Twoja kolekcja':'Styl gracza')));
  const nick=document.getElementById('p-name')?.textContent||'Gracz';
  if(own){
- const progress=element('progress');progress.max=60;progress.value=collection.length;progress.setAttribute('aria-label','Zebrane przedmioty');
- box.append(element('h2','',collection.length+' / 60'),progress);
+ const progress=element('progress');progress.max=76;progress.value=collection.length;progress.setAttribute('aria-label','Zebrane przedmioty');
+ box.append(element('h2','',collection.length+' / 76'),progress);
  const row=element('div','nv-flex');
  for(const [kind,label] of series)row.append(element('p','',label+' '+collection.filter(x=>x.kind===kind).length+'/15'));
  box.append(row);

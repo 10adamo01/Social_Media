@@ -194,7 +194,7 @@
             </div>
         </div>
 
-        <div id="settings" class="settings" hidden><a class="btn btn-primary" href="sezony.html#owner">Zarządzaj wydarzeniami, typowaniem i skrzynkami LIVE →</a>
+        <div id="settings" class="settings" hidden><button type="button" class="btn btn-primary" id="doladuj" style="scroll-margin-top:100px">Dodaj sobie AP lub ZC</button><a class="btn btn-primary" href="sezony.html#owner">Zarządzaj wydarzeniami, typowaniem i skrzynkami LIVE →</a>
             <!-- ===================== TREŚCI STRONY ===================== -->
             <section id="tresci" class="hud panel wide" aria-labelledby="ct-title">
                 <div class="hud-in">
@@ -650,6 +650,10 @@
                 <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn btn-ghost">Anuluj</button><button type="submit" class="btn btn-primary">Dalej</button></div>
             </form>`;
             const form=dialog.querySelector('form'),status=form.querySelector('[role=status]'),cancel=form.querySelector('[type=button]'),send=form.querySelector('[type=submit]');
+            if(p.self){
+                form.querySelector('h2').textContent='Doładuj swoje konto';
+                form.querySelector('[role=status]').textContent='Wpisz kwoty do dodania. Zostaw 0, jeśli chcesz zasilić tylko jedną walutę.';
+            }
             form.querySelector('strong').textContent=p.name;
             form.querySelector('.reward-id').textContent='ID: '+p.user_id;
             let args=null,busy=false,done=false;
@@ -663,7 +667,7 @@
                     if(!ap.valueAsNumber&&!zc.valueAsNumber){status.textContent='Wpisz przynajmniej jedną kwotę większą od zera.';return}
                     args={p_recipient:p.user_id,p_ap:ap.valueAsNumber,p_zc:zc.valueAsNumber,p_request:crypto.randomUUID()};
                     ap.readOnly=zc.readOnly=true;
-                    status.textContent='Potwierdź nagrodę dla '+p.name+': '+args.p_ap+' AP oraz '+args.p_zc+' ZC.';
+                    status.textContent=(p.self?'Potwierdź doładowanie swojego konta o ':'Potwierdź nagrodę dla '+p.name+': ')+args.p_ap+' AP oraz '+args.p_zc+' ZC.';
                     send.textContent='Potwierdź';return;
                 }
                 busy=cancel.disabled=send.disabled=true;
@@ -671,6 +675,11 @@
                     const {data,error}=await sb.rpc('owner_reward',args);
                     if(error||!data?.ok)throw error;
                     done=true;status.textContent='Przyznano '+args.p_ap+' AP i '+args.p_zc+' ZC dla '+p.name+'.';
+                    if(p.self){
+                        status.textContent='Dodano do Twojego konta '+args.p_ap+' AP oraz '+args.p_zc+' ZC.';
+                        document.dispatchEvent(new Event('zawlox-points-changed'));
+                        const back=document.createElement('a');back.href='sklep.html#nova';back.textContent='Wróć do sklepiku →';back.className='btn btn-primary';form.append(back);
+                    }
                     send.hidden=true;send.style.display='none';cancel.textContent='Zamknij';
                 }catch(err){
                     status.textContent=err?.message?.includes('owner_only')?'Tylko właściciel może przyznawać nagrody.':'Brak potwierdzenia. Ponów tutaj, aby uniknąć podwójnego naliczenia.';
@@ -1151,7 +1160,9 @@
                 return;
             }
             $('gate').hidden = true;
+            $('doladuj').onclick=()=>rewardPerson({user_id:user.id,name:'Twoje konto',self:true});
             $('settings').hidden = false;
+            if(location.hash==='#doladuj')$('doladuj').click();
             await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord()]);
             if(location.hash==='#nagrody') $('nagrody').scrollIntoView();
         }

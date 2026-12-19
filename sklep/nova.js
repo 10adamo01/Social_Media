@@ -197,7 +197,7 @@ function shop(api){
  }
  function refresh(){
  if(busy)return;
- const m=api.me(),a=pool(),w=weights(a),sum=w.reduce((x,y)=>x+y,0),price=m?.role==='owner'?0:pack[2];
+ const m=api.me(),a=pool(),w=weights(a),sum=w.reduce((x,y)=>x+y,0),price=pack[2];
  if(account!==api.uid()){
  account=api.uid();pending=null;armed=false;result.replaceChildren();
  try{if(account){

@@ -35,7 +35,7 @@
             W.banner(document.querySelector('.wallet > .hud-in'), me.banner);
             const lv = P.level(me.points).level, rank = P.rankOf(lv);
             $('me-sub').innerHTML = me.role === 'owner'
-                ? '<b>★ Twórca</b> · wszystko w sklepiku masz za darmo'
+                ? '<b>★ Twórca</b> · <a href="ustawienia.html#doladuj" style="color:inherit">Dodaj sobie AP lub ZC →</a>'
                 : `Ranga <b></b> · zdobyte łącznie <b>${nf.format(me.points)} AP</b>`;
             if (me.role !== 'owner') $('me-sub').querySelector('b').textContent = rank.icon + ' ' + rank.name;
             $('bal').textContent = nf.format(me.balance);
@@ -47,8 +47,8 @@
             document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.kind === kind)));
             const box = $('items'); box.innerHTML = '';
             const name = displayName(user), av = (user.user_metadata || {}).avatar_url;
-            const owner = me.role === 'owner';
-            const lv = owner ? Infinity : P.level(me.points).level;
+            
+            const lv = P.level(me.points).level;
             const owned = new Set(me.owned || []);
             const equipped = me[SLOT[kind]];
 
@@ -60,7 +60,7 @@
                 const has = owned.has(it.id), on = equipped === it.id;
                 const ach = it.buyable === false;                       // tylko za osiągnięcie
                 const locked = !has && !ach && lv < it.min_level;
-                const price = owner ? 0 : it.price;
+                const price = it.price;
                 const card = document.createElement('div');
                 card.className = 'item' + (on ? ' is-on' : '') + (locked ? ' is-locked' : '');
 
@@ -92,7 +92,7 @@
                     tag.textContent=(on?'✓ Założone':'W kolekcji')+' · ×'+(me.copies?.[it.id]||1);
                     foot.append(tag, b);
                     const sell=sellButton(it);if(sell)foot.append(sell);
-                } else if (ach && (!owner||it.id.includes('-pass-'))) {
+                } else if (ach) {
                     const tag = document.createElement('span'); tag.className = 'tag ach';
                     tag.textContent = '🏅 ' + (it.how || 'Tylko za osiągnięcie');
                     foot.appendChild(tag);

@@ -1839,7 +1839,7 @@
     <script src="gry-lista.js?v=20261102b"></script>
     <script src="punkty.js?v=season01"></script>
     <script src="sklep/wyglad.js?v=nova01"></script>
-    <script src="sklep/nova.js?v=apzc01"></script>
+    <script src="sklep/nova.js?v=sfx02"></script>
     <!-- Biblioteka Supabase: logowanie Discord + głosowanie -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script src="panel.js?v=apzc01"></script>
@@ -3434,14 +3434,15 @@
                 if(error||!data?.id||!user||currentWatch()?.[0]!=='stream'){area.hidden=true;return}
                 zDropUntil=Date.now()+data.left*1000;
                 const b=area.querySelector('button');area.hidden=false;
+                if(!area.querySelector('[aria-pressed]')&&window.Nova?.soundSwitch)area.append(Nova.soundSwitch());
                 b.textContent='🎁 '+data.title+' · odbierz ('+data.left+' s)';
                 b.onclick=async()=>{
                     if(zDropBusy||currentWatch()?.[0]!=='stream')return;
-                    b.disabled=zDropBusy=true;
+                    window.Nova?.unlock?.();b.disabled=zDropBusy=true;
                     try{
                         const r=await client.rpc('z_season',{action:'event',arg:{id:data.id}});
                         if(r.error){showToast(r.error.message.includes('watch_required')?'Potrzebujesz naliczonej minuty LIVE w ostatnich 100 sekundach.':'Skrzynka wygasła lub została odebrana.');return}
-                        area.hidden=true;showToast('🎁 '+(r.data.item||'+'+r.data.zc+' ZC'));refreshTotal(false);
+                        window.Nova?.reveal?.(r.data.item?4:0);area.hidden=true;showToast('🎁 '+(r.data.item||'+'+r.data.zc+' ZC'));refreshTotal(false);
                     }finally{b.disabled=zDropBusy=false}
                 };
             }

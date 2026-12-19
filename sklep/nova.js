@@ -70,6 +70,39 @@ function cell(x,nick='Zawlox'){
  c.append(art,element('strong','',x.name),element('small','',grades[x.g]));return c;
 }
 
+let audio,muted=false;
+try{muted=localStorage.getItem('nova-muted')==='1'}catch{}
+function unlock(){
+ if(muted)return;
+ try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}
+}
+function tone(hz,end,len,vol,delay=0){
+ if(!audio||muted||document.hidden)return;
+ try{
+ const at=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
+ o.type='sine';o.frequency.setValueAtTime(hz,at);o.frequency.exponentialRampToValueAtTime(end,at+len);
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.004);g.gain.exponentialRampToValueAtTime(.0001,at+len);
+ o.connect(g).connect(audio.destination);o.start(at);o.stop(at+len+.01)
+ }catch{}
+}
+function reveal(grade){
+ [392,494,587,784,988,1175].slice(0,grade>=4?6:grade>=2?4:3).forEach((n,i)=>tone(n,n,.52,.064,i*.077))
+}
+function soundSwitch(){
+ const b=button('',()=>{muted=!muted;try{localStorage.setItem('nova-muted',muted?'1':'0')}catch{}label();unlock();tone(587,587,.19,.05)});
+ function label(){b.textContent='Dźwięk skrzynek: '+(muted?'wył.':'wł.');b.setAttribute('aria-pressed',String(!muted))}
+ label();return b
+}
+function clicks(anim,end){
+ let last=0;
+ function frame(){
+ if(anim.playState!=='running')return;
+ const pos=Math.floor(Math.abs(end)*(anim.effect.getComputedTiming().progress||0)/168+.5);
+ if(pos!==last){last=pos;tone(1050,320,.047,.046)}
+ requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
 function shop(api){
  const root=element('section','nv');root.id='nova';
  root.innerHTML=`<div class="nv-top">
@@ -96,6 +129,7 @@ function shop(api){
  <div class="nv-flex nv-filter"></div><div class="nv-grid"></div></details>`;
  document.getElementById('gate').before(root);
  const q=s=>root.querySelector(s),roll=q('.nv-roll'),strip=q('.nv-strip'),result=q('.nv-result'),info=q('.nv-info'),actions=q('.nv-actions');
+ actions.after(soundSwitch());
  let busy=false,armed=false,filter='frame',pending=null,account='';
  const owned=()=>new Set(api.me()?.owned||[]);
  function pool(){return all.filter(x=>!api.me()||api.items().some(i=>i.id===x.id&&i.buyable))}
@@ -128,7 +162,7 @@ function shop(api){
  }
  async function open(demo){
  if(busy)return;
- const a=pool(),list=a.length?a:all;
+ unlock();const a=pool(),list=a.length?a:all;
  busy=true;armed=false;actions.querySelectorAll('button').forEach(b=>b.disabled=true);
  result.textContent=demo?'Podgląd bez opłat':'Sprawdzam zakup…';
  let x,paid;
@@ -142,16 +176,16 @@ function shop(api){
  x=byId.get(data.id);paid=data.paid;pending=null;
  if(account!==api.uid()||!x)throw Error('unknown');
  }
- root.classList.add('nv-running');roll.hidden=false;
+ tone(175,46,.31,.11);tone(730,210,.08,.07,.07);root.classList.add('nv-running');roll.hidden=false;
  const cards=Array.from({length:34},(_,i)=>cell(i===29?x:example(list),api.name()));
  strip.replaceChildren(...cards);
  roll.scrollIntoView({block:'nearest'});
  result.textContent=demo?'Tryb podglądu · bez nagrody':'Otwieranie skrzynki…';
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&strip.animate){
  const end=roll.clientWidth/2-29*168-80;
- await strip.animate([{transform:'translateX(0)'},{transform:'translateX('+end+'px)'}],{duration:3800,easing:'cubic-bezier(.12,.72,.15,1)'}).finished;
+ const anim=strip.animate([{transform:'translateX(0)'},{transform:'translateX('+end+'px)'}],{duration:3800,easing:'cubic-bezier(.12,.72,.15,1)'});clicks(anim,end);await anim.finished;
  }
- result.replaceChildren(cell(x,api.name()),element('strong','',(demo?'Podgląd · bez zapisu':'Zdobyto za '+paid+' ZC')+' · '+x.label+' · '+x.name));
+ reveal(x.g);result.replaceChildren(cell(x,api.name()),element('strong','',(demo?'Podgląd · bez zapisu':'Zdobyto za '+paid+' ZC')+' · '+x.label+' · '+x.name));
  if(!demo&&account===api.uid()){
  result.append(button('Załóż teraz',async e=>{e.currentTarget.disabled=true;await api.equip(x)}));
  document.dispatchEvent(new Event('zawlox-points-changed'));
@@ -242,6 +276,6 @@ style.textContent+=`
 #teraz.nv-cinema #hero-chat:not([hidden]){height:320px}#teraz.nv-nochat #hero-chat{display:none}#teraz.nv-nochat #hero>.hud-in{grid-template-areas:"media" "body"}
 #nova-watch{width:100%;height:8px;accent-color:#ba9bff}.nv [hidden],.nv-livebar[hidden],.nv-livebar [hidden],#nova-watch[hidden]{display:none!important}
 `;
-window.Nova={shop,profile,byId,grades,inks};
+window.Nova={unlock,reveal,soundSwitch,shop,profile,byId,grades,inks};
 if(document.getElementById('hero'))live();
 })();

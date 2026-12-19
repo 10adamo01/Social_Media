@@ -342,7 +342,8 @@
     <script src="aplikacja.js?v=20261209a"></script>
     <script src="gry-lista.js?v=20261102b"></script>
     <script src="punkty.js?v=20261211a"></script>
-    <script src="sklep/wyglad.js?v=20261108b"></script>
+    <script src="sklep/wyglad.js?v=nova01"></script>
+    <script src="sklep/nova.js?v=1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
@@ -679,7 +680,7 @@
             const { data: p, error } = await sb.rpc('my_profile');
             if (error || !p) { gate('Punkty jeszcze nie działają', 'Właściciel strony musi najpierw włączyć system punktów w bazie.'); return; }
             $('gate').hidden = true; $('profile').hidden = false;
-            renderCard(user, p);
+            renderCard(user, p); window.Nova?.profile(p,true);
             renderThemes(p);
             renderSeasons(p);
             renderStreak(p);

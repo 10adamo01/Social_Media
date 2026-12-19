@@ -1836,7 +1836,8 @@
     </script>
     <script src="gry-lista.js?v=20261102b"></script>
     <script src="punkty.js?v=20261211a"></script>
-    <script src="sklep/wyglad.js?v=20261108b"></script>
+    <script src="sklep/wyglad.js?v=nova01"></script>
+    <script src="sklep/nova.js?v=1"></script>
     <!-- Biblioteka Supabase: logowanie Discord + głosowanie -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script src="panel.js?v=20261209a"></script>
@@ -3422,9 +3423,12 @@
             async function tick() {
                 renderHeroHint();
                 const w = user && sb ? currentWatch() : null;
+                const meter=document.getElementById('nova-watch');
+                if(meter) meter.hidden=!w||w[0]!=='stream'||!!capped.stream;
                 if (!w || capped[w[0]]) { return; }
                 if (w[0] !== watchKind || w[1] !== watchRef) { watchKind = w[0]; watchRef = w[1]; watchedSec = 0; }
                 watchedSec += 5;
+                if(meter && !meter.hidden) meter.value=watchedSec;
                 if (watchedSec < 60 || ticking) return;
                 watchedSec = 0; ticking = true;
                 try {

@@ -6,6 +6,21 @@ window.ZawloxWyglad = (function () {
     var ICONS = { 'ramka-kozacka': '🐐', 'ramka-zlota': '👑' };
     // tytuły: nazwa + ikonka (nowy tytuł = wiersz w shop_items + wpis tutaj + styl .zt-<id>)
     var TITLES = {
+        'tytul-nova-1': ['Nocna zmiana', '☾'],
+        'tytul-nova-2': ['Pierwszy na czacie', '✦'],
+        'tytul-nova-3': ['Pilot ekipy', '⚑'],
+        'tytul-nova-4': ['Fan dogrywki', '♧'],
+        'tytul-nova-5': ['Mistrz skrótów', '⌁'],
+        'tytul-nova-6': ['Cień lobby', '◈'],
+        'tytul-nova-7': ['Łowca klipów', '◉'],
+        'tytul-nova-8': ['Król powrotów', '♚'],
+        'tytul-nova-9': ['Strateg chaosu', '⚔'],
+        'tytul-nova-10': ['Pogromca bossów', '✪'],
+        'tytul-nova-11': ['Władca pikseli', '♜'],
+        'tytul-nova-12': ['Strażnik portalu', '◬'],
+        'tytul-nova-13': ['Legenda transmisji', '♛'],
+        'tytul-nova-14': ['Architekt czasu', '⌛'],
+        'tytul-nova-15': ['Imperator gwiazd', '✵'],
         'tytul-nocny-marek':       ['Nocny Marek', '🌙'],
         'tytul-kozak-z-czatu':     ['Kozak z czatu', '💬'],
         'tytul-lowca-rekordow':    ['Łowca Rekordów', '🎯'],

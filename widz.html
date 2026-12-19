@@ -298,7 +298,8 @@
     <script src="aplikacja.js?v=20261209a"></script>
     <script src="gry-lista.js?v=20261102b"></script>
     <script src="punkty.js?v=20261211a"></script>
-    <script src="sklep/wyglad.js?v=20261108b"></script>
+    <script src="sklep/wyglad.js?v=nova01"></script>
+    <script src="sklep/nova.js?v=1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
@@ -339,7 +340,7 @@
             const wrap = $('p-av-wrap'); wrap.innerHTML = '';
             wrap.appendChild(W.frame(avatar(p.avatar_url, p.name, 'card-av'), p.frame));
             $('p-name').textContent = p.name; W.color($('p-name'), p.name_color);
-            W.banner(document.querySelector('.card > .hud-in'), p.banner);
+            W.banner(document.querySelector('.card > .hud-in'), p.banner); window.Nova?.profile(p,false);
             const pts = Number(p.points) || 0, lv = P.level(pts), creator = !!p.owner, rk = P.rankOf(lv.level);
             const ct = document.querySelector('.card-title');
             const tt = W.title(p.title); if (tt) ct.insertBefore(tt, ct.firstChild);

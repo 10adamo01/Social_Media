@@ -163,7 +163,8 @@
     <script src="nazywo.js?v=20261209a"></script>
     <script src="aplikacja.js?v=20261209a"></script>
     <script src="punkty.js?v=20261211a"></script>
-    <script src="sklep/wyglad.js?v=20261108b"></script>
+    <script src="sklep/wyglad.js?v=nova01"></script>
+    <script src="sklep/nova.js?v=1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
@@ -281,7 +282,13 @@
                         foot.appendChild(b);
                     }
                 }
-                card.append(prev, title, desc, foot);
+                const novaItem=window.Nova?.byId.get(it.id);
+                if(novaItem){
+                    const badge=document.createElement('span');
+                    badge.className='nv-grade';badge.style.background='#121526';
+                    badge.style.setProperty('--ink',Nova.inks[novaItem.g]);badge.textContent=Nova.grades[novaItem.g];
+                    card.append(prev,badge,title,desc,foot);
+                } else card.append(prev,title,desc,foot);
                 box.appendChild(card);
             }
             if (!box.children.length) box.innerHTML = '<p class="note-small">Brak przedmiotów w tej kategorii.</p>';
@@ -306,6 +313,11 @@
             await reload();
         }
 
+        const updateNova=window.Nova?.shop({
+            uid:()=>user?.id||'', me:()=>me, items:()=>items, name:()=>user?displayName(user):'Zawlox',
+            buy:p_request=>sb.rpc('open_nova',{p_request}),
+            equip:x=>{kind=x.kind;return equip(x.id)},reload
+        });
         async function reload() {
             const [prof, list] = await Promise.all([
                 sb.rpc('my_profile'),
@@ -316,7 +328,7 @@
             me.points = Number(me.points) || 0; me.balance = Number(me.balance) || 0;
             items = list.data || [];
             $('gate').hidden = true; $('shop').hidden = false;
-            renderWallet(); renderItems();
+            renderWallet(); renderItems(); updateNova?.();
         }
 
         document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { kind = b.dataset.kind; renderItems(); }));
@@ -325,7 +337,7 @@
         async function start(session) {
             const key = session ? session.user.id : 'anon';
             if (key === startedFor) return; startedFor = key;
-            user = session ? session.user : null;
+            user = session ? session.user : null; me=null; items=[]; updateNova?.();
             if (!user) {
                 const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-discord';
                 b.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-discord"/></svg> Zaloguj przez Discord';

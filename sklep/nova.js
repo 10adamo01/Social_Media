@@ -1,0 +1,242 @@
+(()=>{'use strict';
+if(window.obsstudio||window.self!==window.top||new URLSearchParams(location.search).has('obs'))return;
+const W=window.ZawloxWyglad;
+if(!W)return;
+const series = [
+ ['frame','Ramki','Orbita|Rysa|Szron|Miedź|Puls|Błękitna fala|Wolt|Kwarc|Jadowity cierń|Rozbłysk|Korona zorzy|Wir plazmy|Czerwony olbrzym|Serce burzy|Pierścień zaćmienia'],
+ ['name','Kolory nicku','Szałwia|Srebro|Bursztyn|Lilia|Lodowiec|Arbuz|Miętowy neon|Słoneczny pył|Ultrafiolet|Syrena|Polarna noc|Smoczy oddech|Zorza borealna|Płynne złoto|Widmo supernowej'],
+ ['title','Tytuły','Nocna zmiana|Pierwszy na czacie|Pilot ekipy|Fan dogrywki|Mistrz skrótów|Cień lobby|Łowca klipów|Król powrotów|Strateg chaosu|Pogromca bossów|Władca pikseli|Strażnik portalu|Legenda transmisji|Architekt czasu|Imperator gwiazd'],
+ ['banner','Tła profilu','Mglisty świt|Srebrne wydmy|Bursztynowa zatoka|Lawendowe szczyty|Lodowy fiord|Karmazynowe miasto|Jadeitowa dolina|Pustynny księżyc|Cybermetropolia|Rafa o zmroku|Polarna stacja|Krater ognia|Wrota galaktyki|Złota cytadela|Ostatnia supernowa']
+];
+const grades=['Podstawowy','Niepospolity','Rzadki','Epicki','Legendarny','Mityczny'];
+const inks=['#bdc9db','#63bdff','#ab91ff','#f87cda','#ff6968','#ffd465'];
+const odds=[50,26,14,7,2.5,0.5], costs=[60,110,220,440,900,1800];
+const tier=[0,0,0,0,1,1,1,1,2,2,2,3,3,4,5];
+const palette=['94e1bf 337567','e3eeff 677b99','ffc15a f57930','e2acff 966bff','75dfff 355cfe','ff858c fc287f','55ffd6 19a69f','ffdd80 e84f23','b796ff 6c38fc','42f4fe f456be','85aaff 41efbd','ffac54 ff234e','62fff2 9254fa','ffdf77 ff801e','ff96fc 5ef4ff'];
+const icons=Array.from('☾✦⚑♧⌁◈◉♚⚔✪♜◬♛⌛✵');
+const all=series.flatMap(([kind,label,names],k)=>names.split('|').map((name,i)=>{
+ const [a,b]=palette[i].split(' '),g=tier[i];
+ return {id:['ramka','nick','tytul','tlo'][k]+'-nova-'+(i+1),kind,label,name,i,g,a:'#'+a,b:'#'+b,price:costs[g],icon:icons[i]};
+}));
+const byId=new Map(all.map(x=>[x.id,x]));
+const style=document.createElement('style');
+style.textContent=all.map(({id,a,b,g,kind,i})=>{
+ const grad='linear-gradient(115deg,'+a+','+b+','+(g>=3?'#fff':a)+','+a+')';
+ const anim=g>=3?'background-size:230% 100%!important;animation:nvFlow '+(8-g)+'s ease-in-out infinite alternate;':'';
+ if(kind==='name')return '.zn-'+id+'{color:'+a+'!important;background:'+grad+';background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 2px #10101b);'+anim+'}';
+ if(kind==='frame')return '.zf-'+id+'::before{background:repeating-conic-gradient(from '+i*19+'deg,'+a+' 0deg,'+b+' '+(i+5)+'deg,'+(g>1?'white':a)+' '+(i+9)+'deg,transparent '+(i+10)+'deg '+(i+12)+'deg);'+(g>=3?'animation:nvSpin '+(10-g)+'s linear infinite;':'')+'}.zf-'+id+'{--zf-w:'+(3+Math.floor(g/2))+'px;filter:drop-shadow(0 0 '+(g+1)+'px '+a+'80)}';
+ if(kind==='title')return '.zt.zt-'+id+'{color:'+a+';background:linear-gradient(115deg,#101428,'+b+'55 40%,#101428 55%) #101428;box-shadow:inset 0 -2px '+a+';'+anim+'}';
+ const city=[5,8,10,13].includes(i);
+ let shapes=Array.from({length:42},(_,j)=>'<circle cx="'+((j*91+i*23)%600)+'" cy="'+(j*j*17%126)+'" r="'+(j%3*.45+.45)+'" fill="white" opacity=".6"/>').join('');
+ shapes+='<circle cx="'+(400+i*9)+'" cy="78" r="'+(30+g*6)+'" fill="'+a+'"/>';
+ if(g>=3)shapes+='<ellipse cx="'+(400+i*9)+'" cy="78" rx="98" ry="15" fill="none" stroke="white" stroke-width="3" transform="rotate(-22 '+(400+i*9)+' 78)"/>';
+ for(let k=0;k<2;k++)for(let j=0;j<20;j++){
+ const x=j*34-40,y=90+(i*19+j*j*7+j*11)%56+k*38;
+ shapes+=city?'<rect x="'+x+'" y="'+y+'" width="35" height="160" fill="'+(k?'#091024':'#24203c')+'"/><path d="M'+(x+5)+' '+(y+7)+'h20" stroke="'+a+'" stroke-dasharray="3 4" stroke-width="3"/>':'<path d="M'+(x-60)+' 230 L'+x+' '+y+' l100 160Z" fill="'+(k?'#0c1026':'#322850')+'"/>';
+ }
+ const src=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" preserveAspectRatio="xMaxYMid slice">'+shapes+'</svg>');
+ return '.zb.zb-'+id+'::after{background:linear-gradient(90deg,#090e1bf5,transparent 95%),url("data:image/svg+xml,'+src+'") center/cover,linear-gradient(170deg,#090b26,'+b+');'+(g>=3?'animation:nvSky 9s ease-in-out infinite alternate;':'')+'}.zb.zb-'+id+'{color:white}';
+}).join('\n')+`
+@keyframes nvSky{from{filter:brightness(.85);background-position:0%,75%,0%}to{filter:brightness(1.25) hue-rotate(26deg);background-position:0%,100%,0%}}
+@keyframes nvSpin{to{transform:rotate(360deg)}}@keyframes nvFlow{to{background-position:100% 50%}}
+.nv{--lineN:#ffffff21;color:#f7f6ff;background:radial-gradient(ellipse at 18% 0%,#302657,transparent 55%),#10121f;border:1px solid #494260;border-radius:22px;padding:clamp(15px,3vw,30px);margin:18px 0;overflow:hidden;font:500 14px/1.5 Inter,system-ui,sans-serif}
+.nv *{box-sizing:border-box}.nv h2{color:white;font:900 clamp(32px,5vw,56px)/1 'Barlow Condensed',sans-serif;letter-spacing:-.02em;margin:8px 0 12px;text-transform:uppercase}.nv p{margin:6px 0 12px;color:#cdcce3}.nv small,.nv-grade{font:800 11px/1.4 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink,#bcabff)}
+.nv button,.nv a.nv-link{border:1px solid #ffffff36;border-radius:12px;padding:10px 15px;min-height:44px;background:#ffffff0b;font:700 13px Inter,sans-serif;color:white;cursor:pointer;text-decoration:none}
+.nv button:hover,.nv button[aria-pressed=true]{background:#ffffff24}.nv button.nv-buy,.nv a.nv-link{background:#cbbaff;color:#17112c}.nv button:disabled{opacity:.55;cursor:default}
+.nv-flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:12px}
+.nv-cell{display:grid;align-content:center;justify-items:center;gap:7px;min-height:145px;background:linear-gradient(0deg,color-mix(in srgb,var(--ink) 15%,#131526),#161827);border-radius:13px;border-bottom:3px solid var(--ink);padding:10px;text-align:center;min-width:0;font-size:13px}
+.nv-art{display:grid;place-items:center;min-height:66px;width:100%;font-size:20px;font-weight:900}.nv-art .zt{font-size:10px;white-space:normal}.nv-art .zb{display:block;width:100%;height:66px;border-radius:9px;overflow:hidden}.nv-av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#27283c;color:#fff}
+.nv-top{display:grid;grid-template-columns:minmax(200px,36%) 1fr;align-items:center;gap:20px}
+.nv-box{width:100%;max-width:320px;justify-self:center;overflow:visible;filter:drop-shadow(0 9px 22px #9169ff55)}
+.nv-roll{position:relative;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 10% 90%,transparent);margin:16px -12px}
+.nv-roll:after{content:'';position:absolute;left:50%;top:0;width:3px;height:100%;background:#ffe5a0;box-shadow:0 0 12px #fb9}
+.nv-strip{display:flex;width:max-content;gap:8px;padding:8px 0}.nv-strip .nv-cell{width:160px}.nv summary{cursor:pointer;font-weight:700;padding:14px 0}.nv progress{display:block;width:100%;accent-color:#bca2ff;height:12px;margin:6px 0}
+.nv-grade{display:block;padding:6px 12px;text-align:center}.nv .nv-result{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;margin:14px 0}.nv-result .nv-cell{width:min(230px,100%)}
+.nv-running .nv-lid{animation:nvLift .65s ease forwards}.nv-running .nv-ray{animation:nvLight .7s ease forwards}
+@keyframes nvLift{to{transform:translateY(-29px) rotate(-5deg);transform-origin:center}}@keyframes nvLight{to{opacity:1}}
+@media(max-width:640px){.nv-top{grid-template-columns:1fr;gap:0}.nv-box{max-width:190px}.nv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nv-cell{padding:7px;font-size:12px}.nv-art{font-size:16px}.nv button{padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){[class*="-nova-"],[class*="-nova-"]::before,[class*="-nova-"]::after,.nv *{animation:none!important}}
+`;
+document.head.append(style);
+function element(tag,cls,txt){let e=document.createElement(tag);e.className=cls||'';if(txt!=null)e.textContent=txt;return e}
+function button(txt,fn,cls){let b=element('button',cls,txt);b.type='button';b.onclick=fn;return b}
+function cell(x,nick='Zawlox'){
+ const c=element('div','nv-cell'),art=element('div','nv-art');
+ c.style.setProperty('--ink',inks[x.g]);
+ if(x.kind==='frame')art.append(W.frame(element('span','nv-av',Array.from(nick)[0]||'Z'),x.id));
+ if(x.kind==='name')art.append(W.color(element('span','',Array.from(nick).slice(0,10).join('')),x.id));
+ if(x.kind==='title')art.append(W.title(x.id));
+ if(x.kind==='banner')art.append(W.banner(element('span'),x.id));
+ c.append(art,element('strong','',x.name),element('small','',grades[x.g]));return c;
+}
+
+function shop(api){
+ const root=element('section','nv');root.id='nova';
+ root.innerHTML=`<div class="nv-top">
+ <svg class="nv-box" viewBox="0 0 300 210" aria-hidden="true">
+ <defs><linearGradient id="nvmetal" x2="0.8" y2="1"><stop stop-color="#9887ff"/><stop offset=".45" stop-color="#494079"/><stop offset="1" stop-color="#1b1837"/></linearGradient><radialGradient id="nvflare"><stop stop-color="white"/><stop offset=".35" stop-color="#70eaff" stop-opacity=".85"/><stop offset="1" stop-color="#a667ff" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="149" cy="183" rx="131" ry="15" fill="#060917" opacity=".6"/>
+ <path fill="url(#nvmetal)" stroke="#b09bff" stroke-width="2" d="M37 99 L211 113 261 88 261 157 211 187 37 170Z"/>
+ <path fill="#191930" d="M211 115L260 88V157L211 185ZM54 119L192 130V169L54 157Z"/>
+ <path fill="none" stroke="#90fbff" stroke-width="4" d="M37 101L211 117 261 89M52 136v17l24 2m96 10 18 2v-15M224 136l22-12m-22 22 22-12"/>
+ <ellipse class="nv-ray" cx="153" cy="92" rx="150" ry="84" fill="url(#nvflare)" opacity="0"/>
+ <g class="nv-lid"><path d="M32 73L84 47 266 60V90L211 115 32 100Z" fill="url(#nvmetal)" stroke="#dfd5ff" stroke-width="2"/>
+ <path fill="#221d48" d="M32 73L211 87 266 60V89L211 114V87L32 73Z"/>
+ <path d="M56 70L91 53 239 62 205 79Z" fill="#292447"/><path d="M103 65L160 59 141 66 189 69 128 74 148 68Z" fill="#b9fdff"/>
+ <path stroke="#b2f6ff" stroke-width="3" d="M48 87l33 3m75 5 35 3"/></g>
+ <path fill="#b4faff" d="M100 121L142 124 148 138 121 158 95 134Z"/><path fill="#24203c" d="M108 128L135 130 117 142 131 143 122 150 105 145 123 133 110 133Z"/>
+ </svg>
+ <div><small>NOVA · Kolekcja 01</small><h2>Skrzynka Nova</h2>
+ <p>Jeden nowy przedmiot z puli 60. Bez powtórek. Zakup od razu otwiera skrzynkę. Nagrodę możesz założyć później.</p>
+ <div class="nv-flex nv-actions"></div><p class="nv-info"></p></div></div>
+ <div class="nv-roll" hidden aria-hidden="true"><div class="nv-strip"></div></div>
+ <div class="nv-result" role="status"></div>
+ <details><summary>Szanse i zawartość skrzynki</summary><div class="nv-flex nv-odds"></div>
+ <p>Najpierw losowana jest rzadkość, potem jeden z brakujących przedmiotów tego poziomu z równą szansą. Po zebraniu całego poziomu jego szansa rozdziela się proporcjonalnie na pozostałe. Podgląd niczego nie zapisuje.</p>
+ <div class="nv-flex nv-filter"></div><div class="nv-grid"></div></details>`;
+ document.getElementById('gate').before(root);
+ const q=s=>root.querySelector(s),roll=q('.nv-roll'),strip=q('.nv-strip'),result=q('.nv-result'),info=q('.nv-info'),actions=q('.nv-actions');
+ let busy=false,armed=false,filter='frame',pending=null,account='';
+ const owned=()=>new Set(api.me()?.owned||[]);
+ function pool(){const own=owned();return all.filter(x=>!own.has(x.id)&&(!api.me()||api.items().some(i=>i.id===x.id&&i.buyable)))}
+ function weights(a){return odds.map((n,g)=>a.some(x=>x.g===g)?n:0)}
+ function example(a){const w=weights(a);let v=Math.random()*w.reduce((a,b)=>a+b,0);let g=w.findIndex(n=>(v-=n)<0);let group=a.filter(x=>x.g===g);return group[Math.floor(Math.random()*group.length)]}
+ function gallery(){
+ const own=owned(),grid=q('.nv-grid');grid.replaceChildren();
+ for(const x of all.filter(x=>x.kind===filter)){
+ const card=cell(x,api.name());if(own.has(x.id))card.append(element('b','','✓ W kolekcji'));grid.append(card)}
+ q('.nv-filter').replaceChildren(...series.map(([k,label])=>{let b=button(label,()=>{filter=k;gallery()});b.setAttribute('aria-pressed',String(filter===k));return b}));
+ }
+ function refresh(){
+ if(busy)return;
+ const m=api.me(),a=pool(),w=weights(a),sum=w.reduce((x,y)=>x+y,0),price=m?.role==='owner'?0:100;
+ if(account!==api.uid()){
+ account=api.uid();pending=null;armed=false;result.replaceChildren();
+ try{if(account)pending=sessionStorage.getItem('nova:'+account)}catch{}
+ }
+ const preview=button('Podgląd otwarcia',()=>open(true));
+ actions.replaceChildren();
+ if(m){
+ let buy=button(pending?'Ponów zakup':armed?'Potwierdź za '+price+' pkt':'Kup i otwórz · '+price+' pkt',()=>{if(!armed&&!pending){armed=true;refresh();return}open(false)},'nv-buy');
+ buy.disabled=!pending&&(!a.length||m.balance<price);actions.append(buy);
+ if(armed)actions.append(button('Anuluj',()=>{armed=false;refresh()}));
+ info.textContent='Saldo: '+m.balance+' pkt · '+(60-a.length)+'/60'+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' pkt':'');
+ }else info.textContent='100 pkt · Zaloguj się przez Discord poniżej, aby kupić.';
+ actions.append(preview);
+ q('.nv-odds').replaceChildren(...w.map((n,g)=>{const label=element('small','',grades[g]+' '+(sum?n*100/sum:0).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%');label.style.color=inks[g];return label}));
+ gallery();
+ }
+ async function open(demo){
+ if(busy)return;
+ const a=pool(),list=a.length?a:all;
+ busy=true;armed=false;actions.querySelectorAll('button').forEach(b=>b.disabled=true);
+ result.textContent=demo?'Podgląd bez opłat':'Sprawdzam zakup…';
+ let x,paid;
+ try{
+ if(demo)x=example(list);
+ else{
+ pending=pending||crypto.randomUUID();
+ try{sessionStorage.setItem('nova:'+account,pending)}catch{}
+ const {data,error}=await api.buy(pending);
+ if(error){if(error.code==='P0001')pending=null;throw error}
+ x=byId.get(data.id);paid=data.paid;pending=null;
+ if(account!==api.uid()||!x)throw Error('unknown');
+ }
+ root.classList.add('nv-running');roll.hidden=false;
+ const cards=Array.from({length:34},(_,i)=>cell(i===29?x:example(list),api.name()));
+ strip.replaceChildren(...cards);
+ roll.scrollIntoView({block:'nearest'});
+ result.textContent=demo?'Tryb podglądu · bez nagrody':'Otwieranie skrzynki…';
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&strip.animate){
+ const end=roll.clientWidth/2-29*168-80;
+ await strip.animate([{transform:'translateX(0)'},{transform:'translateX('+end+'px)'}],{duration:3800,easing:'cubic-bezier(.12,.72,.15,1)'}).finished;
+ }
+ result.replaceChildren(cell(x,api.name()),element('strong','',(demo?'Podgląd · bez zapisu':'Zdobyto za '+paid+' pkt')+' · '+x.label+' · '+x.name));
+ if(!demo&&account===api.uid()){
+ result.append(button('Załóż teraz',async e=>{e.currentTarget.disabled=true;await api.equip(x)}));
+ document.dispatchEvent(new Event('zawlox-points-changed'));
+ await api.reload();
+ }
+ }catch(e){result.textContent=e.message?.includes('funds')?'Za mało punktów.':e.message?.includes('collection_complete')?'Masz całą kolekcję!':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
+ finally{if(!pending)try{sessionStorage.removeItem('nova:'+account)}catch{}busy=false;root.classList.remove('nv-running');roll.hidden=true;strip.replaceChildren();refresh()}
+ }
+ refresh();return refresh;
+}
+
+function profile(p,own){
+ const card=document.querySelector('.card.hud');if(!card)return;
+ document.getElementById('nova-profile')?.remove();
+ const box=element('section','nv');box.id='nova-profile';
+ const equipped=[p.frame,p.name_color,p.title,p.banner].filter(Boolean);
+ const ids=new Set(own?p.owned||[]:equipped);
+ const collection=all.filter(x=>ids.has(x.id)).sort((a,b)=>b.g-a.g);
+ box.append(element('small','','Nova · '+(own?'Twoja kolekcja':'Styl gracza')));
+ const nick=document.getElementById('p-name')?.textContent||'Gracz';
+ if(own){
+ const progress=element('progress');progress.max=60;progress.value=collection.length;progress.setAttribute('aria-label','Zebrane przedmioty');
+ box.append(element('h2','',collection.length+' / 60'),progress);
+ const row=element('div','nv-flex');
+ for(const [kind,label] of series)row.append(element('p','',label+' '+collection.filter(x=>x.kind===kind).length+'/15'));
+ box.append(row);
+ const link=element('a','nv-link','Otwórz sklepik →');link.href='sklep.html#nova';link.style.display='inline-flex';box.append(link);
+ const share=button('Kopiuj link do profilu',async()=>{try{await navigator.clipboard.writeText(new URL('widz.html?id='+encodeURIComponent(p.uid),location.href).href);share.textContent='Link skopiowany'}catch{share.textContent='Skorzystaj z linku na karcie profilu'}});
+ if(p.uid)box.append(' ',share);
+ }else{
+ box.append(element('h2','','Na wyposażeniu'));
+ }
+ const grid=element('div','nv-grid');
+ collection.forEach(x=>{let c=cell(x,nick);if(own&&equipped.includes(x.id))c.append(element('b','','✓ Założone'));grid.append(c)});
+ if(!own){
+ for(const [i,id] of [p.frame,p.name_color,p.title,p.banner].entries()){
+ if(!id||byId.has(id))continue;
+ const c=element('div','nv-cell');c.style.setProperty('--ink','#bca4ff');
+ const art=element('div','nv-art');
+ if(i===0)art.append(W.frame(element('span','nv-av',nick[0]),id));
+ if(i===1)art.append(W.color(element('span','',nick.slice(0,10)),id));
+ if(i===2)art.append(W.title(id));if(i===3)art.append(W.banner(element('span'),id));
+ c.append(art,element('small','',series[i][1]));grid.append(c);
+ }
+ if(!grid.children.length)return;
+ }
+ if(own&&collection.length){
+ const d=element('details');d.append(element('summary','','Pokaż zdobyte przedmioty'),grid);box.append(d)
+ }else box.append(grid);
+ card.after(box);
+}
+function live(){
+ const hero=document.getElementById('hero');if(!hero)return;
+ const wrap=document.getElementById('teraz');
+ const bar=element('div','nv-livebar');bar.hidden=true;
+ const status=element('strong','','● LIVE'),time=element('span'),focus=button('Tryb kinowy',()=>{wrap.classList.toggle('nv-cinema');sync();wrap.scrollIntoView({block:'start'})});
+ const chat=button('Ukryj czat',()=>{wrap.classList.toggle('nv-nochat');sync()});
+ const poll=element('a','','Głosuj ↓');poll.href='#glosowanie';
+ bar.append(status,time,focus,chat,poll);wrap.prepend(bar);
+ const meter=element('progress');meter.max=60;meter.hidden=true;meter.id='nova-watch';meter.setAttribute('aria-label','Postęp minuty oglądania do naliczenia punktu');
+ document.getElementById('hero-pts').after(meter);
+ const frame=document.getElementById('hero-chat'),vote=document.getElementById('glosowanie');
+ let start=0;
+ function clock(){if(!start)return;let s=Math.floor((Date.now()-start)/1000);time.textContent='Sesja '+[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}
+ function sync(){
+ const on=hero.classList.contains('is-live');
+ bar.hidden=!on;
+ if(!on){start=0;wrap.classList.remove('nv-cinema','nv-nochat');meter.hidden=true;return}
+ if(!start)start=Date.now();clock();
+ poll.hidden=!vote||vote.hidden;chat.hidden=frame.hidden;
+ focus.textContent=wrap.classList.contains('nv-cinema')?'Zwykły widok':'Tryb kinowy';
+ chat.textContent=wrap.classList.contains('nv-nochat')?'Pokaż czat':'Ukryj czat';
+ }
+ const observer=new MutationObserver(sync);
+ [hero,frame,vote].filter(Boolean).forEach(n=>observer.observe(n,{attributes:true,attributeFilter:['class','hidden']}));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){wrap.classList.remove('nv-cinema');sync()}});
+ setInterval(clock,1000);sync();
+}
+style.textContent+=`
+.nv-livebar:not([hidden]){display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(105deg,#44182b,#151526);color:white;padding:12px 16px;border:1px solid #ff658449;border-radius:16px;margin:12px 0;font:700 13px Inter,sans-serif}
+.nv-livebar strong{color:#ff92aa}.nv-livebar span{margin-right:auto;font-variant-numeric:tabular-nums}.nv-livebar button,.nv-livebar a{color:white;background:#ffffff14;border-radius:10px;padding:12px;min-height:44px}
+#teraz.nv-cinema #dash{grid-template-columns:1fr}#teraz.nv-cinema .dash-side{display:none}#teraz.nv-cinema #hero>.hud-in,#teraz.nv-nochat #hero>.hud-in{grid-template-columns:100%;grid-template-areas:"media" "chat" "body"}
+#teraz.nv-cinema #hero-chat:not([hidden]){height:320px}#teraz.nv-nochat #hero-chat{display:none}#teraz.nv-nochat #hero>.hud-in{grid-template-areas:"media" "body"}
+#nova-watch{width:100%;height:8px;accent-color:#ba9bff}.nv [hidden],.nv-livebar[hidden],.nv-livebar [hidden],#nova-watch[hidden]{display:none!important}
+`;
+window.Nova={shop,profile,byId,grades,inks};
+if(document.getElementById('hero'))live();
+})();

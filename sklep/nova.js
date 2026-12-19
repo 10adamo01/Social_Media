@@ -87,24 +87,24 @@ function shop(api){
  <path fill="#b4faff" d="M100 121L142 124 148 138 121 158 95 134Z"/><path fill="#24203c" d="M108 128L135 130 117 142 131 143 122 150 105 145 123 133 110 133Z"/>
  </svg>
  <div><small>NOVA · Kolekcja 01</small><h2>Skrzynka Nova</h2>
- <p>Jeden nowy przedmiot z puli 60. Bez powtórek. Zakup od razu otwiera skrzynkę. Nagrodę możesz założyć później.</p>
+ <p>W każdej skrzynce jest jeden z 60 przedmiotów. Możesz trafić powtórkę. Każdą sztukę możesz sprzedać za punkty.</p>
  <div class="nv-flex nv-actions"></div><p class="nv-info"></p></div></div>
  <div class="nv-roll" hidden aria-hidden="true"><div class="nv-strip"></div></div>
  <div class="nv-result" role="status"></div>
  <details><summary>Szanse i zawartość skrzynki</summary><div class="nv-flex nv-odds"></div>
- <p>Najpierw losowana jest rzadkość, potem jeden z brakujących przedmiotów tego poziomu z równą szansą. Po zebraniu całego poziomu jego szansa rozdziela się proporcjonalnie na pozostałe. Podgląd niczego nie zapisuje.</p>
+ <p>Najpierw losowana jest rzadkość, potem jeden z przedmiotów tego poziomu z równą szansą. Posiadane przedmioty nie zmieniają szans. Podgląd niczego nie zapisuje.</p>
  <div class="nv-flex nv-filter"></div><div class="nv-grid"></div></details>`;
  document.getElementById('gate').before(root);
  const q=s=>root.querySelector(s),roll=q('.nv-roll'),strip=q('.nv-strip'),result=q('.nv-result'),info=q('.nv-info'),actions=q('.nv-actions');
  let busy=false,armed=false,filter='frame',pending=null,account='';
  const owned=()=>new Set(api.me()?.owned||[]);
- function pool(){const own=owned();return all.filter(x=>!own.has(x.id)&&(!api.me()||api.items().some(i=>i.id===x.id&&i.buyable)))}
+ function pool(){return all.filter(x=>!api.me()||api.items().some(i=>i.id===x.id&&i.buyable))}
  function weights(a){return odds.map((n,g)=>a.some(x=>x.g===g)?n:0)}
  function example(a){const w=weights(a);let v=Math.random()*w.reduce((a,b)=>a+b,0);let g=w.findIndex(n=>(v-=n)<0);let group=a.filter(x=>x.g===g);return group[Math.floor(Math.random()*group.length)]}
  function gallery(){
  const own=owned(),grid=q('.nv-grid');grid.replaceChildren();
  for(const x of all.filter(x=>x.kind===filter)){
- const card=cell(x,api.name());if(own.has(x.id))card.append(element('b','','✓ W kolekcji'));grid.append(card)}
+ const card=cell(x,api.name());if(own.has(x.id))card.append(element('b','','W kolekcji ×'+(api.me()?.copies?.[x.id]||1)));grid.append(card)}
  q('.nv-filter').replaceChildren(...series.map(([k,label])=>{let b=button(label,()=>{filter=k;gallery()});b.setAttribute('aria-pressed',String(filter===k));return b}));
  }
  function refresh(){
@@ -120,7 +120,7 @@ function shop(api){
  let buy=button(pending?'Ponów zakup':armed?'Potwierdź za '+price+' pkt':'Kup i otwórz · '+price+' pkt',()=>{if(!armed&&!pending){armed=true;refresh();return}open(false)},'nv-buy');
  buy.disabled=!pending&&(!a.length||m.balance<price);actions.append(buy);
  if(armed)actions.append(button('Anuluj',()=>{armed=false;refresh()}));
- info.textContent='Saldo: '+m.balance+' pkt · '+(60-a.length)+'/60'+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' pkt':'');
+ info.textContent='Saldo: '+m.balance+' pkt · '+all.filter(x=>owned().has(x.id)).length+'/60'+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' pkt':'');
  }else info.textContent='100 pkt · Zaloguj się przez Discord poniżej, aby kupić.';
  actions.append(preview);
  q('.nv-odds').replaceChildren(...w.map((n,g)=>{const label=element('small','',grades[g]+' '+(sum?n*100/sum:0).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%');label.style.color=inks[g];return label}));
@@ -156,8 +156,13 @@ function shop(api){
  result.append(button('Załóż teraz',async e=>{e.currentTarget.disabled=true;await api.equip(x)}));
  document.dispatchEvent(new Event('zawlox-points-changed'));
  await api.reload();
+ if(account===api.uid()&&api.me()?.copies?.[x.id]){
+ result.append(element('b','',api.me().copies[x.id]>1?'Powtórka · sztuk: '+api.me().copies[x.id]:'W kolekcji ×1'));
+ const sell=api.sell(x);
+ if(sell)result.append(sell);
  }
- }catch(e){result.textContent=e.message?.includes('funds')?'Za mało punktów.':e.message?.includes('collection_complete')?'Masz całą kolekcję!':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
+ }
+ }catch(e){result.textContent=e.message?.includes('funds')?'Za mało punktów.':e.message?.includes('empty_pool')?'Brak dostępnych nagród':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
  finally{if(!pending)try{sessionStorage.removeItem('nova:'+account)}catch{}busy=false;root.classList.remove('nv-running');roll.hidden=true;strip.replaceChildren();refresh()}
  }
  refresh();return refresh;
@@ -185,7 +190,7 @@ function profile(p,own){
  box.append(element('h2','','Na wyposażeniu'));
  }
  const grid=element('div','nv-grid');
- collection.forEach(x=>{let c=cell(x,nick);if(own&&equipped.includes(x.id))c.append(element('b','','✓ Założone'));grid.append(c)});
+ collection.forEach(x=>{let c=cell(x,nick);if(own)c.append(element('b','','Sztuk: '+(p.copies?.[x.id]||1)));if(own&&equipped.includes(x.id))c.append(element('b','','✓ Założone'));grid.append(c)});
  if(!own){
  for(const [i,id] of [p.frame,p.name_color,p.title,p.banner].entries()){
  if(!id||byId.has(id))continue;

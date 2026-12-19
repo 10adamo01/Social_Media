@@ -77,6 +77,7 @@
         .wallet .me-title:empty { display: none; }
         .item-name { padding: 0 14px; font-family: var(--font-display); font-weight: 900; font-size: 21px; text-transform: uppercase; }
         .item-desc { padding: 0 14px; min-height: 34px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+        .item-foot .sale-btn { width:100%; min-height:44px; padding:9px 5px; font-size:13px; white-space:normal; color:var(--text); border:1px solid var(--line); }
         .item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 14px 0; flex-wrap: wrap; }
         .price { font-family: var(--font-display); font-weight: 900; font-size: 22px; font-variant-numeric: tabular-nums; }
         .price small { font-family: var(--font-body); font-size: 12px; font-weight: 700; color: var(--muted); }
@@ -116,7 +117,7 @@
                 <p class="kicker">Wydaj punkty widza</p>
                 <h1>Sklepik</h1>
             </div>
-            <p class="rules">Ramki, kolory nicku i tytuły widać w rankingu, w profilach i na stronie głównej, a tło – na Twojej karcie profilu. Zakupy zmniejszają tylko <b>saldo</b> – Twoja ranga i miejsce w rankingu się nie zmieniają.</p>
+            <p class="rules">Ramki, kolory nicku i tytuły widać w rankingu, w profilach i na stronie głównej, a tło – na Twojej karcie profilu. Sprzedaż zwraca połowę ceny sklepowej, a za tytuł z osiągnięcia dostajesz 15 pkt. Zakupy zmniejszają tylko <b>saldo</b> – Twoja ranga i miejsce w rankingu się nie zmieniają.</p>
         </div>
 
         <div id="gate" class="hud gate">
@@ -149,7 +150,7 @@
                 <button type="button" role="tab" data-kind="title" aria-selected="false">Tytuły</button>
                 <button type="button" role="tab" data-kind="banner" aria-selected="false">Tła profilu</button>
             </div>
-            <p id="kind-note" class="note-small" style="margin:0 0 12px" hidden>Tytuły z 🏅 nie są na sprzedaż – dostajesz je automatycznie za 1. miejsce w minigierce, wygrany sezon albo 7 dni wizyt z rzędu. Zdobyty tytuł zostaje na zawsze.</p>
+            <p id="kind-note" class="note-small" style="margin:0 0 12px" hidden>Tytułów z 🏅 nie kupisz – dostajesz je automatycznie za 1. miejsce w minigierce, wygrany sezon albo 7 dni wizyt z rzędu. Możesz je sprzedać za 15 pkt.</p>
             <div id="items" class="items" role="tabpanel"></div>
             <p class="note-small">Kupione rzeczy zostają z Tobą na zawsze – możesz je zakładać i zdejmować, kiedy chcesz. Punkty zdobywasz za oglądanie streamów i filmów na stronie, minigierki, ankiety i codzienne wizyty.</p>
         </div>
@@ -164,7 +165,7 @@
     <script src="aplikacja.js?v=20261209a"></script>
     <script src="punkty.js?v=20261211a"></script>
     <script src="sklep/wyglad.js?v=nova01"></script>
-    <script src="sklep/nova.js?v=1"></script>
+    <script src="sklep/nova.js?v=2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
@@ -208,7 +209,7 @@
             if (me.role !== 'owner') $('me-sub').querySelector('b').textContent = rank.icon + ' ' + rank.name;
             $('bal').textContent = nf.format(me.balance);
             const spent = me.points - me.balance;
-            $('bal-hint').textContent = spent > 0 ? `wydane: ${nf.format(spent)} pkt` : '';
+            $('bal-hint').textContent = spent > 0 ? `wydane netto: ${nf.format(spent)} pkt` : '';
         }
 
         function renderItems() {
@@ -253,7 +254,9 @@
                     b.className = 'btn ' + (on ? 'btn-ghost' : 'btn-primary');
                     b.textContent = on ? 'Zdejmij' : 'Załóż';
                     b.addEventListener('click', () => equip(on ? null : it.id));
+                    tag.textContent=(on?'✓ Założone':'W kolekcji')+' · ×'+(me.copies?.[it.id]||1);
                     foot.append(tag, b);
+                    const sell=sellButton(it);if(sell)foot.append(sell);
                 } else if (ach && !owner) {
                     const tag = document.createElement('span'); tag.className = 'tag ach';
                     tag.textContent = '🏅 ' + (it.how || 'Tylko za osiągnięcie');
@@ -299,6 +302,40 @@
         const ERR = { not_for_sale: 'Ten tytuł zdobywa się tylko za osiągnięcie', funds: 'Masz za mało punktów', level: 'Masz za niską rangę na ten przedmiot', owned: 'Już to masz', no_item: 'Tego przedmiotu nie ma w sklepiku' };
         function errText(e) { const k = Object.keys(ERR).find(k => (e.message || '').includes(k)); return k ? ERR[k] : 'Coś poszło nie tak – spróbuj ponownie'; }
 
+        let selling=false;
+        function sellButton(it) {
+            const count=me?.copies?.[it.id], price=me?.resale?.[it.id];
+            if(!count || !Number.isInteger(price)) return null;
+            const b=document.createElement('button');
+            b.type='button'; b.className='btn btn-ghost sale-btn';
+            b.textContent='Sprzedaj · +'+nf.format(price)+' pkt';
+            const uid=me.uid;
+            b.onclick=()=>{
+                if(selling||me?.uid!==uid)return;
+                const last=count===1, worn=me[SLOT[it.kind]]===it.id;
+                const info=last?'To ostatnia sztuka. '+(worn?'Zostanie zdjęta z profilu. ':'')+(it.buyable===false?'Aby ją odzyskać, musisz ponownie zdobyć tytuł.':''):'Po sprzedaży zostanie '+(count-1)+' szt.';
+                if(!confirm('Sprzedać 1 × „'+it.name+'” za '+nf.format(price)+' pkt?\n\n'+info))return;
+                selling=true;b.disabled=true;
+                const request=crypto.randomUUID();
+                (async()=>{
+                    try{
+                        const args={p_item:it.id,p_request:request,p_expected:count,p_price:price};
+                        let res=await sb.rpc('sell_cosmetic',args);
+                        if(res.error&&!res.error.code&&me?.uid===uid)res=await sb.rpc('sell_cosmetic',args);
+                        if(res.error)throw res.error;
+                        toast('Sprzedano „'+it.name+'” · +'+res.data.credit+' pkt');
+                        document.dispatchEvent(new Event('zawlox-points-changed'));
+                    }catch(err){
+                        toast('Sprawdź stan kolekcji i saldo przed kolejną sprzedażą.',true);
+                    }finally{
+                        document.querySelector('#nova .nv-result')?.replaceChildren();
+                        try{ if(user?.id===uid) await reload(); } finally{selling=false;b.disabled=false}
+                    }
+                })();
+            };
+            return b;
+        }
+
         async function buy(it, btn) {
             btn.disabled = true;
             const { data, error } = await sb.rpc('buy_item', { p_item: it.id });
@@ -314,7 +351,7 @@
         }
 
         const updateNova=window.Nova?.shop({
-            uid:()=>user?.id||'', me:()=>me, items:()=>items, name:()=>user?displayName(user):'Zawlox',
+            sell:sellButton, uid:()=>user?.id||'', me:()=>me, items:()=>items, name:()=>user?displayName(user):'Zawlox',
             buy:p_request=>sb.rpc('open_nova',{p_request}),
             equip:x=>{kind=x.kind;return equip(x.id)},reload
         });

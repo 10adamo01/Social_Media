@@ -186,7 +186,28 @@
         }
     </style>
     <link rel="stylesheet" href="ios.css?v=20261209a">
-</head>
+<style>#trofea{margin:18px 0;padding:clamp(14px,2vw,26px);background:#101120;color:#f5f4ff;border:1px solid #49416e;border-radius:22px;scroll-margin-top:96px;font:500 14px/1.5 Inter,system-ui,sans-serif}
+#trofea .tc-head{display:grid;grid-template-columns:clamp(68px,12vw,145px) 1fr;gap:18px;align-items:center;padding:18px;background:radial-gradient(ellipse at 4% 5%,#583291,transparent 65%),#1c1b33;border-radius:16px}
+#trofea svg{display:block;width:100%;color:#c6b3ef}
+#trofea .complete{background:radial-gradient(ellipse at left,#874022,transparent 75%),#302243;box-shadow:inset 0 0 0 1px #ffc758}
+#trofea .complete svg{color:#ffdc76;filter:drop-shadow(0 0 9px #ffa539)}
+@media(prefers-reduced-motion:no-preference){#trofea .complete svg{animation:legendPulse 2.2s ease-in-out infinite alternate}@keyframes legendPulse{to{transform:translateY(-5px) scale(1.05);filter:drop-shadow(0 0 16px #ffbd51)}}}
+#trofea h2,#trofea h3{margin:4px 0;color:white;line-height:1.1}
+#trofea h2{font:900 clamp(24px,4vw,48px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+#trofea h3{font-size:18px}#trofea p{margin:6px 0;color:#d0cee1;font-size:13px}
+#trofea small{letter-spacing:.06em;font-weight:800;text-transform:uppercase;color:var(--metal,#ffdc91)}
+#trofea progress{display:block;width:100%;height:8px;accent-color:var(--metal,#ffc761);margin:12px 0}
+#trofea .tc-filter,#trofea .tc-pages,#trofea .tc-bottom{display:flex;flex-wrap:wrap;gap:9px;justify-content:space-between;align-items:center}
+#trofea .tc-filter{margin:17px 0;scroll-margin-top:95px}
+#trofea :is(input,select,button){font:inherit;min-width:0;max-width:100%;color:white;background:#202238;padding:10px 12px;border:1px solid #454764;border-radius:10px;min-height:44px}
+#trofea :is(button,select){cursor:pointer}#trofea input{flex:1 1 200px}#trofea input::placeholder{color:#bbbcd1}
+#trofea button:disabled{opacity:.42;cursor:default}
+#trofea .tc-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px}
+#trofea article{padding:16px;border:1px solid #383959;border-top:3px solid var(--metal);border-radius:14px;background:#1a1b30;display:flex;flex-direction:column}
+#trofea article p{flex:1}#trofea .earned{background:linear-gradient(130deg,color-mix(in srgb,var(--metal) 15%,#151628),#171928)}
+#trofea .tc-bottom{font-size:13px}#trofea strong{color:var(--metal)}#trofea a{color:#c6b6ff}
+#trofea .tc-pages{margin:16px 0}#trofea .tc-note{color:#abaecb;font-size:12px}
+@media(max-width:550px){#trofea .tc-head{display:block}#trofea .tc-cup{width:74px;margin:0 auto 10px}#trofea select{width:100%}}</style></head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
         <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>
@@ -217,7 +238,7 @@
             </div>
         </div>
 
-        <div id="profile" hidden><a class="btn btn-primary" style="margin:0 10px 14px 0" href="ekwipunek.html">Mój ekwipunek →</a><a class="btn btn-primary" style="margin-bottom:14px" href="sezony.html">Zawlox Pass · Misje i nagrody →</a>
+        <div id="profile" hidden><a href="#trofea" class="btn btn-primary" style="margin:0 10px 14px 0">🏆 Moje trofea</a><a class="btn btn-primary" style="margin:0 10px 14px 0" href="ekwipunek.html">Mój ekwipunek →</a><a class="btn btn-primary" style="margin-bottom:14px" href="sezony.html">Zawlox Pass · Misje i nagrody →</a>
             <!-- karta gracza -->
             <div class="hud is-silver card">
                 <div class="hud-in">
@@ -275,7 +296,7 @@
                 </div>
             </section>
 
-            <div class="cols">
+            <section id="trofea" aria-label="Gablota trofeów"></section><div class="cols">
                 <div class="col">
                     <section class="hud panel" aria-labelledby="rec-title">
                         <div class="hud-in">
@@ -341,7 +362,7 @@
     <script src="nazywo.js?v=20261209a"></script>
     <script src="aplikacja.js?v=apzc01"></script>
     <script src="gry-lista.js?v=20261102b"></script>
-    <script src="punkty.js?v=season01"></script>
+    <script src="trofea.js?v=1"></script><script src="punkty.js?v=season01"></script>
     <script src="sklep/wyglad.js?v=relic60"></script>
     <script src="sklep/nova.js?v=relic60"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -586,7 +607,7 @@
         }
         async function refreshPoints() {
             const { data } = await sb.rpc('my_profile');
-            if (data) { $('p-points').textContent = nf.format(data.points); $('s-today').textContent = '+' + nf.format(data.today);
+            if (data && data.uid===startedFor) { window.trophyShow?.(sb,data.uid); $('p-points').textContent = nf.format(data.points); $('s-today').textContent = '+' + nf.format(data.today);
                         const wl = document.querySelector('.wallet-line b'); if (wl) wl.textContent = nf.format(Number(data.balance) || 0) + ' ZC'; }
         }
 
@@ -665,7 +686,7 @@
         async function start(session) {
             const key = session ? session.user.id : 'anon';
             if (key === startedFor) return;
-            startedFor = key;
+            startedFor = key;window.trophyShow?.(sb,null);
             const user = session ? session.user : null;
             if (!user) {
                 const b = document.createElement('button');
@@ -678,9 +699,10 @@
             const { data: daily } = await sb.rpc('claim_daily');
             if (daily > 0) toast(`+${daily} AP i +${daily} ZC za codzienną wizytę!`);
             const { data: p, error } = await sb.rpc('my_profile');
+            if(key!==startedFor)return;
             if (error || !p) { gate('Punkty jeszcze nie działają', 'Właściciel strony musi najpierw włączyć system punktów w bazie.'); return; }
             $('gate').hidden = true; $('profile').hidden = false;
-            renderCard(user, p); window.Nova?.profile(p,true);
+            renderCard(user, p); window.trophyShow?.(sb,user.id); window.Nova?.profile(p,true);
             renderThemes(p);
             renderSeasons(p);
             renderStreak(p);

@@ -1266,6 +1266,78 @@
             </div>
             </div>
         </header>
+        <!-- Ulepszenia tylko dla samodzielnej strony widza. -->
+        <script>
+        (() => {
+            if (window.self !== window.top || window.obsstudio ||
+                new URLSearchParams(location.search).has('obs')) return;
+            const profile = document.getElementById('top');
+            const links = document.createElement('nav');
+            links.className = 'hub-links';
+            links.setAttribute('aria-label', 'Skróty widza');
+            links.innerHTML = '<a href="#teraz"><span class="hub-off">Teraz na kanale</span><span class="hub-on">Oglądaj na żywo</span> ↓</a>' +
+                '<a href="ranking.html">Ranking widzów</a><a href="minigierki.html">Minigierki</a>';
+            profile.querySelector('.profile-info').append(links);
+            const style = document.createElement('style');
+            style.textContent = `
+            .hub-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px }
+            .hub-links a { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+                min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:10px;
+                font-size:13px; font-weight:750; text-decoration:none; color:inherit; background:var(--surface) }
+            .hub-links a:first-child { color:white; background:#7133d5; border-color:#a379ff }
+            .hub-links .hub-on, #top:has(#live-badge:not([hidden])) .hub-off { display:none }
+            #top:has(#live-badge:not([hidden])) .hub-on { display:inline }
+            #top:has(#live-badge:not([hidden])) .hub-links a:first-child { background:#bc1938; border-color:#ff718b }
+            .hub-links a:hover { border-color:currentColor }
+            .hub-links a:focus-visible, #sociale .tile-wrap:focus-within { outline:3px solid currentColor; outline-offset:4px }
+            @media(max-width:640px) {
+                .hub-links { justify-content:center }
+                .hub-links a { flex:1 1 auto; padding:0 9px }
+                .hub-links a:first-child { flex-basis:100% }
+            }
+            :root:is([data-motyw="domyslny"],:not([data-motyw])) #tresc {
+                & #top { max-width:none; isolation:isolate; padding:clamp(16px,3vw,40px);
+                    border:1px solid #ffffff24; border-radius:24px;
+                    background:radial-gradient(ellipse at 10% 110%,#642bc955,transparent 58%),
+                        radial-gradient(ellipse at 95% 0%,#4145b348,transparent 54%),#101018 }
+                & #top::before { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+                    background:repeating-linear-gradient(115deg,transparent 0 12px,#ffffff0c 12px 14px);
+                    mask-image:linear-gradient(105deg,black,transparent 36%,transparent 70%,black) }
+                & #mega { font-size:clamp(54px,13vw,164px); transform:none!important; opacity:1!important }
+                & #mega .ch:last-child span { background:linear-gradient(#e0cfff,#9d64ff 65%,#6934e1); background-clip:text }
+                & .profile-row { margin:22px auto 0; gap:clamp(16px,3vw,36px) }
+                & .profile-info { padding:0 }
+                & .profile-role { margin:8px 0; letter-spacing:.12em }
+                & .about { color:#cdcbd9; line-height:1.55; margin:0; max-width:68ch }
+                & .greeting { color:#c6a6ff }
+                & .avatar-wrap { filter:drop-shadow(0 10px 24px #7032d64d) }
+                & #sociale { margin-top:16px }
+                & #sociale .tile .hud-in { padding:14px 10px; gap:8px;
+                    background:linear-gradient(115deg,color-mix(in srgb,var(--brand) 16%,#15151d),#14141c) }
+                & #sociale .tile-name { font-size:16px }
+                & #sociale .tile-icon { flex-shrink:0 }
+                & #hero.is-live { box-shadow:0 0 32px #eb040024 }
+                & #hero.is-live .hero-body { background:linear-gradient(110deg,#e3183119,transparent) }
+                @media(max-width:740px) {
+                    & .profile-row { flex-direction:column; text-align:center; margin-top:14px }
+                    & .hub-links { justify-content:center }
+                    & .avatar { width:92px; height:92px }
+                    & .about { font-size:14px }
+                }
+                @media(max-width:420px) {
+                    & #sociale .tile .hud-in { padding:12px 7px; gap:6px }
+                    & #sociale .tile-icon { width:28px; height:28px }
+                    & #sociale .tile-name { font-size:14px }
+                }
+            }
+            @media(prefers-reduced-motion:reduce) {
+                #top .mega .ch > span { animation:none; transform:none }
+                #top .live-badge { animation:none }
+            }`;
+            document.head.append(style);
+        })();
+        </script>
+
 
         <!-- ===================== SOCIALE (zwarty rząd pod nagłówkiem) ===================== -->
         <section id="sociale" class="sociale-compact" aria-labelledby="links-title">

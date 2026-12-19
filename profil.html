@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="gry.css?v=20261209a">
-    <link rel="stylesheet" href="sklep/przedmioty.css?v=20261108b">
+    <link rel="stylesheet" href="sklep/przedmioty.css?v=season01">
     <script src="motywy/lista.js?v=20261209a"></script>
     <script src="motyw.js?v=20261209a"></script>
     <style>
@@ -217,7 +217,7 @@
             </div>
         </div>
 
-        <div id="profile" hidden>
+        <div id="profile" hidden><a class="btn btn-primary" style="margin-bottom:14px" href="sezony.html">Zawlox Pass · Misje i nagrody →</a>
             <!-- karta gracza -->
             <div class="hud is-silver card">
                 <div class="hud-in">
@@ -337,11 +337,11 @@
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=apzc01"></script>
+    <script src="nawigacja.js?v=season01"></script>
     <script src="nazywo.js?v=20261209a"></script>
     <script src="aplikacja.js?v=apzc01"></script>
     <script src="gry-lista.js?v=20261102b"></script>
-    <script src="punkty.js?v=apzc01"></script>
+    <script src="punkty.js?v=season01"></script>
     <script src="sklep/wyglad.js?v=nova01"></script>
     <script src="sklep/nova.js?v=apzc01"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -491,7 +491,7 @@
                 li.children[0].textContent = info.icon;
                 li.querySelector('b').textContent = label;
                 li.querySelector('small').textContent = ago(g.created_at);
-                li.children[2].textContent = '+' + nf.format(g.amount)+' AP'+(g.reason==='owner_ap'?'':' · +'+nf.format(g.amount)+' ZC');
+                li.children[2].textContent = '+' + nf.format(g.amount)+' AP'+(['owner_ap','season'].includes(g.reason)?'':' · +'+nf.format(g.amount)+' ZC');
                 ul.appendChild(li);
             }
         }

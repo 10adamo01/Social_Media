@@ -82,6 +82,7 @@ window.ZawloxPunkty = (function () {
     }
 
     var REASONS = {
+        season: {label:'Zawlox Pass i wydarzenia',icon:'✦'},
         owner_ap: { label: 'Nagroda od Zawloxa', icon: '🎁' },
         daily:        { label: 'Codzienna wizyta',  icon: '📅' },
         watch_stream: { label: 'Oglądanie streama', icon: '📺' },

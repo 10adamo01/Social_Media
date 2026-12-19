@@ -228,3 +228,9 @@
 @media (prefers-reduced-motion: reduce) {
     .zf::before, .zn-nick-tecza, .zn-nick-zloto, .zt-tytul-giga-kozak, .zb::after { animation: none !important; }
 }
+
+.zf[class*="zf-ramka-pass-"]::before{background:repeating-conic-gradient(#93fff0 0deg,#9264ff 30deg,#ffdd85 48deg,#fff 60deg);animation:zPassSpin 6s linear infinite}
+[class*="zn-nick-pass-"]{background:linear-gradient(110deg,#83fff2,#fff,#c8a9ff,#ffdc77,#83fff2) 0% 50%/240% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:zPassGlow 4s infinite alternate;filter:drop-shadow(0 1px 2px #1a1333)}
+.zb[class*="zb-tlo-pass-"]::after{background:radial-gradient(ellipse at 83% 70%,#ffe8ae 0 6%,transparent 7%),linear-gradient(25deg,#0d132a 36%,transparent 37%),repeating-linear-gradient(165deg,#633eb8 0%,#13335c 23%,#267d83 39%,#15182b 55%);background-size:120% 110%;animation:zPassGlow 10s alternate infinite}
+@keyframes zPassSpin{to{transform:rotate(360deg)}}@keyframes zPassGlow{to{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){[class*="-pass-"],[class*="-pass-"]::after,[class*="-pass-"]::before{animation:none!important}}

@@ -58,6 +58,7 @@
             ['zyczenia', 'Lista życzeń gier', 'zyczenia.html', 'star', /zyczenia\.html$/]
         ]],
         ['Rozrywka', [
+            ['sezony', 'Pass i Arena 1 na 1', 'sezony.html', 'star', /sezony\.html$/],
             ['gry', 'Minigierki', 'minigierki.html', 'game', /(minigierki|gra|refleks|pamiec|snake)\.html$/],
             ['detektyw', 'Biuro Śledcze', 'detektyw/', 'lupa', /\/detektyw\/(index\.html)?$/],
             ['sklep', 'Sklepik', 'sklep.html', 'bag', /sklep\.html$/]

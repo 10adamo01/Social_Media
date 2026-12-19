@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="gry.css?v=20261209a">
-    <link rel="stylesheet" href="sklep/przedmioty.css?v=20261108b">
+    <link rel="stylesheet" href="sklep/przedmioty.css?v=season01">
     <script src="motywy/lista.js?v=20261209a"></script>
     <script src="motyw.js?v=20261209a"></script>
     <style>
@@ -160,10 +160,10 @@
 
     <script src="config.js?v=20261108a"></script>
     <script src="tresci.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=apzc01"></script>
+    <script src="nawigacja.js?v=season01"></script>
     <script src="nazywo.js?v=20261209a"></script>
     <script src="aplikacja.js?v=apzc01"></script>
-    <script src="punkty.js?v=apzc01"></script>
+    <script src="punkty.js?v=season01"></script>
     <script src="sklep/wyglad.js?v=nova01"></script>
     <script src="sklep/nova.js?v=apzc01"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -222,6 +222,7 @@
             const equipped = me[SLOT[kind]];
 
             for (const it of items.filter(i => i.kind === kind)) {
+                if(it.id.includes('-pass-')&&!owned.has(it.id))continue;
                 const has = owned.has(it.id), on = equipped === it.id;
                 const ach = it.buyable === false;                       // tylko za osiągnięcie
                 const locked = !has && !ach && lv < it.min_level;
@@ -257,7 +258,7 @@
                     tag.textContent=(on?'✓ Założone':'W kolekcji')+' · ×'+(me.copies?.[it.id]||1);
                     foot.append(tag, b);
                     const sell=sellButton(it);if(sell)foot.append(sell);
-                } else if (ach && !owner) {
+                } else if (ach && (!owner||it.id.includes('-pass-'))) {
                     const tag = document.createElement('span'); tag.className = 'tag ach';
                     tag.textContent = '🏅 ' + (it.how || 'Tylko za osiągnięcie');
                     foot.appendChild(tag);
@@ -313,7 +314,7 @@
             b.onclick=()=>{
                 if(selling||me?.uid!==uid)return;
                 const last=count===1, worn=me[SLOT[it.kind]]===it.id;
-                const info=last?'To ostatnia sztuka. '+(worn?'Zostanie zdjęta z profilu. ':'')+(it.buyable===false?'Aby ją odzyskać, musisz ponownie zdobyć tytuł.':''):'Po sprzedaży zostanie '+(count-1)+' szt.';
+                const info=last?'To ostatnia sztuka. '+(worn?'Zostanie zdjęta z profilu. ':'')+(it.id.includes('-pass-')?'Nagrody sezonowej nie odbierzesz drugi raz.':it.buyable===false?'Aby ją odzyskać, musisz ponownie zdobyć tytuł.':''):'Po sprzedaży zostanie '+(count-1)+' szt.';
                 if(!confirm('Sprzedać 1 × „'+it.name+'” za '+nf.format(price)+' ZC?\n\n'+info))return;
                 selling=true;b.disabled=true;
                 const request=crypto.randomUUID();

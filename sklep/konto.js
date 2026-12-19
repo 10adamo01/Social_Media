@@ -167,7 +167,7 @@
                     }catch(err){
                         toast('Sprawdź stan kolekcji i saldo przed kolejną sprzedażą.',true);
                     }finally{
-                        document.querySelector('#nova .nv-result')?.replaceChildren();
+                        document.querySelectorAll('#nova .nv-result').forEach(node=>{if(node.dataset.prize===it.id)node.replaceChildren()});
                         try{ if(user?.id===uid) await reload(); } finally{selling=false;b.disabled=false}
                     }
                 })();

@@ -105,8 +105,38 @@ function clicks(anim,end){
  }
  requestAnimationFrame(frame)
 }
+style.textContent+=`
+.nv-shelf{margin:22px 0;container-type:inline-size}
+.nv-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.nv-tools strong{font:800 24px 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.nv-tools button{border:1px solid #8886;border-radius:12px;padding:12px;background:#8881;color:inherit;cursor:pointer;font-weight:700}
+.nv-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:16px}
+.nv-cards .nv{position:relative;margin:0;padding:20px;text-align:center;background:radial-gradient(ellipse 96% 320px at 50% 0,color-mix(in srgb,var(--tone) 26%,#101220),transparent),#101220;border-color:color-mix(in srgb,var(--tone) 40%,#202231)}
+.nv-price{position:absolute;top:14px;right:14px;padding:5px 12px;border-radius:16px;background:#0e1020;color:var(--tone);font-weight:850}
+.nv-cards .nv-top{grid-template-columns:minmax(0,1fr);gap:0;padding-top:16px}
+.nv-cards .nv-box{max-width:230px;filter:drop-shadow(0 10px 24px color-mix(in srgb,var(--tone) 30%,transparent))}
+.nv-cards h2{font-size:clamp(26px,3cqw,38px)}
+.nv-cards .nv-top small{color:var(--tone)}
+.nv-cards .nv-top p:not(.nv-info){min-height:4.5em;margin-inline:auto;max-width:32ch}
+.nv-cards .nv-actions{display:grid;grid-template-columns:1fr}
+.nv-cards .nv-buy{background:var(--tone);color:#101220}
+.nv-cards .nv-flex{justify-content:center}
+.nv-cards details{border-top:1px solid #ffffff24;font-size:13px}
+.nv-cards .nv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nv-cards .nv-cell{min-width:0;overflow-wrap:anywhere}
+.nv-cards .nv-grid .nv-art{min-width:0;font-size:15px}
+.nv-cards .nv-result:empty{margin:0}
+@container(max-width:899px){.nv-cards{grid-template-columns:1fr}.nv-cards .nv-top p:not(.nv-info){min-height:0}.nv-cards .nv-box{max-width:190px}.nv-cards .nv-grid{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}}
+`;
 function shop(api){
- const root=element('section','nv');root.id='nova';
+ const shelf=element('div','nv-shelf');shelf.id='nova';
+ document.getElementById('gate').before(shelf);
+ const tools=element('div','nv-tools');tools.append(element('strong','','Skrzynki kolekcjonerskie'),soundSwitch());shelf.append(tools);
+ const cards=element('div','nv-cards');shelf.append(cards);
+ const updates=[0,1,2].map(makeCard);
+ return ()=>updates.forEach(update=>update());
+ function makeCard(index){
+ const root=element('section','nv');cards.append(root);
  root.innerHTML=`<div class="nv-top">
  <svg class="nv-box" viewBox="0 0 300 210" aria-hidden="true">
  <defs><linearGradient id="nvmetal" x2="0.8" y2="1"><stop stop-color="#9887ff"/><stop offset=".45" stop-color="#494079"/><stop offset="1" stop-color="#1b1837"/></linearGradient><radialGradient id="nvflare"><stop stop-color="white"/><stop offset=".35" stop-color="#70eaff" stop-opacity=".85"/><stop offset="1" stop-color="#a667ff" stop-opacity="0"/></radialGradient></defs>
@@ -129,24 +159,21 @@ function shop(api){
  <details><summary>Szanse i zawartość skrzynki</summary><div class="nv-flex nv-odds"></div>
  <p>Najpierw losowana jest rzadkość, potem jeden z przedmiotów tego poziomu z równą szansą. Posiadane przedmioty nie zmieniają szans. Podgląd niczego nie zapisuje.</p>
  <div class="nv-flex nv-filter"></div><div class="nv-grid"></div></details>`;
- document.getElementById('gate').before(root);
+ root.querySelectorAll('svg [id]').forEach(n=>{const id=n.id;n.id=id+index;root.querySelectorAll('[fill="url(#'+id+')"]').forEach(el=>el.setAttribute('fill','url(#'+id+index+')'))});
  const q=s=>root.querySelector(s),roll=q('.nv-roll'),strip=q('.nv-strip'),result=q('.nv-result'),info=q('.nv-info'),actions=q('.nv-actions');
- actions.after(soundSwitch());
+
  const packs=[['nova','Nova',100,odds],['kuznia','Smocza Kuźnia',350,[0,0,45,34,17,4]],['glebiny','Głębiny',750,[0,0,30,40,22,8]]];
  let pack=packs[0],stock=all;
- const tabs=element('div','nv-flex'),chest=q('.nv-box'),original=chest.innerHTML;
- root.prepend(tabs);
- chest.parentNode.style.position='relative';
- const controls=packs.map((p,i)=>{
- const b=button(p[1]+' · '+p[2]+' ZC',()=>{if(!busy&&!pending){choose(i);refresh()}});tabs.append(b);return b});
+ const chest=q('.nv-box'),original=chest.innerHTML;
  function choose(i){
  pack=packs[i];stock=i?relics.filter(x=>x.key===pack[0]):all;armed=false;filter='frame';result.replaceChildren();
- controls.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+
  const hue=['#ac94ff','#ffaf49','#59eedf'][i];
- q('.nv-top').style.background='radial-gradient(ellipse at 18% 55%,'+hue+'30,transparent 58%)';
+ root.style.setProperty('--tone',hue);root.setAttribute('aria-label',pack[1]);
+ const label=element('span','nv-price',pack[2]+' ZC');root.prepend(label);
  q('.nv-top small').textContent='KOLEKCJA 0'+(i+1)+' · '+stock.length+' PRZEDMIOTÓW';
- q('.nv-top h2').textContent='Skrzynka '+pack[1];
- q('.nv-top p').textContent=i?(i===1?'Feniks, smocze rogi i twierdza na tle słońca.':'Kraken, szczęki rekina i zatopiona świątynia.')+' Jeden przedmiot na otwarcie. Powtórki możesz sprzedać.':'Jeden z 60 przedmiotów. Powtórki możesz sprzedać za Z Coins.';
+ q('.nv-top h2').textContent=pack[1];
+ q('.nv-top p').textContent=i?(i===1?'Feniks, smocze rogi i twierdza na tle słońca.':'Kraken, szczęki rekina i zatopiona świątynia.')+' ':'Jeden z 60 przedmiotów. Powtórki możesz sprzedać za Z Coins.';
  chest.innerHTML=original;
  if(i){
  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
@@ -156,7 +183,8 @@ function shop(api){
  }
  }
  let busy=false,armed=false,filter='frame',pending=null,account='';
- choose(0);
+ choose(index);
+ const storageKey=()=>pack[0]+':order:'+account;
  const owned=()=>new Set(api.me()?.owned||[]);
  function pool(){return stock.filter(x=>!api.me()||api.items().some(i=>i.id===x.id&&(x.key||i.buyable)))}
  function weights(a){return pack[3].map((n,g)=>a.some(x=>x.g===g)?n:0)}
@@ -172,9 +200,13 @@ function shop(api){
  const m=api.me(),a=pool(),w=weights(a),sum=w.reduce((x,y)=>x+y,0),price=m?.role==='owner'?0:pack[2];
  if(account!==api.uid()){
  account=api.uid();pending=null;armed=false;result.replaceChildren();
- try{if(account){pending=sessionStorage.getItem('nova:'+account);if(pending){choose(Math.max(0,packs.findIndex(p=>p[0]===sessionStorage.getItem('box:'+account))));return refresh()}}}catch{}
+ try{if(account){
+ const legacy='nova:'+account;
+ if((sessionStorage.getItem('box:'+account)||'nova')===pack[0]&&sessionStorage.getItem(legacy)){
+ sessionStorage.setItem(storageKey(),sessionStorage.getItem(legacy));sessionStorage.removeItem(legacy)}
+ pending=sessionStorage.getItem(storageKey())}}catch{}
  }
- controls.forEach(b=>b.disabled=!!pending);
+
  const preview=button('Podgląd otwarcia',()=>open(true));
  actions.replaceChildren();
  if(m){
@@ -190,14 +222,14 @@ function shop(api){
  async function open(demo){
  if(busy)return;
  unlock();const a=pool(),list=a.length?a:stock;
- busy=true;controls.forEach(b=>b.disabled=true);armed=false;actions.querySelectorAll('button').forEach(b=>b.disabled=true);
+ busy=true;armed=false;actions.querySelectorAll('button').forEach(b=>b.disabled=true);
  result.textContent=demo?'Podgląd bez opłat':'Sprawdzam zakup…';
  let x,paid;
  try{
  if(demo)x=example(list);
  else{
  pending=pending||crypto.randomUUID();
- try{sessionStorage.setItem('box:'+account,pack[0]);sessionStorage.setItem('nova:'+account,pending)}catch{}
+ try{sessionStorage.setItem(storageKey(),pending)}catch{}
  const {data,error}=await api.buy(pending,pack[0]);
  if(error){if(error.code==='P0001')pending=null;throw error}
  x=byId.get(data.id);paid=data.paid;pending=null;
@@ -212,7 +244,7 @@ function shop(api){
  const end=roll.clientWidth/2-29*168-80;
  const anim=strip.animate([{transform:'translateX(0)'},{transform:'translateX('+end+'px)'}],{duration:3800,easing:'cubic-bezier(.12,.72,.15,1)'});clicks(anim,end);await anim.finished;
  }
- reveal(x.g);result.replaceChildren(cell(x,api.name()),element('strong','',(demo?'Podgląd · bez zapisu':'Zdobyto za '+paid+' ZC')+' · '+x.label+' · '+x.name));
+ reveal(x.g);result.dataset.prize=x.id;result.replaceChildren(cell(x,api.name()),element('strong','',(demo?'Podgląd · bez zapisu':'Zdobyto za '+paid+' ZC')+' · '+x.label+' · '+x.name));
  if(!demo&&account===api.uid()){
  result.append(button('Załóż teraz',async e=>{e.currentTarget.disabled=true;await api.equip(x)}));
  document.dispatchEvent(new Event('zawlox-points-changed'));
@@ -224,9 +256,10 @@ function shop(api){
  }
  }
  }catch(e){result.textContent=e.message?.includes('funds')?'Za mało Z Coins.':e.message?.includes('empty_pool')?'Brak dostępnych nagród':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
- finally{if(!pending)try{sessionStorage.removeItem('nova:'+account)}catch{}busy=false;root.classList.remove('nv-running');roll.hidden=true;strip.replaceChildren();refresh()}
+ finally{if(!pending)try{sessionStorage.removeItem(storageKey())}catch{}busy=false;root.classList.remove('nv-running');roll.hidden=true;strip.replaceChildren();refresh()}
  }
  refresh();return refresh;
+ }
 }
 
 function profile(p,own){

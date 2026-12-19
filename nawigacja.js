@@ -230,8 +230,95 @@
             setOpen(false);
         });
 
+        if (window.self === window.top) enhanceMenu();
         watchLive();
         render();
+    }
+
+    function enhanceMenu() {
+        var style = el('style');
+        style.textContent = `
+        .zm-dock { display:none }
+        .zm-side .zm-gname { font-size:10px; text-transform:uppercase; letter-spacing:.15em; font-weight:800; padding-top:16px }
+        .zm-side .zm-link { height:42px; gap:13px }
+        .zm-side .zm-link[aria-current] { box-shadow:inset 3px 0 var(--accent); background:linear-gradient(100deg,rgba(var(--accent-rgb,145,71,255),.22),rgba(var(--accent-rgb,145,71,255),.05)); color:var(--text) }
+        .zm-side .zm-link[aria-current] .zm-ic { color:var(--accent-2) }
+        .zm-side .zm-groups { scrollbar-width:thin; scrollbar-color:var(--line) transparent; overscroll-behavior:contain }
+        :is(.zm-dock,.zm-side,.zm-top) :focus-visible { outline:2px solid currentColor; outline-offset:-3px }
+        .zm-side .zm-mark { box-shadow:0 4px 18px rgba(var(--accent-rgb,145,71,255),.36) }
+        .zm-is-live [data-k="live"]::after { content:""; width:7px; height:7px; border-radius:50%; background:#ff475d; box-shadow:0 0 9px #ff475da0 }
+        html.zm-polish main > .title-row { padding:clamp(16px,3vw,30px); border:1px solid var(--line); border-radius:20px; background:linear-gradient(112deg,rgba(var(--accent-rgb,145,71,255),.14),transparent 74%),repeating-linear-gradient(115deg,transparent 0 13px,rgba(var(--accent-rgb,145,71,255),.045) 13px 15px); align-items:center }
+        html.zm-polish .title-row > div { min-width:0; max-width:100%; overflow-wrap:anywhere }
+        html.zm-polish .title-row .kicker { display:flex; align-items:center; gap:10px; color:var(--text); font-size:11px; letter-spacing:.15em }
+        html.zm-polish .title-row .kicker::before { content:""; width:22px; height:3px; border-radius:4px; background:var(--accent) }
+        html.zm-polish #gear .gear { grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)) }
+        html.zm-polish #gear .gear-item { min-width:0; overflow-wrap:anywhere }
+        @media (max-height:680px) {
+            nav.zm-side { overflow-y:auto; overscroll-behavior:contain }
+            nav.zm-side > * { flex:none }
+            nav.zm-side .zm-groups { flex:none; overflow:visible }
+        }
+        @media(max-width:1099.98px) {
+            html.zm-open { overflow:hidden }
+            .zm-side .zm-link { height:46px }
+            html.zm-polish main :is(button.btn,a.btn,.tabs button,.ctabs button) { min-height:44px }
+            html.zm-polish main :is(input,textarea,select) { font-size:16px }
+            html.zm-polish main .tabs { flex-wrap:wrap }
+            html.zm-polish main :is(input,textarea,select,button,a) { scroll-margin-block:90px }
+        }
+        @media(max-width:1099.98px) and (min-height:520px) {
+            html.zm-has-dock body { padding-bottom:calc(86px + env(safe-area-inset-bottom)) }
+            html.zm-has-dock .toast { bottom:calc(90px + env(safe-area-inset-bottom)) }
+            .zm-dock { position:fixed; z-index:920; bottom:calc(9px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:min(480px,calc(100% - 20px)); display:grid; grid-template-columns:repeat(5,1fr); gap:2px; padding:5px; box-sizing:border-box; border-radius:21px; border:1px solid var(--line); background:var(--surface,#18181b); box-shadow:0 8px 28px #0004 }
+            .zm-dock a { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-height:54px; text-decoration:none; font:600 11px/1.1 Inter,system-ui,sans-serif; color:var(--text); border-radius:16px }
+            .zm-dock a[aria-current],.zm-dock a:hover { background:rgba(var(--accent-rgb,145,71,255),.19) }
+            .zm-dock a[aria-current] svg { color:var(--accent-2); stroke-width:2.4 }
+            .zm-dock [data-k="live"]::after { position:absolute; top:6px; left:calc(50% + 10px) }
+            html.zm-open .zm-dock,body:has(input:focus,textarea:focus,select:focus,[contenteditable=true]:focus,dialog[open]) .zm-dock { display:none }
+        }
+        @media(prefers-reduced-motion:no-preference) and (hover:hover) {
+            .zm-link .zm-ic { transition:transform .18s }
+            .zm-link:hover .zm-ic { transform:translateX(2px) }
+        }`;
+        document.head.appendChild(style);
+        var mobile = matchMedia('(max-width:1099.98px)');
+        mobile.addEventListener('change',function(){ if(!mobile.matches) setOpen(false); });
+        side.addEventListener('keydown',function(e){
+            if(e.key!=='Tab'||!root.classList.contains('zm-open')||!mobile.matches) return;
+            var links=Array.from(side.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled),[tabindex="0"]')).filter(function(x){return x.getClientRects().length && x.tabIndex>=0});
+            var first=links[0], last=links[links.length-1];
+            if(first && e.target===(e.shiftKey?first:last)){e.preventDefault();(e.shiftKey?last:first).focus();}
+        });
+        if (/(gra|refleks|snake|pamiec)\.html$/.test(location.pathname)) return;
+        root.classList.add('zm-polish');
+        if (/ustawienia\.html$/.test(location.pathname)) return;
+        var dock=el('nav','zm-dock');
+        dock.setAttribute('aria-label','Szybki dostęp');
+        [['start','Start'],['live','Kanał'],['gry','Gry'],['ranking','Ranking'],['sklep','Sklepik']].forEach(function(pair){
+            var original=side.querySelector('[data-k="'+pair[0]+'"]');
+            if(!original) return;
+            var link=original.cloneNode(true);
+            link.className='';
+            link.querySelector('span').textContent=pair[1];
+            dock.appendChild(link);
+        });
+        function sync(){
+            if(!isHome) return;
+            var key=location.hash==='#teraz'?'live':'start';
+            dock.querySelectorAll('a').forEach(function(a){
+                if(a.dataset.k===key) a.setAttribute('aria-current','page');
+                else a.removeAttribute('aria-current');
+            });
+            if(['','#top','#teraz'].includes(location.hash)) {
+                side.querySelectorAll('.zm-link[aria-current]').forEach(function(a){ a.removeAttribute('aria-current'); });
+                side.querySelector('[data-k="'+key+'"]').setAttribute('aria-current','page');
+            }
+        }
+        document.body.appendChild(dock);
+        root.classList.add('zm-has-dock');
+        sync();
+        window.addEventListener('hashchange',sync);
+        window.addEventListener('pageshow',function(){setOpen(false);sync();});
     }
 
     function go(hash) { var t = document.querySelector(hash); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -240,7 +327,13 @@
         if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2200); }
     }
 
+    var opener;
     function setOpen(on) {
+        if (on && !root.classList.contains('zm-open')) opener = document.activeElement;
+        if (!on && root.classList.contains('zm-open') && side.contains(document.activeElement)) {
+            var back = opener && opener.closest('.zm-top, .zm-dock') ? opener : top.querySelector('.zm-burger');
+            back.focus({preventScroll:true});
+        }
         root.classList.toggle('zm-open', on);
         top.querySelector('.zm-burger').setAttribute('aria-expanded', String(on));
         if (on) { var f = side.querySelector('.zm-close'); if (f) f.focus(); }

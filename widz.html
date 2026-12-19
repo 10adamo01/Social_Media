@@ -215,7 +215,7 @@
                 <p class="kicker">Profil widza</p>
                 <h1 id="h-name">Widz</h1>
             </div>
-            <p class="rules">Punkty, ranga, tytuły i odznaki zdobyte na stronie Zawloxa. <a href="ranking.html" style="color:var(--accent-2);font-weight:700">Zobacz cały ranking →</a></p>
+            <p class="rules">Activity Points, ranga, tytuły i odznaki zdobyte na stronie Zawloxa. <a href="ranking.html" style="color:var(--accent-2);font-weight:700">Zobacz cały ranking →</a></p>
         </div>
 
         <div id="gate" class="hud panel gate">
@@ -239,7 +239,7 @@
                         <p id="p-bar-txt" class="bar-txt"></p>
                     </div>
                     <div class="card-pts">
-                        <div><div id="p-points" class="num">0</div><div class="lbl">punktów</div></div>
+                        <div><div id="p-points" class="num">0</div><div class="lbl">Activity Points</div></div>
                         <div id="p-rank" class="sub2"></div>
                     </div>
                 </div>
@@ -293,13 +293,13 @@
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=6d55bf9"></script>
+    <script src="nawigacja.js?v=apzc01"></script>
     <script src="nazywo.js?v=20261209a"></script>
-    <script src="aplikacja.js?v=20261209a"></script>
+    <script src="aplikacja.js?v=apzc01"></script>
     <script src="gry-lista.js?v=20261102b"></script>
-    <script src="punkty.js?v=20261211a"></script>
+    <script src="punkty.js?v=apzc01"></script>
     <script src="sklep/wyglad.js?v=nova01"></script>
-    <script src="sklep/nova.js?v=1"></script>
+    <script src="sklep/nova.js?v=apzc01"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
@@ -352,7 +352,7 @@
             document.querySelector('.card').classList.toggle('is-creator', creator);
             requestAnimationFrame(() => { $('p-bar').style.width = Math.round(lv.progress * 100) + '%'; });
             $('p-bar').parentElement.setAttribute('aria-valuenow', Math.round(lv.progress * 100));
-            $('p-bar-txt').innerHTML = `Do poziomu ${lv.level + 1}: <b>${nf.format(lv.left)} pkt</b>`;
+            $('p-bar-txt').innerHTML = `Do poziomu ${lv.level + 1}: <b>${nf.format(lv.left)} AP</b>`;
             $('p-points').textContent = nf.format(pts);
             $('p-rank').innerHTML = creator ? 'Twórca kanału · poza rankingiem widzów'
                 : p.rank ? `<b>#${p.rank}</b> z ${nf.format(p.players)} widzów` : '';
@@ -405,7 +405,7 @@
                     li.innerHTML = '<span class="ico"></span><span><b></b><small></small></span>';
                     li.querySelector('.ico').textContent = ['🥇', '🥈', '🥉'][a.place - 1];
                     li.querySelector('b').textContent = 'Sezon ' + W.seasonName(a.season);
-                    li.querySelector('small').textContent = `${a.place}. miejsce · ${nf.format(a.points)} pkt`;
+                    li.querySelector('small').textContent = `${a.place}. miejsce · ${nf.format(a.points)} AP`;
                     ul.appendChild(li);
                 });
                 sb2.appendChild(ul);

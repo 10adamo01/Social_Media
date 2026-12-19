@@ -15,7 +15,7 @@ window.ZawloxApp = (function () {
     var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     var pushOk = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     var TOPICS = [['live', '🔴', 'Start streama', 'Gdy zaczynam nadawać na Twitchu lub Kicku'],
-                  ['ankiety', '🗳️', 'Nowe ankiety', 'Możesz od razu zagłosować (+5 pkt)'],
+                  ['ankiety', '🗳️', 'Nowe ankiety', 'Możesz od razu zagłosować (+5 AP i +5 ZC)'],
                   ['ogloszenia', '📣', 'Ogłoszenia', 'Ważne informacje ode mnie']];
     var ls = {
         get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },

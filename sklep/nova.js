@@ -87,7 +87,7 @@ function shop(api){
  <path fill="#b4faff" d="M100 121L142 124 148 138 121 158 95 134Z"/><path fill="#24203c" d="M108 128L135 130 117 142 131 143 122 150 105 145 123 133 110 133Z"/>
  </svg>
  <div><small>NOVA · Kolekcja 01</small><h2>Skrzynka Nova</h2>
- <p>W każdej skrzynce jest jeden z 60 przedmiotów. Możesz trafić powtórkę. Każdą sztukę możesz sprzedać za punkty.</p>
+ <p>W każdej skrzynce jest jeden z 60 przedmiotów. Możesz trafić powtórkę. Każdą sztukę możesz sprzedać za Z Coins.</p>
  <div class="nv-flex nv-actions"></div><p class="nv-info"></p></div></div>
  <div class="nv-roll" hidden aria-hidden="true"><div class="nv-strip"></div></div>
  <div class="nv-result" role="status"></div>
@@ -117,11 +117,11 @@ function shop(api){
  const preview=button('Podgląd otwarcia',()=>open(true));
  actions.replaceChildren();
  if(m){
- let buy=button(pending?'Ponów zakup':armed?'Potwierdź za '+price+' pkt':'Kup i otwórz · '+price+' pkt',()=>{if(!armed&&!pending){armed=true;refresh();return}open(false)},'nv-buy');
+ let buy=button(pending?'Ponów zakup':armed?'Potwierdź za '+price+' ZC':'Kup i otwórz · '+price+' ZC',()=>{if(!armed&&!pending){armed=true;refresh();return}open(false)},'nv-buy');
  buy.disabled=!pending&&(!a.length||m.balance<price);actions.append(buy);
  if(armed)actions.append(button('Anuluj',()=>{armed=false;refresh()}));
- info.textContent='Saldo: '+m.balance+' pkt · '+all.filter(x=>owned().has(x.id)).length+'/60'+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' pkt':'');
- }else info.textContent='100 pkt · Zaloguj się przez Discord poniżej, aby kupić.';
+ info.textContent='Saldo: '+m.balance+' ZC · '+all.filter(x=>owned().has(x.id)).length+'/60'+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' ZC':'');
+ }else info.textContent='100 ZC · Zaloguj się przez Discord poniżej, aby kupić.';
  actions.append(preview);
  q('.nv-odds').replaceChildren(...w.map((n,g)=>{const label=element('small','',grades[g]+' '+(sum?n*100/sum:0).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%');label.style.color=inks[g];return label}));
  gallery();
@@ -151,7 +151,7 @@ function shop(api){
  const end=roll.clientWidth/2-29*168-80;
  await strip.animate([{transform:'translateX(0)'},{transform:'translateX('+end+'px)'}],{duration:3800,easing:'cubic-bezier(.12,.72,.15,1)'}).finished;
  }
- result.replaceChildren(cell(x,api.name()),element('strong','',(demo?'Podgląd · bez zapisu':'Zdobyto za '+paid+' pkt')+' · '+x.label+' · '+x.name));
+ result.replaceChildren(cell(x,api.name()),element('strong','',(demo?'Podgląd · bez zapisu':'Zdobyto za '+paid+' ZC')+' · '+x.label+' · '+x.name));
  if(!demo&&account===api.uid()){
  result.append(button('Załóż teraz',async e=>{e.currentTarget.disabled=true;await api.equip(x)}));
  document.dispatchEvent(new Event('zawlox-points-changed'));
@@ -162,7 +162,7 @@ function shop(api){
  if(sell)result.append(sell);
  }
  }
- }catch(e){result.textContent=e.message?.includes('funds')?'Za mało punktów.':e.message?.includes('empty_pool')?'Brak dostępnych nagród':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
+ }catch(e){result.textContent=e.message?.includes('funds')?'Za mało Z Coins.':e.message?.includes('empty_pool')?'Brak dostępnych nagród':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
  finally{if(!pending)try{sessionStorage.removeItem('nova:'+account)}catch{}busy=false;root.classList.remove('nv-running');roll.hidden=true;strip.replaceChildren();refresh()}
  }
  refresh();return refresh;
@@ -216,7 +216,7 @@ function live(){
  const chat=button('Ukryj czat',()=>{wrap.classList.toggle('nv-nochat');sync()});
  const poll=element('a','','Głosuj ↓');poll.href='#glosowanie';
  bar.append(status,time,focus,chat,poll);wrap.prepend(bar);
- const meter=element('progress');meter.max=60;meter.hidden=true;meter.id='nova-watch';meter.setAttribute('aria-label','Postęp minuty oglądania do naliczenia punktu');
+ const meter=element('progress');meter.max=60;meter.hidden=true;meter.id='nova-watch';meter.setAttribute('aria-label','Postęp minuty do naliczenia AP i ZC');
  document.getElementById('hero-pts').after(meter);
  const frame=document.getElementById('hero-chat'),vote=document.getElementById('glosowanie');
  let start=0;

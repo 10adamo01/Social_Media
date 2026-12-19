@@ -1600,10 +1600,10 @@
                         <div class="hud is-silver plate">
                             <div class="hud-in">
                                 <span class="plate-icon"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></span>
-                                <h2 id="pts-title" class="plate-title"><span class="tx">Punkty widzów</span></h2>
+                                <h2 id="pts-title" class="plate-title"><span class="tx">Activity Points i Z Coins</span></h2>
                             </div>
                         </div>
-                        <p class="note">Zbieraj punkty za oglądanie streamów i filmów tutaj na stronie, granie w minigierki i głosowanie w ankietach. Wbijaj kolejne poziomy i odznaki!</p>
+                        <p class="note">Za oglądanie, minigierki, zadania i głosowanie dostajesz dwie nagrody. <b>AP</b> liczą się do rankingu i poziomu. <b>ZC</b> wydajesz na skrzynki i przedmioty w sklepiku.</p>
                         <ul id="pts-rules" class="pts-rules"></ul>
                         <p class="pts-sub">Rangi do zdobycia</p>
                         <ol id="pts-ranks" class="pts-ranks"></ol>
@@ -1717,9 +1717,9 @@
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
     <script src="czat.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=6d55bf9"></script>
+    <script src="nawigacja.js?v=apzc01"></script>
     <script src="nazywo.js?v=20261209a"></script>
-    <script src="aplikacja.js?v=20261209a"></script>
+    <script src="aplikacja.js?v=apzc01"></script>
     <script>
     // =====================================================================
     // TREŚCI Z USTAWIEŃ: FAQ i „O mnie”
@@ -1835,12 +1835,12 @@
     })();
     </script>
     <script src="gry-lista.js?v=20261102b"></script>
-    <script src="punkty.js?v=20261211a"></script>
+    <script src="punkty.js?v=apzc01"></script>
     <script src="sklep/wyglad.js?v=nova01"></script>
-    <script src="sklep/nova.js?v=1"></script>
+    <script src="sklep/nova.js?v=apzc01"></script>
     <!-- Biblioteka Supabase: logowanie Discord + głosowanie -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="panel.js?v=20261209a"></script>
+    <script src="panel.js?v=apzc01"></script>
     <script>
         // =====================================================================
         // USTAWIENIA – tu zmieniasz linki i nazwy
@@ -3265,7 +3265,7 @@
                     li.children[0].textContent = r.icon;
                     li.children[1].textContent = r.name;
                     const from = P.need(r.lvl);
-                    li.children[2].textContent = r === mine ? 'Twoja ranga' : from ? nf.format(from) + ' pkt' : 'Start';
+                    li.children[2].textContent = r === mine ? 'Twoja ranga' : from ? nf.format(from) + ' AP' : 'Start';
                     ol.appendChild(li);
                 });
             }
@@ -3292,11 +3292,11 @@
                 const chip = $('nav-pts');
                 chip.hidden = !user || t === null;
                 if (t === null) { renderRanks(); return; }
-                chip.textContent = nf.format(t) + ' pkt';
+                chip.textContent = nf.format(t) + ' AP';
                 const lv = P.level(t);
                 const menuLvl = $('nav-menu-lvl');
                 menuLvl.hidden = false;
-                menuLvl.textContent = role === 'owner' ? `★ Twórca · ${nf.format(t)} pkt` : `Poziom ${lv.level} · ${P.title(lv.level)} · ${nf.format(t)} pkt`;
+                menuLvl.textContent = role === 'owner' ? `★ Twórca · ${nf.format(t)} AP` : `Poziom ${lv.level} · ${P.title(lv.level)} · ${nf.format(t)} AP`;
                 renderRanks();
                 if (bump) { chip.classList.remove('is-bump'); void chip.offsetWidth; chip.classList.add('is-bump'); setTimeout(() => chip.classList.remove('is-bump'), 350); }
                 renderCta();
@@ -3313,7 +3313,7 @@
                 document.dispatchEvent(new CustomEvent('zawlox-profile', { detail: data }));
                 setNavLook(data.frame || null, data.name_color || null);
                 showTotal(Number(data.points) || 0, before !== null && data.points > before);
-                if (announce && before !== null && data.points > before) showToast(`+${data.points - before} pkt!`);
+                if (announce && before !== null && data.points > before) showToast(`+${data.points - before} AP · saldo ${nf.format(balance)} ZC`);
                 loadBoard();
             }
 
@@ -3346,9 +3346,9 @@
                     const me = document.createElement('span');
                     me.className = 'pts-me';
                     me.innerHTML = role === 'owner' ? 'Masz <b></b> · <b>★ Twórca</b>' : 'Masz <b></b> · poziom <b></b>';
-                    me.children[0].textContent = nf.format(total) + ' pkt';
+                    me.children[0].textContent = nf.format(total) + ' AP';
                     if (role !== 'owner') me.children[1].textContent = lv.level;
-                    if (balance !== null && balance !== total) me.insertAdjacentHTML('beforeend', ` · do wydania <b>${nf.format(balance)} pkt</b>`);
+                    if (balance !== null) me.insertAdjacentHTML('beforeend', ` · do wydania <b>${nf.format(balance)} ZC</b>`);
                     box.appendChild(me);
                 }
             }
@@ -3411,12 +3411,12 @@
                 el.hidden = false;
                 el.classList.toggle('is-earning', !!user && !capped.stream);
                 if (!user) {
-                    el.innerHTML = 'Oglądasz? <button type="button" class="link-btn">Zaloguj się</button> i zbieraj <b>+1 pkt</b> za każdą minutę.';
+                    el.innerHTML = 'Oglądasz? <button type="button" class="link-btn">Zaloguj się</button> i zbieraj <b>+1 AP i +1 ZC</b> za każdą minutę.';
                     el.querySelector('button').addEventListener('click', () => $('nav-login').click());
                 } else if (capped.stream) {
                     el.textContent = 'Dzisiejszy limit punktów za stream zebrany 💪 Wracaj jutro!';
                 } else {
-                    el.innerHTML = 'Zbierasz <b>+1 pkt</b> za każdą minutę oglądania tutaj.';
+                    el.innerHTML = 'Zbierasz <b>+1 AP i +1 ZC</b> za każdą minutę oglądania tutaj.';
                 }
             }
 
@@ -3436,8 +3436,8 @@
                     if (!error && data) {
                         if (data.capped) { capped[watchKind] = true; renderHeroHint(); }
                         if (data.awarded > 0) {
-                            showTotal(Number(data.total), true);
-                            if (firstAward) { firstAward = false; showToast(`+${data.awarded} pkt za oglądanie – zbieraj dalej!`); }
+                            showTotal(Number(data.total), true); refreshTotal(false);
+                            if (firstAward) { firstAward = false; showToast(`+${data.awarded} AP i +${data.awarded} ZC za oglądanie – zbieraj dalej!`); }
                         }
                     }
                 } finally { ticking = false; }
@@ -3453,7 +3453,7 @@
                 renderCta(); renderHeroHint();
                 if (!user) { $('nav-menu-lvl').hidden = true; balance = null; setNavLook(null, null); if (window.ZawloxMotyw) window.ZawloxMotyw.setLevel(1, false); loadBoard(); return; }
                 const { data: daily } = await sb.rpc('claim_daily');
-                if (daily > 0) showToast(`+${daily} pkt za codzienną wizytę!`);
+                if (daily > 0) showToast(`+${daily} AP i +${daily} ZC za codzienną wizytę!`);
                 await refreshTotal(false);
             });
             document.addEventListener('zawlox-points-changed', () => setTimeout(() => refreshTotal(true), 600));

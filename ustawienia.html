@@ -155,7 +155,14 @@
         }
     </style>
     <link rel="stylesheet" href="ios.css?v=20261209a">
-</head>
+<style>
+.reward-dialog{width:min(420px,94vw);margin:auto;color:var(--text);background:var(--surface,#18181b);padding:24px;border:1px solid var(--line);border-radius:20px;overflow-wrap:anywhere}
+.reward-dialog::backdrop{background:#040313ba;backdrop-filter:blur(5px)}
+.reward-dialog label{display:block;color:var(--accent-2);font-weight:700;margin:16px 0}
+.reward-dialog label+label{color:#dd9b27}
+.reward-dialog input{display:block;width:100%;margin-top:6px;border:1px solid var(--line);padding:12px;background:var(--bg);color:var(--text);border-radius:10px;font-size:18px}
+.reward-dialog p{font-size:14px;line-height:1.55;margin:12px 0}.reward-dialog .reward-id{font-size:11px;color:var(--muted)}
+</style></head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
         <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>
@@ -403,10 +410,10 @@
             </section>
 
             <!-- ===================== UPRAWNIENIA ===================== -->
-            <section class="hud panel" aria-labelledby="perm-title">
+            <section id="nagrody" style="scroll-margin-top:95px" class="hud panel" aria-labelledby="perm-title">
                 <div class="hud-in">
-                    <h2 id="perm-title" class="panel-title">Uprawnienia do ankiet</h2>
-                    <p class="panel-lead">Administrator może tworzyć ankiety oraz kończyć i usuwać <b>swoje</b> ankiety. Nie ma dostępu do tej strony i nie może nadawać uprawnień innym.</p>
+                    <h2 id="perm-title" class="panel-title">Nagrody i uprawnienia do ankiet</h2>
+                    <p class="panel-lead">Tylko właściciel może przyznawać AP i ZC. Administrator może tworzyć ankiety oraz kończyć i usuwać <b>swoje</b> ankiety. Nie ma dostępu do tej strony i nie może nadawać uprawnień innym.</p>
 
                     <h3 class="sub" style="margin-top: 0;">Mają uprawnienia</h3>
                     <ul id="admins" class="people"></ul>
@@ -466,11 +473,11 @@
 
     <script src="config.js?v=20261102b"></script>
 
-    <script src="nawigacja.js?v=6d55bf9"></script>
+    <script src="nawigacja.js?v=apzc01"></script>
 
     <script src="nazywo.js?v=20261209a"></script>
 
-    <script src="aplikacja.js?v=20261209a"></script>
+    <script src="aplikacja.js?v=apzc01"></script>
     <script src="tresci.js?v=20261209a"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
@@ -630,6 +637,49 @@
         // =====================================================================
         let people = [];
 
+        function rewardPerson(p){
+            const dialog=document.createElement('dialog');
+            dialog.className='reward-dialog';
+            dialog.setAttribute('aria-labelledby','reward-title');
+            dialog.innerHTML=`<form>
+                <h2 id="reward-title">Przyznaj nagrodę</h2>
+                <strong></strong><p class="reward-id"></p>
+                <label>Activity Points · ranking<input name="ap" type="number" min="0" max="2147483647" step="1" inputmode="numeric" value="0" required></label>
+                <label>Z Coins · sklepik<input name="zc" type="number" min="0" max="2147483647" step="1" inputmode="numeric" value="0" required></label>
+                <p role="status">Zostaw 0 w polu, którego nie chcesz zmieniać.</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn btn-ghost">Anuluj</button><button type="submit" class="btn btn-primary">Dalej</button></div>
+            </form>`;
+            const form=dialog.querySelector('form'),status=form.querySelector('[role=status]'),cancel=form.querySelector('[type=button]'),send=form.querySelector('[type=submit]');
+            form.querySelector('strong').textContent=p.name;
+            form.querySelector('.reward-id').textContent='ID: '+p.user_id;
+            let args=null,busy=false,done=false;
+            const ap=form.elements.ap, zc=form.elements.zc;
+            dialog.onclose=()=>dialog.remove();
+            dialog.oncancel=e=>{if(busy)e.preventDefault()};
+            cancel.onclick=()=>dialog.close();
+            form.onsubmit=async e=>{
+                e.preventDefault();if(busy||done)return;
+                if(!args){
+                    if(!ap.valueAsNumber&&!zc.valueAsNumber){status.textContent='Wpisz przynajmniej jedną kwotę większą od zera.';return}
+                    args={p_recipient:p.user_id,p_ap:ap.valueAsNumber,p_zc:zc.valueAsNumber,p_request:crypto.randomUUID()};
+                    ap.readOnly=zc.readOnly=true;
+                    status.textContent='Potwierdź nagrodę dla '+p.name+': '+args.p_ap+' AP oraz '+args.p_zc+' ZC.';
+                    send.textContent='Potwierdź';return;
+                }
+                busy=cancel.disabled=send.disabled=true;
+                try{
+                    const {data,error}=await sb.rpc('owner_reward',args);
+                    if(error||!data?.ok)throw error;
+                    done=true;status.textContent='Przyznano '+args.p_ap+' AP i '+args.p_zc+' ZC dla '+p.name+'.';
+                    send.hidden=true;send.style.display='none';cancel.textContent='Zamknij';
+                }catch(err){
+                    status.textContent=err?.message?.includes('owner_only')?'Tylko właściciel może przyznawać nagrody.':'Brak potwierdzenia. Ponów tutaj, aby uniknąć podwójnego naliczenia.';
+                    send.textContent='Ponów';
+                }finally{busy=cancel.disabled=send.disabled=false}
+            };
+            document.body.append(dialog);dialog.showModal();ap.select();
+        }
+
         function personRow(p, btn) {
             const li = document.createElement('li');
             li.className = 'person';
@@ -639,6 +689,14 @@
             info.querySelector('.person-name').textContent = p.name;
             info.querySelector('.person-meta').textContent = lastSeen(p.last_sign_in_at);
             li.append(avatarEl(p.avatar_url, p.name), info, btn);
+            if(p.role!=='owner'){
+                const reward=document.createElement('button');
+                reward.type='button';reward.className='btn btn-ghost';
+                reward.style.cssText='grid-column:2/-1;justify-self:start;min-height:44px';
+                reward.textContent='Przyznaj AP / ZC';
+                reward.onclick=()=>rewardPerson(p);
+                li.append(reward);
+            }
             return li;
         }
 
@@ -666,10 +724,10 @@
                     right.className = 'badge'; right.textContent = 'Właściciel';
                 } else {
                     let armed = false, t;
-                    right = actionBtn('Odbierz', 'btn-danger', async (b) => {
+                    right = actionBtn('Odbierz rolę', 'btn-danger', async (b) => {
                         if (!armed) {
                             armed = true; b.textContent = 'Na pewno?';
-                            t = setTimeout(() => { armed = false; b.textContent = 'Odbierz'; }, 3000);
+                            t = setTimeout(() => { armed = false; b.textContent = 'Odbierz rolę'; }, 3000);
                             return;
                         }
                         clearTimeout(t);
@@ -680,7 +738,7 @@
             }
             const q = $('search').value.trim().toLowerCase();
             const rest = people.filter(x => !x.role && (!q || x.name.toLowerCase().includes(q)));
-            for (const p of rest) users.appendChild(personRow(p, actionBtn('Nadaj', 'btn-primary', () => setAdmin(p, true))));
+            for (const p of rest) users.appendChild(personRow(p, actionBtn('Nadaj rolę', 'btn-primary', () => setAdmin(p, true))));
             if (!rest.length) users.innerHTML = `<li class="empty">${q ? 'Nikogo takiego nie ma na liście.' : 'Nikt poza administratorami jeszcze się nie logował.'}</li>`;
         }
 
@@ -1095,6 +1153,7 @@
             $('gate').hidden = true;
             $('settings').hidden = false;
             await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord()]);
+            if(location.hash==='#nagrody') $('nagrody').scrollIntoView();
         }
 
         if (!sb) {

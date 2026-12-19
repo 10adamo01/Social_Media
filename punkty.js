@@ -41,13 +41,13 @@ window.ZawloxPunkty = (function () {
         box.innerHTML = '';
         var head = document.createElement('p');
         head.className = 'ladder-head';
-        if (!has) head.innerHTML = 'Zbieraj punkty i awansuj przez <b>6 rang</b> – od Nowego widza aż do Legendy.';
+        if (!has) head.innerHTML = 'Zbieraj AP i awansuj przez <b>6 rang</b> – od Nowego widza aż do Legendy.';
         else if (!next) head.innerHTML = 'Masz najwyższą rangę – <b>Legenda</b>! 👑';
         else {
             var left = need(next.lvl) - points;
             head.innerHTML = 'Następna ranga: <b></b> – brakuje Ci <b></b>';
             head.children[0].textContent = next.icon + ' ' + next.name;
-            head.children[1].textContent = nf.format(left) + ' pkt';
+            head.children[1].textContent = nf.format(left) + ' AP';
         }
         box.appendChild(head);
         var grid = document.createElement('ol');
@@ -63,7 +63,7 @@ window.ZawloxPunkty = (function () {
                 '<span class="rung-req"></span><span class="rung-desc"></span><span class="rung-tag"></span>';
             li.querySelector('.rung-ico').textContent = r.icon;
             li.querySelector('.rung-name').textContent = r.name;
-            li.querySelector('.rung-req').textContent = from === 0 ? 'Start' : nf.format(from) + ' pkt';
+            li.querySelector('.rung-req').textContent = from === 0 ? 'Start' : nf.format(from) + ' AP';
             li.querySelector('.rung-desc').textContent = r.desc;
             var tag = li.querySelector('.rung-tag');
             if (state === 'current') tag.textContent = 'Twoja ranga';
@@ -82,6 +82,7 @@ window.ZawloxPunkty = (function () {
     }
 
     var REASONS = {
+        owner_ap: { label: 'Nagroda od Zawloxa', icon: '🎁' },
         daily:        { label: 'Codzienna wizyta',  icon: '📅' },
         watch_stream: { label: 'Oglądanie streama', icon: '📺' },
         watch_video:  { label: 'Oglądanie filmu',   icon: '🎬' },
@@ -96,15 +97,15 @@ window.ZawloxPunkty = (function () {
 
     // jak zdobywać punkty – ta sama tabelka na stronie głównej i w profilu
     var RULES = [
-        ['📺', 'Oglądanie streama na stronie', '+1 pkt / min', 'do 120 dziennie'],
-        ['🎬', 'Oglądanie filmów na stronie', '+1 pkt / min', 'do 40 dziennie'],
-        ['🎮', 'Rozegrana minigierka', '+3 pkt', 'do 10 gier dziennie'],
-        ['🏆', 'Pobity własny rekord', '+10 pkt', 'do 3 dziennie'],
-        ['🗳️', 'Głos w ankiecie', '+5 pkt', 'za każdą ankietę'],
-        ['📅', 'Codzienna wizyta', '+10–40 pkt', 'rośnie z każdym dniem serii'],
-        ['🔥', 'Co 7. dzień z rzędu', '+50 pkt', 'bonus za serię'],
-        ['📜', 'Zadania dnia', '+15 pkt', '3 dziennie, +30 za komplet'],
-        ['🔍', 'Rozwiązana sprawa w Biurze Śledczym', '+5–60 pkt', 'za każdą sprawę, zależnie od wyniku (powtórka sprawy nie liczy się)']
+        ['📺', 'Oglądanie streama na stronie', '+1 AP · +1 ZC / min', 'do 120 dziennie'],
+        ['🎬', 'Oglądanie filmów na stronie', '+1 AP · +1 ZC / min', 'do 40 dziennie'],
+        ['🎮', 'Rozegrana minigierka', '+3 AP · +3 ZC', 'do 10 gier dziennie'],
+        ['🏆', 'Pobity własny rekord', '+10 AP · +10 ZC', 'do 3 dziennie'],
+        ['🗳️', 'Głos w ankiecie', '+5 AP · +5 ZC', 'za każdą ankietę'],
+        ['📅', 'Codzienna wizyta', '+10–40 AP · +10–40 ZC', 'rośnie z każdym dniem serii'],
+        ['🔥', 'Co 7. dzień z rzędu', '+50 AP · +50 ZC', 'bonus za serię'],
+        ['📜', 'Zadania dnia', '+15 AP · +15 ZC', '3 dziennie, +30 AP i +30 ZC za komplet'],
+        ['🔍', 'Rozwiązana sprawa w Biurze Śledczym', '+5–60 AP · +5–60 ZC', 'za każdą sprawę, zależnie od wyniku (powtórka sprawy nie liczy się)']
     ];
 
     // bonus dzienny dla N-tego dnia serii (tak samo liczy baza)

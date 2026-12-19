@@ -138,7 +138,7 @@
                 <p class="kicker">Najaktywniejsi widzowie</p>
                 <h1>Ranking widzów</h1>
             </div>
-            <p class="rules">Punkty za oglądanie streamów i filmów na stronie, minigierki, ankiety i codzienne wizyty. <b>Tydzień</b> liczy się od poniedziałku, <b>miesiąc</b> od 1. dnia miesiąca.</p>
+            <p class="rules">Activity Points (AP) za oglądanie streamów i filmów na stronie, minigierki, ankiety i codzienne wizyty. <b>Tydzień</b> liczy się od poniedziałku, <b>miesiąc</b> od 1. dnia miesiąca.</p>
         </div>
 
         <div class="filters">
@@ -156,7 +156,7 @@
 
         <section class="hud panel ranks" aria-labelledby="ranks-title">
             <div class="hud-in">
-                <h2 id="ranks-title" class="panel-title">Rangi widzów <small>liczone z punktów od początku</small></h2>
+                <h2 id="ranks-title" class="panel-title">Rangi widzów <small>liczone z AP od początku</small></h2>
                 <div id="ladder"></div>
             </div>
         </section>
@@ -171,7 +171,7 @@
 
         <section class="hud panel list" aria-label="Pełny ranking">
             <div class="hud-in">
-                <div class="thead" aria-hidden="true"><span>#</span><span></span><span>Widz</span><span>Oglądanie</span><span>Gry</span><span>Dni</span><span>Punkty</span></div>
+                <div class="thead" aria-hidden="true"><span>#</span><span></span><span>Widz</span><span>Oglądanie</span><span>Gry</span><span>Dni</span><span>AP</span></div>
                 <div id="rows" aria-live="polite"></div>
                 <div id="me-note" class="me-note" hidden></div>
                 <p class="foot">Twórca kanału nie bierze udziału w rankingu. Ranking odświeża się co minutę.</p>
@@ -187,12 +187,12 @@
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=6d55bf9"></script>
+    <script src="nawigacja.js?v=apzc01"></script>
     <script src="nazywo.js?v=20261209a"></script>
-    <script src="aplikacja.js?v=20261209a"></script>
-    <script src="punkty.js?v=20261211a"></script>
+    <script src="aplikacja.js?v=apzc01"></script>
+    <script src="punkty.js?v=apzc01"></script>
     <script src="sklep/wyglad.js?v=nova01"></script>
-    <script src="sklep/nova.js?v=1"></script>
+    <script src="sklep/nova.js?v=apzc01"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
@@ -245,7 +245,7 @@
                 const pm = W.medals(r.gold, r.silver, r.bronze);
                 const pts = document.createElement('span'); pts.className = 'pts'; pts.textContent = nf.format(r.points);
                 const lv = document.createElement('span'); lv.className = 'lv';
-                lv.textContent = 'punktów';
+                lv.textContent = 'AP';
                 inner.append(medal, W.frame(avatar(r.avatar_url, r.name, 'av'), r.frame), nm);
                 if (pt) inner.appendChild(pt);
                 if (pm) inner.appendChild(pm);
@@ -344,7 +344,7 @@
             if (!sb) return;
             if (!user) {
                 note.hidden = false;
-                note.innerHTML = '<span>Chcesz tu być? Zaloguj się przez Discord i zbieraj punkty.</span>';
+                note.innerHTML = '<span>Chcesz tu być? Zaloguj się przez Discord i zbieraj AP.</span>';
                 const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-discord btn-sm'; b.textContent = 'Zaloguj przez Discord';
                 b.addEventListener('click', () => sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: location.origin + location.pathname } }));
                 note.appendChild(b);
@@ -356,8 +356,8 @@
                 note.innerHTML = me.pos === 1
                     ? `<span>Jesteś na <b>1. miejscu</b> ${PERIOD_TXT[state.period]}! 👑</span>`
                     : above
-                        ? `<span>Jesteś <b>#${me.pos}</b> ${PERIOD_TXT[state.period]}. Do miejsca wyżej brakuje Ci <b>${diff(above)} pkt</b>.</span>`
-                        : `<span>Jesteś <b>#${me.pos}</b> ${PERIOD_TXT[state.period]}. Do top 50 brakuje Ci <b>${diff(last)} pkt</b>.</span>`;
+                        ? `<span>Jesteś <b>#${me.pos}</b> ${PERIOD_TXT[state.period]}. Do miejsca wyżej brakuje Ci <b>${diff(above)} AP</b>.</span>`
+                        : `<span>Jesteś <b>#${me.pos}</b> ${PERIOD_TXT[state.period]}. Do top 50 brakuje Ci <b>${diff(last)} AP</b>.</span>`;
             }
         }
 

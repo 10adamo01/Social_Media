@@ -78,7 +78,7 @@
         zadania: function (b) {
             b.innerHTML = '';
             if (!state.user) {
-                b.appendChild(el('p', 'dt-txt', 'Codziennie 3 zadania za punkty i skrzynka za komplet.'));
+                b.appendChild(el('p', 'dt-txt', 'Codziennie 3 zadania za AP i ZC i skrzynka za komplet.'));
                 b.appendChild(loginBtn('Zaloguj się, żeby je dostać'));
                 return;
             }
@@ -91,7 +91,7 @@
                 b.appendChild(row);
             });
             var claimed = (state.quests.quests || []).filter(function (q) { return q.claimed; }).length;
-            b.appendChild(el('p', 'dt-foot', state.quests.bonus_claimed ? '🎁 Skrzynka odebrana – wróć jutro' : '🎁 Skrzynka +30 pkt za komplet (' + claimed + '/3)'));
+            b.appendChild(el('p', 'dt-foot', state.quests.bonus_claimed ? '🎁 Skrzynka odebrana – wróć jutro' : '🎁 Skrzynka +30 AP i +30 ZC za komplet (' + claimed + '/3)'));
         },
         ankieta: function (b) {
             b.innerHTML = '';
@@ -113,8 +113,8 @@
                 var r = el('div', 'dt-row');
                 r.append(el('span', 'dt-ql', 'Prowadzi: ' + p.options[best]), el('span', 'dt-qn', Math.round(100 * votes[best] / sum) + '%'));
                 b.append(r, bar(100 * votes[best] / sum));
-                b.appendChild(el('p', 'dt-foot', nf.format(sum) + ' ' + (sum === 1 ? 'głos' : 'głosów') + ' · +5 pkt za głos'));
-            } else b.appendChild(el('p', 'dt-foot', 'Bądź pierwszy – +5 pkt za głos'));
+                b.appendChild(el('p', 'dt-foot', nf.format(sum) + ' ' + (sum === 1 ? 'głos' : 'głosów') + ' · +5 AP i +5 ZC za głos'));
+            } else b.appendChild(el('p', 'dt-foot', 'Bądź pierwszy – +5 AP i +5 ZC za głos'));
         },
         discord: function (b) {
             b.innerHTML = '';
@@ -146,7 +146,7 @@
         postep: function (b) {
             b.innerHTML = '';
             if (!state.user) {
-                b.appendChild(el('p', 'dt-txt', 'Zbieraj punkty za oglądanie, gry i ankiety. Wydawaj je w Sklepiku.'));
+                b.appendChild(el('p', 'dt-txt', 'Zdobywaj AP do rankingu i Z Coins na zakupy za oglądanie, gry i ankiety.'));
                 b.appendChild(loginBtn('Zaloguj się i zacznij zbierać'));
                 return;
             }
@@ -154,13 +154,13 @@
             if (!p || !P) { b.appendChild(el('p', 'dt-txt dt-dim', 'Wczytuję…')); return; }
             var pts = Number(p.points) || 0, lv = P.level(pts), owner = p.role === 'owner';
             var rk = P.rankOf ? P.rankOf(lv.level) : null;
-            var big = el('p', 'dt-num'); big.append(document.createTextNode(nf.format(pts) + ' '), el('small', null, 'pkt'));
+            var big = el('p', 'dt-num'); big.append(document.createTextNode(nf.format(pts) + ' '), el('small', null, 'AP')); big.append(el('small',null,' · '+nf.format(Number(p.balance)||0)+' ZC'));
             b.appendChild(big);
             var r = el('div', 'dt-row');
             r.append(el('span', 'dt-ql', owner ? '★ Twórca' : (rk ? rk.icon + ' ' + rk.name : 'Poziom ' + lv.level) + ' · poz. ' + lv.level),
                      el('span', 'dt-qn', '🔥 ' + (Number(p.streak) || 0)));
             b.append(r, bar(lv.progress * 100));
-            b.appendChild(el('p', 'dt-foot', p.rank ? 'Miejsce w rankingu: #' + p.rank : 'Do poziomu ' + (lv.level + 1) + ': ' + nf.format(lv.left) + ' pkt'));
+            b.appendChild(el('p', 'dt-foot', p.rank ? 'Miejsce w rankingu: #' + p.rank : 'Do poziomu ' + (lv.level + 1) + ': ' + nf.format(lv.left) + ' AP'));
         }
     };
 
@@ -199,7 +199,7 @@
         function items() {
             var out = (conf.items || []).map(function (t) { return String(t || '').trim(); }).filter(Boolean);
             if (conf.auto !== false) {
-                if (leader) out.push('🏆 ' + leader.name + ' prowadzi w rankingu widzów (' + nf.format(leader.points) + ' pkt)');
+                if (leader) out.push('🏆 ' + leader.name + ' prowadzi w rankingu widzów (' + nf.format(leader.points) + ' AP)');
                 var p = state.polls && (state.polls.polls || [])[0];
                 if (p) out.push('🗳️ Ankieta: „' + p.question + '” – zagłosuj na stronie');
                 if (state.wishes && state.wishes[0]) out.push('🎮 Najbardziej chcecie: ' + state.wishes[0].title);

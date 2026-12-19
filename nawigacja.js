@@ -344,7 +344,7 @@
 
     function render() {
         var s = session();
-        var key = s ? s.id + '|' + (prof ? prof.points + '|' + prof.role : '') : 'gosc';
+        var key = s ? s.id + '|' + (prof ? prof.points + '|' + prof.balance + '|' + prof.role : '') : 'gosc';
         key += '|' + tryb() + '|' + motyw() + '|' + settingsOpen;
         if (key === lastKey) return;
         lastKey = key;
@@ -354,7 +354,7 @@
             var b = el('button', 'zm-login', DISCORD + 'Zaloguj przez Discorda'); b.type = 'button';
             b.addEventListener('click', login);
             meBox.appendChild(b);
-            meBox.appendChild(el('div', 'zm-hint', 'Zbieraj punkty, głosuj i odbieraj nagrody'));
+            meBox.appendChild(el('div', 'zm-hint', 'AP do rankingu · ZC do sklepiku'));
             var tb = el('button', 'zm-me-btn is-login', DISCORD); tb.type = 'button'; tb.setAttribute('aria-label', 'Zaloguj przez Discorda');
             tb.addEventListener('click', login);
             topMe.appendChild(tb);
@@ -363,7 +363,15 @@
             who.appendChild(avatar(s));
             var t = el('div'); t.style.minWidth = '0';
             var nb = el('b'); nb.textContent = s.name; t.appendChild(nb);
-            var ps = el('span', 'zm-sub-t'); ps.textContent = prof ? fmt(prof.points) + ' pkt' + (prof.role === 'owner' ? ' · Twórca' : '') : 'Zalogowano';
+            var ps = el('span', 'zm-sub-t'); if(prof){
+                ps.style.cssText='display:flex;flex-wrap:wrap;gap:4px;font-size:11px;font-weight:800';
+                var apTag=el('span'),zcTag=el('span');
+                apTag.textContent=fmt(prof.points)+' AP';apTag.title='Activity Points · ranking';
+                zcTag.textContent=fmt(prof.balance)+' ZC';zcTag.title='Z Coins · sklep';
+                apTag.style.cssText='background:#302451;color:#d9c7ff;border-radius:6px;padding:3px 5px';
+                zcTag.style.cssText='background:#382909;color:#ffda78;border-radius:6px;padding:3px 5px';
+                ps.append(apTag,zcTag);
+            }else ps.textContent='Zalogowano';
             t.appendChild(ps); who.appendChild(t);
             meBox.appendChild(who);
             meBox.appendChild(row('a', 'user', 'Mój profil', 'profil.html'));
@@ -436,13 +444,13 @@
         var s = session();
         if (!s) { prof = null; render(); return; }
         var c = ssGet('zm-prof');
-        if (!force && c && c.id === s.id && Date.now() - c.t < 60000) { prof = c.p; render(); return; }
+        if (!force && c && c.p && c.p.balance != null && c.id === s.id && Date.now() - c.t < 60000) { prof = c.p; render(); return; }
         if (!s.fresh || loading || !cfg.supabaseUrl) { render(); return; }
         loading = true;
         fetch(cfg.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/my_profile', {
             method: 'POST', headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + s.token, 'Content-Type': 'application/json' }, body: '{}'
         }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-            if (d && typeof d === 'object') { prof = { points: Number(d.points) || 0, role: d.role || null }; ssSet('zm-prof', { id: s.id, t: Date.now(), p: prof }); }
+            if (d && typeof d === 'object') { prof = { points: Number(d.points) || 0, balance: Number(d.balance) || 0, role: d.role || null }; ssSet('zm-prof', { id: s.id, t: Date.now(), p: prof }); }
         }).catch(function () {}).then(function () { loading = false; render(); });
     }
 
@@ -528,6 +536,7 @@
         window.addEventListener('storage', function (e) { if (e.key === TOKEN_KEY) loadProfile(true); });
         window.addEventListener('focus', function () { loadProfile(false); });
         document.addEventListener('zawlox-auth', function () { if (backToGame()) return; setTimeout(function () { loadProfile(true); }, 300); });
+        document.addEventListener('zawlox-profile', function(e){var d=e.detail, s=session(); if(!s||!d||d.uid!==s.id)return;prof={points:Number(d.points)||0,balance:Number(d.balance)||0,role:d.role||null};ssSet('zm-prof',{id:s.id,t:Date.now(),p:prof});render();});
         document.addEventListener('zawlox-points-changed', function () { setTimeout(function () { loadProfile(true); }, 300); });
         document.addEventListener('zawlox-tryb', function () { render(); });
         document.addEventListener('zawlox-online', function (e) { online(e.detail); });

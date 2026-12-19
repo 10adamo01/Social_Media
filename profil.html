@@ -121,7 +121,7 @@
         .card .zf { --zf-w: 5px; }
         .top-row .zf { --zf-w: 2px; }
         .wallet-line { margin-top: 10px; font-size: 13px; color: var(--muted); }
-        .wallet-line b { color: #fff; }
+        .wallet-line b { color:#ffca58; background:#271d08; padding:4px 8px; border-radius:8px; }
         .wallet-line a { color: var(--accent-2); font-weight: 700; }
         .empty { padding: 14px 10px; font-size: 13px; color: var(--dim); text-align: center; background: var(--surface-2); }
 
@@ -206,7 +206,7 @@
                 <p class="kicker">Konto widza</p>
                 <h1>Mój profil</h1>
             </div>
-            <p class="rules">Punkty zbierasz za oglądanie streamów i filmów <b>na stronie Zawloxa</b>, granie w minigierki, głosowanie w ankietach i codzienne wizyty.</p>
+            <p class="rules"><b>Activity Points (AP)</b> wyznaczają ranking i poziom. <b>Z Coins (ZC)</b> wydajesz w sklepie. Za każdą nagradzaną aktywność dostajesz tyle samo AP i ZC.</p>
         </div>
 
         <div id="gate" class="hud panel gate">
@@ -229,14 +229,14 @@
                         <p id="p-bar-txt" class="bar-txt"></p>
                     </div>
                     <div class="card-pts">
-                        <div><div id="p-points" class="num">0</div><div class="lbl">punktów</div></div>
+                        <div><div id="p-points" class="num">0</div><div class="lbl">Activity Points</div></div>
                         <div id="p-rank" class="sub2"></div>
                     </div>
                 </div>
             </div>
 
             <dl class="stats">
-                <div class="stat"><dt>Dziś</dt><dd id="s-today">0</dd></div>
+                <div class="stat"><dt>AP dzisiaj</dt><dd id="s-today">0</dd></div>
                 <div class="stat"><dt>Streamy</dt><dd id="s-stream">0</dd></div>
                 <div class="stat"><dt>Filmy</dt><dd id="s-video">0</dd></div>
                 <div class="stat"><dt>Gry</dt><dd id="s-games">0</dd></div>
@@ -247,7 +247,7 @@
             <div class="daily">
                 <section id="zadania" class="hud panel" aria-labelledby="quest-title">
                     <div class="hud-in">
-                        <h2 id="quest-title" class="panel-title">Zadania dnia <small>+15 pkt za każde</small></h2>
+                        <h2 id="quest-title" class="panel-title">Zadania dnia <small>+15 AP i +15 ZC za każde</small></h2>
                         <div id="quests"></div>
                         <p class="quest-reset">Nowe zadania codziennie o północy. Każdy widz dostaje inny zestaw.</p>
                     </div>
@@ -311,7 +311,7 @@
                 <div class="col">
                     <section class="hud panel" aria-labelledby="hist-title">
                         <div class="hud-in">
-                            <h2 id="hist-title" class="panel-title">Ostatnie punkty</h2>
+                            <h2 id="hist-title" class="panel-title">Historia aktywności</h2>
                             <ul id="history" class="hist"></ul>
                         </div>
                     </section>
@@ -323,7 +323,7 @@
                     </section>
                     <section class="hud panel" aria-labelledby="how-title">
                         <div class="hud-in">
-                            <h2 id="how-title" class="panel-title">Jak zdobywać punkty</h2>
+                            <h2 id="how-title" class="panel-title">Jak zdobywać AP i ZC</h2>
                             <ul id="how" class="rules-list"></ul>
                             <p class="note-small">Oglądanie liczy się tylko na tej stronie (stream w sekcji „Teraz” i filmy otwarte w odtwarzaczu), gdy karta jest widoczna. Punktów za oglądanie bezpośrednio na Twitchu, Kicku czy YouTube strona nie widzi.</p>
                         </div>
@@ -337,13 +337,13 @@
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=6d55bf9"></script>
+    <script src="nawigacja.js?v=apzc01"></script>
     <script src="nazywo.js?v=20261209a"></script>
-    <script src="aplikacja.js?v=20261209a"></script>
+    <script src="aplikacja.js?v=apzc01"></script>
     <script src="gry-lista.js?v=20261102b"></script>
-    <script src="punkty.js?v=20261211a"></script>
+    <script src="punkty.js?v=apzc01"></script>
     <script src="sklep/wyglad.js?v=nova01"></script>
-    <script src="sklep/nova.js?v=2"></script>
+    <script src="sklep/nova.js?v=apzc01"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
@@ -402,12 +402,12 @@
             document.querySelector('.card').classList.toggle('is-creator', creator);
             requestAnimationFrame(() => { $('p-bar').style.width = Math.round(lv.progress * 100) + '%'; });
             $('p-bar').parentElement.setAttribute('aria-valuenow', Math.round(lv.progress * 100));
-            $('p-bar-txt').innerHTML = `Do poziomu ${lv.level + 1}: <b>${nf.format(lv.left)} pkt</b> (${nf.format(p.points - lv.from)} / ${nf.format(lv.to - lv.from)})`;
+            $('p-bar-txt').innerHTML = `Do poziomu ${lv.level + 1}: <b>${nf.format(lv.left)} AP</b> (${nf.format(p.points - lv.from)} / ${nf.format(lv.to - lv.from)})`;
             $('p-points').textContent = nf.format(p.points);
             $('p-rank').innerHTML = creator ? 'Twórca kanału · poza rankingiem widzów'
                 : p.rank ? `<b>#${p.rank}</b> z ${nf.format(p.players)} widzów` : 'Zdobądź pierwsze punkty, żeby trafić do rankingu';
             if (p.balance !== undefined) {
-                $('p-rank').insertAdjacentHTML('afterend', `<div class="wallet-line">Do wydania: <b>${nf.format(Number(p.balance) || 0)} pkt</b> · <a href="sklep.html">Sklepik →</a></div>`);
+                $('p-rank').insertAdjacentHTML('afterend', `<div class="wallet-line">Z Coins: <b>${nf.format(Number(p.balance) || 0)} ZC</b> · <a href="sklep.html">Sklepik →</a></div>`);
             }
             if (p.uid) {
                 $('p-rank').parentElement.insertAdjacentHTML('beforeend', `<div class="pub-link"><a href="widz.html?id=${encodeURIComponent(p.uid)}">Zobacz, jak widzą Cię inni →</a></div>`);
@@ -491,7 +491,7 @@
                 li.children[0].textContent = info.icon;
                 li.querySelector('b').textContent = label;
                 li.querySelector('small').textContent = ago(g.created_at);
-                li.children[2].textContent = '+' + nf.format(g.amount);
+                li.children[2].textContent = '+' + nf.format(g.amount)+' AP'+(g.reason==='owner_ap'?'':' · +'+nf.format(g.amount)+' ZC');
                 ul.appendChild(li);
             }
         }
@@ -550,7 +550,7 @@
             const { data, error } = await sb.rpc(fn, args || {});
             questBusy = false;
             if (error) { toast('Nie udało się odebrać nagrody', true); return loadQuests(); }
-            toast(fn === 'claim_quest' ? '+15 pkt za zadanie!' : '🎁 +30 pkt ze skrzynki!');
+            toast(fn === 'claim_quest' ? '+15 AP i +15 ZC za zadanie!' : '🎁 +30 AP i +30 ZC ze skrzynki!');
             renderQuests(data);
             refreshPoints();
         }
@@ -568,7 +568,7 @@
                 else if (x.done) {
                     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary'; b.textContent = 'Odbierz +15';
                     b.addEventListener('click', () => claim('claim_quest', { p_idx: x.idx })); side.appendChild(b);
-                } else side.innerHTML = `<span class="qp">${x.progress} / ${x.goal}</span><span class="qp">+15 pkt</span>`;
+                } else side.innerHTML = `<span class="qp">${x.progress} / ${x.goal}</span><span class="qp">+15 AP i +15 ZC</span>`;
                 box.appendChild(row);
             }
             const claimed = (q.quests || []).filter(x => x.claimed).length;
@@ -576,7 +576,7 @@
             chest.className = 'chest' + (q.bonus_claimed ? ' is-open' : '');
             chest.innerHTML = '<span style="display:flex;align-items:center"><span class="ico" aria-hidden="true"></span><span><b></b><small></small></span></span>';
             chest.querySelector('.ico').textContent = q.bonus_claimed ? '📭' : '🎁';
-            chest.querySelector('b').textContent = q.bonus_claimed ? 'Skrzynka otwarta' : 'Skrzynka za komplet: +30 pkt';
+            chest.querySelector('b').textContent = q.bonus_claimed ? 'Skrzynka otwarta' : 'Skrzynka za komplet: +30 AP i +30 ZC';
             chest.querySelector('small').textContent = q.bonus_claimed ? 'Wróć jutro po nowe zadania' : `Odebrane zadania: ${claimed} / 3`;
             if (!q.bonus_claimed && claimed >= 3) {
                 const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary'; b.textContent = 'Otwórz';
@@ -587,7 +587,7 @@
         async function refreshPoints() {
             const { data } = await sb.rpc('my_profile');
             if (data) { $('p-points').textContent = nf.format(data.points); $('s-today').textContent = '+' + nf.format(data.today);
-                        const wl = document.querySelector('.wallet-line b'); if (wl) wl.textContent = nf.format(Number(data.balance) || 0) + ' pkt'; }
+                        const wl = document.querySelector('.wallet-line b'); if (wl) wl.textContent = nf.format(Number(data.balance) || 0) + ' ZC'; }
         }
 
         // ---------- seria wizyt ----------
@@ -610,7 +610,7 @@
             }
             const note = document.createElement('p'); note.className = 'streak-note';
             const next = P.dailyFor(s + 1);
-            note.innerHTML = `Jutro za wizytę: <b>+${next} pkt</b>. Opuścisz dzień – seria startuje od nowa.`
+            note.innerHTML = `Jutro za wizytę: <b>+${next} AP</b>. Opuścisz dzień – seria startuje od nowa.`
                 + (Array.isArray(p.owned) && p.owned.includes('tytul-niezlomny') ? '' : ' Pełne 7 dni = tytuł <b>🔥 Niezłomny</b>.');
             box.append(big, track, note);
         }
@@ -630,7 +630,7 @@
                 li.innerHTML = '<span class="ico"></span><span><b></b><small></small></span>';
                 li.querySelector('.ico').textContent = ['🥇', '🥈', '🥉'][a.place - 1];
                 li.querySelector('b').textContent = 'Sezon ' + W.seasonName(a.season);
-                li.querySelector('small').textContent = `${a.place}. miejsce · ${nf.format(a.points)} pkt`;
+                li.querySelector('small').textContent = `${a.place}. miejsce · ${nf.format(a.points)} AP`;
                 ul.appendChild(li);
             });
             box.appendChild(ul);
@@ -676,7 +676,7 @@
                 return;
             }
             const { data: daily } = await sb.rpc('claim_daily');
-            if (daily > 0) toast(`+${daily} pkt za codzienną wizytę!`);
+            if (daily > 0) toast(`+${daily} AP i +${daily} ZC za codzienną wizytę!`);
             const { data: p, error } = await sb.rpc('my_profile');
             if (error || !p) { gate('Punkty jeszcze nie działają', 'Właściciel strony musi najpierw włączyć system punktów w bazie.'); return; }
             $('gate').hidden = true; $('profile').hidden = false;

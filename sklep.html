@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sklepik | Zawlox</title>
-    <meta name="description" content="Wymień punkty widza na ramki avatara, kolory nicku, tytuły i tła profilu.">
+    <meta name="description" content="Wymień Z Coins na ramki avatara, kolory nicku, tytuły i tła profilu.">
     <meta name="theme-color" content="#0e0e10">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -114,10 +114,10 @@
 
         <div class="title-row">
             <div>
-                <p class="kicker">Wydaj punkty widza</p>
+                <p class="kicker">Wydaj Z Coins</p>
                 <h1>Sklepik</h1>
             </div>
-            <p class="rules">Ramki, kolory nicku i tytuły widać w rankingu, w profilach i na stronie głównej, a tło – na Twojej karcie profilu. Sprzedaż zwraca połowę ceny sklepowej, a za tytuł z osiągnięcia dostajesz 15 pkt. Zakupy zmniejszają tylko <b>saldo</b> – Twoja ranga i miejsce w rankingu się nie zmieniają.</p>
+            <p class="rules">Ramki, kolory nicku i tytuły widać w rankingu, w profilach i na stronie głównej, a tło – na Twojej karcie profilu. Sprzedaż zwraca połowę ceny sklepowej, a za tytuł z osiągnięcia dostajesz 15 ZC. Zakupy zmniejszają tylko <b>saldo Z Coins</b> – Twoja ranga i miejsce w rankingu się nie zmieniają.</p>
         </div>
 
         <div id="gate" class="hud gate">
@@ -138,7 +138,7 @@
                         <p id="me-sub" class="me-sub"></p>
                     </div>
                     <div class="bal">
-                        <div><div id="bal" class="num">0</div><div class="lbl">pkt do wydania</div></div>
+                        <div><div id="bal" class="num">0</div><div class="lbl">ZC do wydania</div></div>
                         <div id="bal-hint" class="hint"></div>
                     </div>
                 </div>
@@ -150,9 +150,9 @@
                 <button type="button" role="tab" data-kind="title" aria-selected="false">Tytuły</button>
                 <button type="button" role="tab" data-kind="banner" aria-selected="false">Tła profilu</button>
             </div>
-            <p id="kind-note" class="note-small" style="margin:0 0 12px" hidden>Tytułów z 🏅 nie kupisz – dostajesz je automatycznie za 1. miejsce w minigierce, wygrany sezon albo 7 dni wizyt z rzędu. Możesz je sprzedać za 15 pkt.</p>
+            <p id="kind-note" class="note-small" style="margin:0 0 12px" hidden>Tytułów z 🏅 nie kupisz – dostajesz je automatycznie za 1. miejsce w minigierce, wygrany sezon albo 7 dni wizyt z rzędu. Możesz je sprzedać za 15 ZC.</p>
             <div id="items" class="items" role="tabpanel"></div>
-            <p class="note-small">Kupione rzeczy zostają z Tobą na zawsze – możesz je zakładać i zdejmować, kiedy chcesz. Punkty zdobywasz za oglądanie streamów i filmów na stronie, minigierki, ankiety i codzienne wizyty.</p>
+            <p class="note-small">Kupuj i sprzedawaj przedmioty za Z Coins (ZC). Activity Points (AP) wyznaczają pozycję w rankingu i poziom.</p>
         </div>
     </main>
 
@@ -160,12 +160,12 @@
 
     <script src="config.js?v=20261108a"></script>
     <script src="tresci.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=6d55bf9"></script>
+    <script src="nawigacja.js?v=apzc01"></script>
     <script src="nazywo.js?v=20261209a"></script>
-    <script src="aplikacja.js?v=20261209a"></script>
-    <script src="punkty.js?v=20261211a"></script>
+    <script src="aplikacja.js?v=apzc01"></script>
+    <script src="punkty.js?v=apzc01"></script>
     <script src="sklep/wyglad.js?v=nova01"></script>
-    <script src="sklep/nova.js?v=2"></script>
+    <script src="sklep/nova.js?v=apzc01"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
@@ -205,11 +205,11 @@
             const lv = P.level(me.points).level, rank = P.rankOf(lv);
             $('me-sub').innerHTML = me.role === 'owner'
                 ? '<b>★ Twórca</b> · wszystko w sklepiku masz za darmo'
-                : `Ranga <b></b> · zdobyte łącznie <b>${nf.format(me.points)} pkt</b>`;
+                : `Ranga <b></b> · zdobyte łącznie <b>${nf.format(me.points)} AP</b>`;
             if (me.role !== 'owner') $('me-sub').querySelector('b').textContent = rank.icon + ' ' + rank.name;
             $('bal').textContent = nf.format(me.balance);
-            const spent = me.points - me.balance;
-            $('bal-hint').textContent = spent > 0 ? `wydane netto: ${nf.format(spent)} pkt` : '';
+            
+            $('bal-hint').textContent = 'Z Coins · sklep i skrzynki';
         }
 
         function renderItems() {
@@ -263,7 +263,7 @@
                     foot.appendChild(tag);
                 } else {
                     const pr = document.createElement('span'); pr.className = 'price';
-                    pr.innerHTML = `${nf.format(price)} <small>pkt</small>`;
+                    pr.innerHTML = `${nf.format(price)} <small>ZC</small>`;
                     foot.appendChild(pr);
                     if (locked) {
                         const r = P.rankOf(it.min_level);
@@ -273,7 +273,7 @@
                     } else {
                         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary';
                         const missing = price - me.balance;
-                        if (missing > 0) { b.disabled = true; b.textContent = `Brakuje ${nf.format(missing)}`; }
+                        if (missing > 0) { b.disabled = true; b.textContent = `Brakuje ${nf.format(missing)} ZC`; }
                         else {
                             b.textContent = 'Kup';
                             b.addEventListener('click', () => {
@@ -299,7 +299,7 @@
         }
 
         const SLOT = { frame: 'frame', name: 'name_color', title: 'title', banner: 'banner' };
-        const ERR = { not_for_sale: 'Ten tytuł zdobywa się tylko za osiągnięcie', funds: 'Masz za mało punktów', level: 'Masz za niską rangę na ten przedmiot', owned: 'Już to masz', no_item: 'Tego przedmiotu nie ma w sklepiku' };
+        const ERR = { not_for_sale: 'Ten tytuł zdobywa się tylko za osiągnięcie', funds: 'Masz za mało Z Coins', level: 'Masz za niską rangę na ten przedmiot', owned: 'Już to masz', no_item: 'Tego przedmiotu nie ma w sklepiku' };
         function errText(e) { const k = Object.keys(ERR).find(k => (e.message || '').includes(k)); return k ? ERR[k] : 'Coś poszło nie tak – spróbuj ponownie'; }
 
         let selling=false;
@@ -308,13 +308,13 @@
             if(!count || !Number.isInteger(price)) return null;
             const b=document.createElement('button');
             b.type='button'; b.className='btn btn-ghost sale-btn';
-            b.textContent='Sprzedaj · +'+nf.format(price)+' pkt';
+            b.textContent='Sprzedaj · +'+nf.format(price)+' ZC';
             const uid=me.uid;
             b.onclick=()=>{
                 if(selling||me?.uid!==uid)return;
                 const last=count===1, worn=me[SLOT[it.kind]]===it.id;
                 const info=last?'To ostatnia sztuka. '+(worn?'Zostanie zdjęta z profilu. ':'')+(it.buyable===false?'Aby ją odzyskać, musisz ponownie zdobyć tytuł.':''):'Po sprzedaży zostanie '+(count-1)+' szt.';
-                if(!confirm('Sprzedać 1 × „'+it.name+'” za '+nf.format(price)+' pkt?\n\n'+info))return;
+                if(!confirm('Sprzedać 1 × „'+it.name+'” za '+nf.format(price)+' ZC?\n\n'+info))return;
                 selling=true;b.disabled=true;
                 const request=crypto.randomUUID();
                 (async()=>{
@@ -323,7 +323,7 @@
                         let res=await sb.rpc('sell_cosmetic',args);
                         if(res.error&&!res.error.code&&me?.uid===uid)res=await sb.rpc('sell_cosmetic',args);
                         if(res.error)throw res.error;
-                        toast('Sprzedano „'+it.name+'” · +'+res.data.credit+' pkt');
+                        toast('Sprzedano „'+it.name+'” · +'+res.data.credit+' ZC');
                         document.dispatchEvent(new Event('zawlox-points-changed'));
                     }catch(err){
                         toast('Sprawdź stan kolekcji i saldo przed kolejną sprzedażą.',true);
@@ -340,7 +340,7 @@
             btn.disabled = true;
             const { data, error } = await sb.rpc('buy_item', { p_item: it.id });
             if (error) { toast(errText(error), true); btn.disabled = false; return; }
-            toast(`Kupione: ${it.name}${data && data.paid ? ` (−${nf.format(data.paid)} pkt)` : ''}`);
+            toast(`Kupione: ${it.name}${data && data.paid ? ` (−${nf.format(data.paid)} ZC)` : ''}`);
             await reload();
         }
         async function equip(id) {
@@ -365,7 +365,7 @@
             me.points = Number(me.points) || 0; me.balance = Number(me.balance) || 0;
             items = list.data || [];
             $('gate').hidden = true; $('shop').hidden = false;
-            renderWallet(); renderItems(); updateNova?.();
+            renderWallet(); renderItems(); updateNova?.(); document.dispatchEvent(new CustomEvent('zawlox-profile',{detail:me}));
         }
 
         document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { kind = b.dataset.kind; renderItems(); }));
@@ -379,7 +379,7 @@
                 const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-discord';
                 b.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-discord"/></svg> Zaloguj przez Discord';
                 b.addEventListener('click', () => sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: location.origin + location.pathname } }));
-                gate('Zaloguj się', 'Sklepik jest dla zalogowanych widzów – punkty zbierasz na swoim koncie Discord.', b);
+                gate('Zaloguj się', 'Sklepik jest dla zalogowanych widzów – Z Coins zbierasz na swoim koncie Discord.', b);
                 return;
             }
             await reload();

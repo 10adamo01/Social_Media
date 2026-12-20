@@ -11,7 +11,7 @@ const share=button('Udostępnij profil',async()=>{
  try{if(navigator.share)await navigator.share({title:p.name+' | Zawlox',url});else{await navigator.clipboard.writeText(url);feedback.textContent='Link skopiowany'}}catch(e){if(e.name!=='AbortError')prompt('Skopiuj link do profilu',url)}
 });
 tools.append(status,el('span','','Na stronie od '+$('a-joined').textContent),share,feedback);
-q('.card-title').after(bio);q('.card').after(tools);
+window.friendProfile?.(p,db,tools);q('.card-title').after(bio);q('.card').after(tools);
 const loading=el('p','','Wczytuję osiągnięcia…');tools.after(loading);
 let d;try{d=(await db.rpc('viewer_showcase',{v:p.uid})).data}catch{}
 if(!d){loading.textContent='Nie udało się wczytać gabloty. ';loading.append(button('Odśwież',()=>location.reload()));return}

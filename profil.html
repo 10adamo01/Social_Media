@@ -286,7 +286,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 <div class="stat"><dt>Seria</dt><dd id="s-streak">0</dd></div>
             </dl>
 
-            <div class="daily">
+            <section class="fr-wrap z-off" id="znajomi" aria-label="Znajomi"></section><div class="daily">
                 <section id="zadania" class="hud panel" aria-labelledby="quest-title">
                     <div class="hud-in">
                         <h2 id="quest-title" class="panel-title">Zadania dnia <small>+15 AP i +15 ZC za każde</small></h2>
@@ -379,11 +379,11 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=sections1"></script>
+    <script src="nawigacja.js?v=friends1"></script>
     <script src="nazywo.js?v=20261209a"></script>
     <script src="aplikacja.js?v=apzc01"></script>
     <script src="gry-lista.js?v=20261102b"></script>
-    <script src="trofea.js?v=1"></script><script src="punkty.js?v=season01"></script>
+    <script src="znajomi.js?v=1"></script><script src="trofea.js?v=1"></script><script src="punkty.js?v=season01"></script>
     <script src="sklep/wyglad.js?v=relic60"></script>
     <script src="sklep/nova.js?v=relic60"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -707,7 +707,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
         async function start(session) {
             const key = session ? session.user.id : 'anon';
             if (key === startedFor) return;
-            startedFor = key;window.trophyShow?.(sb,null);
+            startedFor = key;window.friendsInit?.(sb,null);window.trophyShow?.(sb,null);
             const user = session ? session.user : null;
             if (!user) {
                 const b = document.createElement('button');
@@ -723,7 +723,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             if(key!==startedFor)return;
             if (error || !p) { gate('Punkty jeszcze nie działają', 'Właściciel strony musi najpierw włączyć system punktów w bazie.'); return; }
             $('gate').hidden = true; $('profile').hidden = false;
-            renderCard(user, p); window.trophyShow?.(sb,user.id); window.Nova?.profile(p,true);
+            renderCard(user, p); window.friendsInit?.(sb,p); window.trophyShow?.(sb,user.id); window.Nova?.profile(p,true);
             renderThemes(p);
             renderSeasons(p);
             renderStreak(p);
@@ -742,5 +742,5 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             });
         }
     </script>
-<script src="zakladki.js?v=1"></script></body>
+<script src="zakladki.js?v=friends1"></script></body>
 </html>

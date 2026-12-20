@@ -23,6 +23,7 @@ const style=document.createElement('style');style.textContent=`
 const nav=document.createElement('nav');nav.className='z-tabs';nav.setAttribute('aria-label',profile?'Sekcje profilu':admin?'Sekcje panelu właściciela':'Działy sklepu');
 const groups=profile?[
  ['przeglad','Przegląd','.card.hud,.daily'],
+ ['znajomi','Znajomi','#znajomi'],
  ['statystyki','Statystyki','.stats,[aria-labelledby="ranks-title"],[aria-labelledby="rec-title"],[aria-labelledby="top-title"]'],
  ['trofea','Osiągnięcia','#trofea,[aria-labelledby="season-title"],[aria-labelledby="badge-title"]'],
  ['historia','Historia','[aria-labelledby="hist-title"],[aria-labelledby="how-title"]'],

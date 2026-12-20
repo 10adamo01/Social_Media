@@ -54,6 +54,7 @@
         ]],
         ['Moje konto',[
             ['profil','Mój profil','profil.html','user',/profil\.html$/],
+            ['friends','Znajomi','profil.html#znajomi','user',null],
             ['ekwipunek', 'Ekwipunek', 'ekwipunek.html', 'bag', /ekwipunek\.html$/],
             ['trofea','Osiągnięcia','profil.html#trofea','trophy',null]
         ]],
@@ -215,6 +216,7 @@
             const hash=location.hash;
             let active=isHome?({'#teraz':'live','#glosowanie':'ankiety','#faq':'faq'}[hash]||'start'):null;
             GROUPS.forEach(g=>g[1].forEach(it=>{if(it[4]&&it[4].test(path))active=it[0]}));
+            if(active==='profil'&&hash==='#znajomi')active='friends';
             if(active==='profil'&&hash==='#trofea')active='trofea';
             if(active==='sklep'&&hash==='#przedmioty')active='catalog';
             if(active==='sezony'&&hash==='#events')active='events';
@@ -581,5 +583,24 @@
         document.addEventListener('zawlox-motyw', function () { render(); });
     }
     if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
+    async function friendCounts(){
+        if(!side||document.hidden||window.self!==window.top)return;
+        const link=side.querySelector('[data-k="friends"] span');
+        if(!link)return;
+        const header=link.closest('details').querySelector('summary');
+        const s=session();
+        function paint(n){
+            link.textContent='Znajomi'+(n?' · '+n:'');
+            header.textContent='Moje konto'+(n?' · '+n:'');
+        }
+        if(!s||!s.fresh||!s.token){paint(0);return}
+        try{
+            const r=await fetch(cfg.supabaseUrl+'/rest/v1/rpc/friend_hub',{method:'POST',headers:{apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+s.token,'Content-Type':'application/json'},body:JSON.stringify({op:'counts'})});
+            if(r.ok){const d=await r.json();if(session()?.id===s.id)paint(Number(d.n)||0)}
+        }catch{}
+    }
+    friendCounts();setInterval(friendCounts,45000);
+    document.addEventListener('friends-updated',friendCounts);
+    document.addEventListener('zawlox-auth',friendCounts);
     window.ZawloxMenu = { open: function () { setOpen(true); }, close: function () { setOpen(false); }, refresh: function () { loadProfile(true); } };
 })();

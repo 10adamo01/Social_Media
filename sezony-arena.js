@@ -110,7 +110,7 @@ function localOptions(){
  const row=box('row');for(const mode in modes)row.append(btn(modes[mode],()=>practice(mode)));
  view.append(h('Dwie osoby na jednym ekranie'),p('Zagrajcie bez logowania, bez punktów i bez limitu czasu.'),row)
 }
-function lobby(info){
+function lobby(info){view.append(link('Znajomi i zaproszenia →','profil.html#znajomi'));
  view.append(h('Arena 1 na 1'),p('Wygrane: '+info.wins+' · Ułóż cztery znaki w pionie, poziomie lub po skosie. Masz 90 sekund na ruch. Pełny mecz daje obu graczom po 3 AP i 3 ZC w ramach limitu 10 gier dziennie. Poddanie i upływ czasu nie dają punktów.'));
  const grid=box('cards');
  for(let mode of Object.keys(modes)){
@@ -130,7 +130,8 @@ function showRoom(d){
  view.append(row,heading);
  const title=!active?(d.result===0?(d.joined?'Remis':'Zaproszenie wygasło'):d.result===d.mine?'Wygrywasz!':'Wygrywa przeciwnik'):!d.joined?'Oczekiwanie na rywala…':ours?'Twój ruch':'Ruch rywala';
  view.append(el('h3',title,ours?'cyan':'amber'),p((d.mine===1?'Twój znak: turkusowe koło':'Twój znak: złoty kwadrat')+(d.joined?' · Rywal: '+(d.opponent||'Gracz'):'')+' · '+(d.mode==='grid'?'Wybierz pole':'Wybierz kolumnę')));
- if(!d.joined&&active){
+ if(!d.joined&&active&&d.direct)view.append(p('Wysłano zaproszenie do znajomego. Ma 10 minut na dołączenie.'));
+ if(!d.joined&&active&&!d.direct){
  const url=new URL('arena.html?m='+d.id,location.href).href;
  const input=el('input');input.readOnly=true;input.value=url;input.setAttribute('aria-label','Link do pojedynku');
  view.append(p(d.listed?'Szukamy rywala. Możesz również wysłać ten link.':'Wyślij link drugiemu graczowi. Zaproszenie jest ważne 10 minut.'),input,btn('Kopiuj link',async()=>{try{await navigator.clipboard.writeText(url);msg('Skopiowano zaproszenie')}catch{input.select();msg('Skopiuj zaznaczony adres')}}));
@@ -169,7 +170,9 @@ async function refresh(){
  view.replaceChildren();
  if(page==='pass')pass();else if(page==='missions')missions();else if(page==='arena'){
  const data=await call('lobby',{},true);if(t!==serial)return;
- if(invite&&new URLSearchParams(location.search).get('m')){view.append(h('Zaproszenie do pojedynku'),btn('Dołącz do gry',()=>duel('join',{id:invite}),true),btn('Wróć do areny',()=>go('arena')))}
+ if(invite&&new URLSearchParams(location.search).get('m')&&new URLSearchParams(location.search).has('host')){
+ const direct=await call('status',{id:invite},true);if(t===serial)showRoom(direct)
+ }else if(invite&&new URLSearchParams(location.search).get('m')){view.append(h('Zaproszenie do pojedynku'),btn('Dołącz do gry',()=>duel('join',{id:invite}),true),btn('Wróć do areny',()=>go('arena')))}
  else lobby(data)
  }else events(page==='owner');
 }

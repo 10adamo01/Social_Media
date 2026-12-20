@@ -452,7 +452,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 $('p-rank').insertAdjacentHTML('afterend', `<div class="wallet-line">Z Coins: <b>${nf.format(Number(p.balance) || 0)} ZC</b> · <a href="sklep.html">Sklepik →</a></div>`);
             }
             if (p.uid) {
-                $('p-rank').parentElement.insertAdjacentHTML('beforeend', `<div class="pub-link"><a href="widz.html?id=${encodeURIComponent(p.uid)}">Zobacz, jak widzą Cię inni →</a></div>`);
+                $('p-rank').parentElement.insertAdjacentHTML('beforeend', `<div class="pub-link"><a href="widz.html?id=${encodeURIComponent(p.uid)}">Zobacz, jak widzą Cię inni →</a> · <a href="widz.html?id=${encodeURIComponent(p.uid)}#edycja">Edytuj profil publiczny</a></div>`);
             }
 
             $('s-today').textContent = '+' + nf.format(p.today);

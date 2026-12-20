@@ -216,7 +216,34 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 }
 </script>
 <script defer src="ruch.js?v=1"></script>
-</head>
+<style>#profile .card>.hud-in{min-height:212px;padding:clamp(24px,4vw,48px)}
+.vp-bio{color:inherit;text-shadow:0 1px 5px #0006}.vp-nav,.vp-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.vp-tools{font-size:13px;color:var(--muted)}
+.vp-tools span:first-child{margin-right:auto}
+.vp-presence{font-weight:750}.vp-live{color:var(--accent-2)}
+.vp-bio{font:500 15px/1.5 system-ui;max-width:62ch;overflow-wrap:anywhere;white-space:pre-wrap}
+.vp-nav{padding:6px;border-radius:16px;background:#8881;border:1px solid var(--line);margin:18px 0}
+.vp-btn{background:transparent;color:var(--text,inherit);padding:11px 15px;border:1px solid var(--line,#8885);border-radius:11px;min-height:44px;font:700 14px/1.4 system-ui;cursor:pointer;text-decoration:none;max-width:100%}
+.vp-btn option{background:#121825;color:white}
+.vp-nav .vp-btn{flex:1;text-align:center;border-color:transparent}
+.vp-btn:hover,.vp-btn[aria-current],.vp-edit button[type=submit]{background:rgba(var(--accent-rgb,61,210,190),.16);color:var(--accent-2);border-color:var(--accent-2)}
+.vp-btn:disabled{opacity:.42;cursor:default}
+.vp-section[hidden]{display:none!important}.vp-section>*{margin-bottom:16px}
+.vp-box,.vp-tile{background:rgba(127,136,157,.07);border:1px solid var(--line,#8884);border-radius:18px;padding:clamp(14px,2vw,24px);min-width:0;overflow-wrap:anywhere}
+.vp-box h2,.vp-edit h2{margin:0 0 16px;font:800 28px/1.1 'Barlow Condensed',system-ui}
+.vp-big{font:900 32px/1.2 'Barlow Condensed',system-ui;color:var(--accent-2)}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
+.vp-tile{display:grid;align-content:center;gap:7px;border-top:3px solid var(--metal,var(--accent-2));font-size:13px}
+.vp-tile b{font-size:19px}.vp-tile small{color:var(--metal,var(--accent-2));font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.vp-tile[style]{background:#14192b;color:#f5f7ff}.vp-locked{filter:grayscale(.85);opacity:.74}
+.vp-section progress{width:100%;height:10px;display:block;margin:10px 0;accent-color:var(--accent-2)}
+.vp-line{display:grid;grid-template-columns:65px 1fr auto;align-items:center;gap:12px;font-size:13px}
+.vp-art{min-height:94px;display:grid;place-items:center}.vp-avatar{display:grid;place-items:center;width:56px;height:56px;background:#34334c;border-radius:50%;font-weight:900}.vp-scene{width:100%;height:94px;border-radius:10px}
+.vp-edit{width:min(94vw,520px);border:1px solid #676481;border-radius:20px;background:#111426;color:white;padding:22px;max-height:86dvh;overflow:auto}
+.vp-edit::backdrop{background:#050619bb}.vp-edit .vp-btn{color:white;border-color:#aaa5;margin:4px 0}.vp-edit select,.vp-edit textarea{display:block;width:100%;box-sizing:border-box}.vp-edit textarea{min-height:84px;cursor:text}.vp-edit h3{margin:14px 0 6px}.vp-edit button{margin-right:8px!important}
+.vp-legend{background:radial-gradient(circle at 90% 50%,#85401b,#221736 70%);color:#fff3bd;border-color:#ffc45a;display:flow-root}.vp-cup{float:right;width:min(23%,122px);color:#ffdc76;filter:drop-shadow(0 0 10px #ffc854)}
+@media(prefers-reduced-motion:no-preference){.vp-section{animation:vpEnter .23s ease-out}.vp-cup{animation:vpFloat 2s infinite alternate ease-in-out}@keyframes vpFloat{to{translate:0 -6px;filter:drop-shadow(0 0 18px #ffa539)}}@keyframes vpEnter{from{opacity:.3;translate:0 7px}}}
+@media(max-width:720px){.vp-nav .vp-btn{flex:1 1 28%;font-size:12px;padding:11px 4px}.vp-tools{gap:6px}.vp-grid{grid-template-columns:1fr}}</style></head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
         <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>
@@ -320,6 +347,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     <script src="gry-lista.js?v=20261102b"></script>
     <script src="punkty.js?v=season01"></script>
     <script src="sklep/wyglad.js?v=relic60"></script>
+    <script src="gracz.js?v=1"></script>
     <script src="sklep/nova.js?v=relic60"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
@@ -446,7 +474,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 const a = document.createElement('a'); a.className = 'btn btn-primary'; a.href = 'ranking.html'; a.textContent = 'Przejdź do rankingu';
                 gate('Nie ma takiego widza', 'Ten widz nie ma jeszcze punktów albo link jest nieaktualny.', a); return;
             }
-            render(data);
+            render(data);window.showPlayer?.(data,sb);
         }
 
         if (!sb) gate('Nie udało się połączyć', 'Coś poszło nie tak przy ładowaniu. Sprawdź internet i spróbuj ponownie.', (() => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary'; b.textContent = 'Spróbuj ponownie'; b.onclick = () => location.reload(); return b; })());

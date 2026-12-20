@@ -92,6 +92,11 @@
                     tag.textContent=(on?'✓ Założone':'W kolekcji')+' · ×'+(me.copies?.[it.id]||1);
                     foot.append(tag, b);
                     const sell=sellButton(it);if(sell)foot.append(sell);
+                    if(sell && window.Nova?.byId.has(it.id)){
+                        const link=document.createElement('a');
+                        link.className='btn btn-ghost';link.href='rynek.html?item='+encodeURIComponent(it.id)+'#wystaw';
+                        link.textContent='Wystaw na rynku';foot.append(link);
+                    }
                 } else if (ach) {
                     const tag = document.createElement('span'); tag.className = 'tag ach';
                     tag.textContent = '🏅 ' + (it.how || 'Tylko za osiągnięcie');
@@ -165,7 +170,7 @@
                         toast('Sprzedano „'+it.name+'” · +'+res.data.credit+' ZC');
                         document.dispatchEvent(new Event('zawlox-points-changed'));
                     }catch(err){
-                        toast('Sprawdź stan kolekcji i saldo przed kolejną sprzedażą.',true);
+                        toast(err.message==='reserved'?'Wycofaj ofertę z rynku, aby sprzedać tę kopię.':'Sprawdź stan kolekcji i saldo przed kolejną sprzedażą.',true);
                     }finally{
                         document.querySelectorAll('#nova .nv-result').forEach(node=>{if(node.dataset.prize===it.id)node.replaceChildren()});
                         try{ if(user?.id===uid) await reload(); } finally{selling=false;b.disabled=false}

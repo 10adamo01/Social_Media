@@ -70,6 +70,7 @@
         ]],
         ['Sklep',[
             ['sklep', 'Skrzynki', 'sklep.html', 'bag', /sklep\.html$/],
+            ['market','Rynek','rynek.html','bag',/rynek\.html$/],
             ['catalog','Przedmioty','sklep.html#przedmioty','palette',null]
         ]],
         ['Społeczność',[

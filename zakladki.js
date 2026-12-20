@@ -48,7 +48,7 @@ if(admin){
 for(const [id,title] of groups)nav.append(link('#'+id,title));
 if(profile){root.querySelector(':scope > a[href="#trofea"]')?.remove();root.querySelectorAll(':scope > a').forEach(a=>nav.append(link(a.getAttribute('href'),a.href.includes('ekwipunek')?'Ekwipunek':'Pass')));root.querySelectorAll(':scope > a').forEach(a=>a.remove())}
 if(admin)nav.append(link('sezony.html#owner','Wydarzenia ↗'));
-if(shop){nav.append(link('ekwipunek.html','Ekwipunek ↗'));find('.top a[href="ekwipunek.html"]')?.remove();find('main .title-row').after(nav)}
+if(shop){nav.append(link('rynek.html','Rynek ↗'),link('ekwipunek.html','Ekwipunek ↗'));find('.top a[href="ekwipunek.html"]')?.remove();find('main .title-row').after(nav)}
 else root.prepend(nav);
 function show(){
  const key=location.hash.slice(1),alias={doladuj:'nagrody',zadania:'przeglad',seria:'przeglad','hist-title':'historia','rec-title':'statystyki','badge-title':'trofea','theme-title':admin?'wyglad':'motywy',items:'przedmioty',shop:'przedmioty'};

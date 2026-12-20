@@ -336,6 +336,6 @@ style.textContent+=`
 #teraz.nv-cinema #hero-chat:not([hidden]){height:320px}#teraz.nv-nochat #hero-chat{display:none}#teraz.nv-nochat #hero>.hud-in{grid-template-areas:"media" "body"}
 #nova-watch{width:100%;height:8px;accent-color:#ba9bff}.nv [hidden],.nv-livebar[hidden],.nv-livebar [hidden],#nova-watch[hidden]{display:none!important}
 `;
-window.Nova={unlock,reveal,soundSwitch,shop,profile,byId,grades,inks};
+window.Nova={cell,unlock,reveal,soundSwitch,shop,profile,byId,grades,inks};
 if(document.getElementById('hero'))live();
 })();

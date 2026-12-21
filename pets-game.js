@@ -705,22 +705,33 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  me.classList.toggle('ward9',t<shield||t<evade);track();map()
  }
  if(reopenSmith){reopenSmith=false;queueMicrotask(()=>{if(!dead)visit(places.find(s=>s.type==='smith'))})}
- // inni widzowie w osadzie (Supabase Realtime presence, bez zapisu w bazie)
- let town=null,shareTimer=0;const peers=new Map();
+ // inni widzowie w osadzie (Supabase Realtime: presence = kto jest, broadcast = płynny ruch; bez zapisu w bazie)
+ let town=null,shareTimer=0,stepTimer=0;const peers=new Map();
  if(!cave&&user&&!guest&&sb?.channel){try{
  const meta=user.user_metadata||{},nick=String(meta.custom_claims?.global_name||meta.full_name||meta.name||'Widz').slice(0,18);
- town=sb.channel('zp-town-'+k,{config:{presence:{key:user.id}}});
+ town=sb.channel('zp-town-'+k,{config:{presence:{key:user.id},broadcast:{self:false}}});
+ const ok=p=>Number.isInteger(p)&&p>=0&&p<N*H;
+ const spawn=(pid,m)=>{let o=peers.get(pid);if(!o||o.sp!==m.sp){o?.node.remove();const node=actor(m.p,dressed(Math.max(0,idx(m.sp)),Number(m.xp)||0,{}),'peer12');node.append(el('i',String(m.n||'Widz').slice(0,18),'tag12'));o={node,sp:m.sp,p:m.p,q:[],at:0};peers.set(pid,o)}return o};
  const sync=()=>{if(dead||!town)return;const st=town.presenceState(),seen=new Set();
- for(const [pid,arr] of Object.entries(st)){if(pid===user.id)continue;const m=arr[arr.length-1];if(!m||!Number.isInteger(m.p)||m.p<0||m.p>=N*H)continue;seen.add(pid);
- let o=peers.get(pid);if(!o||o.sp!==m.sp){o?.node.remove();const node=actor(m.p,dressed(Math.max(0,idx(m.sp)),Number(m.xp)||0,{}),'peer12');node.append(el('i',String(m.n||'Widz').slice(0,18),'tag12'));o={node,sp:m.sp};peers.set(pid,o)}
- place(o.node,m.p)}
+ for(const [pid,arr] of Object.entries(st)){if(pid===user.id)continue;const m=arr[arr.length-1];if(!m||!ok(m.p))continue;seen.add(pid);
+ const o=spawn(pid,m);if(!o.q.length&&Date.now()-o.at>1500&&dist(o.p,m.p)>2){o.p=m.p;o.node.classList.add('snap12');place(o.node,m.p);requestAnimationFrame(()=>o.node.classList.remove('snap12'))}}
  for(const [pid,o] of peers)if(!seen.has(pid)){o.node.remove();peers.delete(pid)}};
- let lastP=-1;const share=()=>{if(dead||!town||pos===lastP)return;lastP=pos;Promise.resolve(town.track({p:pos,sp:home.active,xp:home.pets[home.active]?.xp||0,n:nick})).catch(()=>{})};
- town.on('presence',{event:'sync'},sync).subscribe(st=>{if(st==='SUBSCRIBED'){lastP=-1;share()}});
- shareTimer=setInterval(share,700);
+ // odbiór trasy: kolejka pól, które postać przechodzi po kolei
+ town.on('broadcast',{event:'mv'},msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id)return;const o=peers.get(m.i);if(!o||!Array.isArray(m.t))return;o.at=Date.now();
+ for(const p of m.t.slice(0,12))if(ok(p)&&p!==(o.q[o.q.length-1]??o.p))o.q.push(p);if(o.q.length>10)o.q.splice(0,o.q.length-4)});
+ stepTimer=setInterval(()=>{if(dead)return;for(const o of peers.values()){if(!o.q.length)continue;const n=o.q.shift(),far=dist(o.p,n)>1;o.p=n;if(far)o.node.classList.add('snap12');place(o.node,n);if(far)requestAnimationFrame(()=>o.node.classList.remove('snap12'))}},Math.round(125*0.92));
+ // wysyłka: pola przebyte od ostatniej wiadomości, co 250 ms; presence rzadko (wejście/wyjście, stan dla nowych)
+ let lastP=-1,lastT=-1,lastTrack=0,trail=[];const subscribed={v:false};
+ const share=()=>{if(dead||!town||!subscribed.v)return;
+ if(pos!==lastP){trail.push(pos);lastP=pos}
+ const t=Date.now();
+ if(trail.length&&t-(share.sent||0)>=240){share.sent=t;const path=trail.splice(0);Promise.resolve(town.send?.({type:'broadcast',event:'mv',payload:{i:user.id,t:path}})).catch(()=>{})}
+ if((pos!==lastT&&t-lastTrack>3000)||t-lastTrack>15000){lastT=pos;lastTrack=t;Promise.resolve(town.track({p:pos,sp:home.active,xp:home.pets[home.active]?.xp||0,n:nick})).catch(()=>{})}};
+ town.on('presence',{event:'sync'},sync).subscribe(st=>{if(st==='SUBSCRIBED'){subscribed.v=true;lastP=pos;lastTrack=0;share()}});
+ shareTimer=setInterval(share,60);
  }catch(e){town=null}}
  tick();camera();const loop=setInterval(tick,65);if(ready&&!home.active&&!cave)setTimeout(()=>starter(false),450);
- endBattle=()=>{dead=true;clearInterval(shareTimer);if(town){try{sb.removeChannel(town)}catch{}town=null}document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
+ endBattle=()=>{dead=true;clearInterval(shareTimer);clearInterval(stepTimer);if(town){try{sb.removeChannel(town)}catch{}town=null}document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
 }
 function campaign(a,g,gear){
  const guest=!home.active,pet=home.pets[home.active],power=guest?0:50+(level(pet.xp)-1)*90+slots.reduce((s,_,i)=>s+value(gear[i])*12,0),plan=guide(g,power);

@@ -116,8 +116,8 @@ function dressed(i,x=0,g={}){
  const wing='<path d="M85 148Q12 136 6 46L42 81 30 47 86 103Z" fill="'+c+'" opacity=".8"/>';
  return art(i,x).replace(/(<svg[^>]*>)/,'$1<g transform="translate(110 198) scale('+s+') translate(-110 -198)">'+(l>=3?wing+'<g transform="translate(220 0) scale(-1 1)">'+wing+'</g>':'')+(l>=4?'<circle class="orbit" cx="110" cy="106" r="98" stroke="'+c+'" stroke-dasharray="9 12" fill="none"/>':'')).replace('</svg>',(l>=1?'<path d="M69 144Q110 159 151 144L144 155 139 179 128 155Q94 161 69 151Z" fill="'+c+'"/>':'')+(l===5?'<path fill="gold" d="M71 38L58 5 88 23 110 0 132 23 162 5 149 38Z"/>':'')+[2,3,4,0,1,5].map(k=>g[k]==null?'':'<g transform="translate('+[37,178,110,110,110,65][k]+' '+[140,150,166,191,149,165][k]+') rotate('+(k===0?-25:0)+')">'+metal(g[k])+'</g>').join('')+'</g></svg>')
 }
-function stats(x,g={}){
- const v=slots.map((_,k)=>val(g[k])),l=level(x);
+function stats(x,g={},forge={}){
+ const v=slots.map((_,k)=>val(g[k])+(forge?.[g[k]]||0)),l=level(x);
  return '<div class="pzstats"><b>Moc '+(50+(l-1)*90+v.reduce((a,b)=>a+b)*12)+'</b>'+v.map((a,k)=>'<span>'+labels[k]+' +'+a+'</span>').join('')+'</div>'
 }
 function safe(s){const a=document.createElement('span');a.textContent=s;return a.innerHTML}
@@ -126,7 +126,7 @@ window.showCompanion=async(sb,id)=>{
  const {data:r}=await sb.rpc('pet_card',{owner_id:id});if(panel.dataset.uid!==id)return;
  if(!r){panel.textContent='Brak aktywnego pupila';return}
  const i=idx(r.active);if(i<0)return;
- panel.innerHTML=dressed(i,r.pet.xp,r.gear)+'<div><small>AKTYWNY PUPIL · '+ranks[rank(i)]+'</small><h3>'+safe(r.pet.name)+' · Poz. '+level(r.pet.xp)+'</h3>'+stats(r.pet.xp,r.gear)+'<small>'+r.pet.xp+' XP · Wyprawy: '+(r.wins||0)+'</small></div>'
+ panel.innerHTML=dressed(i,r.pet.xp,r.gear)+'<div><small>AKTYWNY PUPIL · '+ranks[rank(i)]+'</small><h3>'+safe(r.pet.name)+' · Poz. '+level(r.pet.xp)+'</h3>'+stats(r.pet.xp,r.gear,r.forge)+'<small>'+r.pet.xp+' XP · Wyprawy: '+(r.wins||0)+'</small></div>'
  if(location.pathname.endsWith('widz.html')&&(await sb.auth.getSession()).data.session?.user.id!==id){
  const challenge=document.createElement('button');challenge.className='btn btn-primary';challenge.textContent='Wyzwij pupila · 1 vs 1';panel.append(challenge);
  challenge.onclick=async()=>{challenge.disabled=true;const {error}=await sb.rpc('pet_duel',{cmd:'invite',ref:id});challenge.textContent=error?({limit:'Zaproszenie już wysłane lub limit wyzwań',pets:'Najpierw adoptuj pupila'}[error.message]||'Zaloguj się i spróbuj ponownie'):'Wysłano · ważne 24 h'}
@@ -141,6 +141,8 @@ if(document.getElementById('shop')){
 if(!document.getElementById('zoo'))return;
 const $=id=>document.getElementById(id),root=$('zoo'),hero=$('petHero'),grid=$('petGrid'),msg=$('petStatus');
 const cfg=window.ZAWLOX_CONFIG,sb=cfg&&window.supabase?.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+let smithItem=null,smithMessage='',reopenSmith=false;
+const bonus=n=>home.game?.forge?.[n]||0,value=n=>val(n)+bonus(n),label=n=>item(n).replace('+'+val(n)+' ','+'+value(n)+' ')+(bonus(n)?' [+'+bonus(n)+']':'');
 let user=null,home={pets:{},total:0},selected=0,busy=false,ready=false,filter='all';
 const threshold=i=>i>=11?Infinity:Math.max(species[i][4],home.active?100:0),need=i=>[10,25,50,100,200,500][rank(i)],bits=i=>home.game?.bits?.[species[i][0]]||0;
 function el(tag,txt='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
@@ -148,7 +150,7 @@ function btn(txt,run,cls=''){let b=el('button',txt,cls);b.type='button';b.onclic
 function render(){
  const i=selected,[id,title,suggest,,gate,story]=species[i],pet=home.pets[id],active=id===home.active,x=pet?.xp||0,l=level(x),missing=threshold(i)-home.total;
  const scene=el('div','','zscene'),info=el('div','','zinfo');
- hero.style.setProperty('--tone',inks[rank(i)]);scene.innerHTML=dressed(i,x,active?home.game?.gear:{});if(active)info.innerHTML=stats(x,home.game?.gear);
+ hero.style.setProperty('--tone',inks[rank(i)]);scene.innerHTML=dressed(i,x,active?home.game?.gear:{});if(active)info.innerHTML=stats(x,home.game?.gear,home.game?.forge);
  info.append(el('small',ranks[rank(i)]+' / '+title+(active?' · Aktywny':'')),el('h2',pet?.name||title),el('p',story||'Zbieraj fragmenty na wyprawach.'));
  if(pet){
   const prog=el('progress');prog.max=100;prog.value=l===100?100:x%100;prog.setAttribute('aria-label','Postęp poziomu');
@@ -376,7 +378,7 @@ land.innerHTML=svg+'</svg>';view.append(land);view.style.background='radial-grad
  }
  view.onclick=e=>{const r=land.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/size),y=Math.floor((e.clientY-r.top)/size);if(x>0&&x<N-1&&y>0&&y<H-1)route(id(x,y))};
 const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','mini9'),stick=el('div','','stick9'),handle=el('i'),questBox=el('div','','quest9');
- const [atk,def,life,speed,luck,crit]=slots.map((_,i)=>val(gear[i])),pet=home.pets[home.active],lv=level(pet?.xp||0),max=110+life*2+lv*3,mpMax=100+Math.floor(luck/2);
+ const [atk,def,life,speed,luck,crit]=slots.map((_,i)=>value(gear[i])),pet=home.pets[home.active],lv=level(pet?.xp||0),max=110+life*2+lv*3,mpMax=100+Math.floor(luck/2);
  const statusKey=(user?.id||'guest')+':'+home.active;
  if(!vitals.has(statusKey))vitals.set(statusKey,{hp:max,mp:mpMax,cd:[0,0,0,0]});
  const v=vitals.get(statusKey);v.hp=Math.min(max,v.hp);v.mp=Math.min(mpMax,v.mp);
@@ -459,7 +461,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  if(dead)return;
  const r=guest?null:await rpc('loot',m,token);
  if(dead)return;
- if(r){home=r;offset=r.clock-Date.now()/1000;recap=null;render();$('huntLog').textContent='+'+r.gain+' XP   ·   +'+r.coins+' ZC';return}
+ if(r){home=r;offset=r.clock-Date.now()/1000;recap=null;render();$('huntLog').textContent='+'+r.gain+' XP   ·   +'+r.coins+' ZC'+(r.oreGain?' · +1 rudy':'')+(r.dropId!=null?' · '+ranks[tier(r.dropId)]+' • '+label(r.dropId):'');return}
  log.textContent='Zwycięstwo! Zaloguj się i adoptuj pupila, by zdobywać XP.';m.back=now()+35
  }catch(e){log.textContent=({locked:'Najpierw ukończ poprzedni rozdział.',limit:'Dzienny limit polowania osiągnięty.',wait:'Odczekaj chwilę przed kolejną walką.'})[e.message]||'Sprawdź połączenie i odśwież grę.'}
  finally{busy=fighting=pending=false;enemy=null;hp.hidden=true;m.node.classList.remove('hit');if(!dead){track();paint()}}
@@ -478,17 +480,58 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  if(!s||busy||fighting||dead)return;
  release();queue=[];
  const close=()=>talk.close();
- talk.replaceChildren(el('small',region),el('h3',s.name));
+ talk.className='talk10';talk.replaceChildren(el('small',region),el('h3',s.name));
  function say(t){talk.append(el('p',t))}
  function offer(t,fn){talk.append(btn(t,()=>{close();fn()},'primary'))}
  if(s.type==='smith'){
- const upgrades=Object.keys(home.game?.bag||{}).map(Number).map(n=>({n,delta:val(n)-val(gear[slot(n)])})).filter(x=>x.delta>0).sort((a,b)=>b.delta-a.delta);
- if(guest)say('Przyprowadź swojego pupila. Porównam sprzęt z plecaka z tym, który już nosi.');
- else if(upgrades.length){
- const {n,delta}=upgrades[0];talk.append(gearIcon(n,70));say(item(n)+' • +'+delta+' do statystyki „'+labels[slot(n)]+'”. Moc wzrośnie o '+delta*12+'. Stary przedmiot zostanie w plecaku.');
- offer('Załóż za darmo',()=>quest('equip',n))
- }else say('W plecaku nie widzę nic mocniejszego. Nowy sprzęt znajdziesz w skrzynkach.');
- offer(guest?'Wybierz pupila':'Przejrzyj sprzęt',()=>openPanel(guest?'kolekcja':'sprzet'))
+ const bag=home.game?.bag||{},ids=Object.keys(bag).map(Number).filter(n=>bag[n]>0).sort((a,b)=>Number(gear[slot(b)]===b)-Number(gear[slot(a)]===a)||b-a);
+ const ore=home.game?.ore||0;
+ talk.classList.add('forge11');
+ talk.append(el('strong','◆ '+ore+' rudy  ·  '+(3-(home.game?.huntCount||0)%3)+' do następnej','ore11'));
+ if(guest||!ids.length){
+ say(guest?'Adoptuj pupila i przynieś pierwszy łup.':'W plecaku nie ma jeszcze sprzętu.');
+ say('Za co trzecie nagradzane polowanie dostajesz rudę. Każde ma też 20% szans na przedmiot.');
+ offer(guest?'Wybierz pupila':'Otwórz skrzynki',()=>openPanel(guest?'kolekcja':'skrzynki'))
+ }else{
+ const pick=el('select'),card=el('section','','forgeCard'),note=el('div',smithMessage,'note11');
+ smithMessage='';note.setAttribute('role','status');
+ const best=ids.slice().sort((a,b)=>(value(b)-value(gear[slot(b)]))-(value(a)-value(gear[slot(a)])))[0];
+ pick.setAttribute('aria-label','Przedmiot do obróbki');
+ for(const n of ids)pick.add(new Option((gear[slot(n)]===n?'✓ ':'')+ranks[tier(n)]+' · '+label(n)+' ×'+bag[n],String(n)));
+ pick.value=String(ids.includes(smithItem)?smithItem:best);
+ talk.append(note,pick,card);
+ function draw(){
+ const n=smithItem=Number(pick.value),lv=bonus(n),cost=1+Math.floor(lv/3),count=bag[n],gain=[1,2,4,7,11,16][tier(n)],wear=gear[slot(n)]===n,delta=value(n)-value(gear[slot(n)]);
+ card.replaceChildren();card.style.setProperty('--quality',inks[tier(n)]);
+ const row=el('div','','smithRow'),title=el('div');
+ title.append(el('strong',ranks[tier(n)]+'  ·  +'+lv+' / 15'),el('div',label(n)),el('small',wear?'Na wyposażeniu':(delta>=0?'+':'')+delta*12+' mocy po założeniu'));
+ row.append(gearIcon(n,66),title);card.append(row);
+ const pips=el('div','','pips11');for(let i=0;i<15;i++)pips.append(el('i','',i<lv?'lit':''));card.append(pips);
+ async function send(op){
+ if(busy)return;
+ busy=true;talk.inert=true;note.textContent='Zapisywanie…';
+ try{
+ const {data,error}=await sb.rpc('pet_quest',{op,choice:n,target:String(op==='forge'?lv:count)});if(error)throw error;
+ if(dead)return;home=data;offset=data.clock-Date.now()/1000;selected=idx(home.active);
+ smithMessage=op==='forge'?'Ulepszono do +'+(lv+1)+' • −'+cost+' rudy':op==='equip'?'Założono sprzęt.':'Rozłożono kopię • +'+gain+' rudy';
+ reopenSmith=talk.open;close();render()
+ }catch(e){note.textContent=({last:'Została tylko jedna sztuka.',ore:'Brakuje rudy.',maxed:'Osiągnięto +15.'})[e.message]||'Odśwież grę, aby sprawdzić aktualny stan.'}
+ finally{busy=false;talk.inert=false}
+ }
+ const forge=btn(lv===15?'Maksymalny poziom':('Ulepsz do +'+(lv+1)+' · '+cost+' rudy'),()=>send('forge'),'primary');
+ forge.disabled=lv===15||ore<cost;
+ if(lv<15)card.append(el('div',labels[slot(n)]+'  '+value(n)+' → '+(value(n)+1)+'   ·   +12 mocy'+(wear?'':' po założeniu')));
+ card.append(forge);
+ if(!wear)card.append(btn('Załóż za darmo',()=>send('equip')));
+ const melt=btn(count>1?'Rozłóż kopię · +'+gain+' rudy':'Ostatnia sztuka chroniona',()=>{
+ const confirm=btn('Potwierdź rozłożenie · '+count+' → '+(count-1)+' szt.',()=>send('salvage'),'confirm11');
+ melt.replaceWith(confirm);confirm.after(btn('Anuluj',draw))
+ });
+ melt.disabled=count<2;card.append(melt)
+ }
+ pick.onchange=()=>{note.textContent='';draw()};draw();
+ say('Ulepszenie dotyczy wszystkich kopii tego wariantu. Rozłożenie jednej kopii zachowuje poziom pozostałych.');
+ }
  }else if(s.type==='inn'){
  say('Odpocznij przy ogniu. Uzupełnisz całe zdrowie i manę bez opłat.');
  offer('Odpocznij',()=>{v.hp=max;v.mp=mpMax;paint();log.textContent='Pełne zdrowie i mana.'})
@@ -529,11 +572,12 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  }}
  me.classList.toggle('ward9',t<shield||t<evade);track();map()
  }
+ if(reopenSmith){reopenSmith=false;queueMicrotask(()=>{if(!dead)visit(places.find(s=>s.type==='smith'))})}
  tick();camera();const loop=setInterval(tick,65);
  endBattle=()=>{dead=true;document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
 }
 function campaign(a,g,gear){
- const guest=!home.active,pet=home.pets[home.active],power=guest?0:50+(level(pet.xp)-1)*90+slots.reduce((s,_,i)=>s+val(gear[i])*12,0),plan=guide(g,power);
+ const guest=!home.active,pet=home.pets[home.active],power=guest?0:50+(level(pet.xp)-1)*90+slots.reduce((s,_,i)=>s+value(gear[i])*12,0),plan=guide(g,power);
  const next=guest?demoChapter:plan.next,done=next===-1;
  areaId=zoneOverride??(done?7:next);
  const story=el('div','','story'),book=el('details','','journal'),details=el('details','','pick'),f=el('select');
@@ -715,11 +759,12 @@ function panels(){
  const g=home.game||{},gear=g.gear||{},trip=g.trip,a=$('adventure'),bag=$('bag');
  bag.replaceChildren();a.replaceChildren();
  if(!home.active){bag.textContent='Najpierw wybierz kota, psa lub królika.';campaign(a,g,gear);return}
+ bag.append(el('strong','◆ '+(g.ore||0)+' rudy · Kowal w osadzie ulepsza sprzęt do +15.','ore11'));
  slots.forEach((s,k)=>{
  const c=el('article'),n=gear[k];c.append(el('strong',icons[k]+' '+s));
- if(n!=null)c.append(btn('Zdejmij · +'+val(n),()=>quest('remove',k)));
+ if(n!=null)c.append(btn('Zdejmij · +'+value(n),()=>quest('remove',k)));
  Object.entries(g.bag||{}).filter(([id])=>slot(+id)===k).sort(([x],[y])=>y-x).forEach(([id,count])=>{
- const b=btn(item(+id)+' ×'+count+(+id===n?' ✓':''),()=>quest('equip',+id));b.prepend(gearIcon(+id,58));b.style.borderColor=inks[tier(+id)];b.disabled=+id===n;c.append(b)
+ const b=btn(label(+id)+' ×'+count+(+id===n?' ✓':''),()=>quest('equip',+id));b.prepend(gearIcon(+id,58));b.style.borderColor=inks[tier(+id)];b.disabled=+id===n;c.append(b)
  });bag.append(c)
  });
  if(trip){playBattle(a,trip);return}
@@ -740,7 +785,7 @@ async function act(action,pet_name=null){
  }catch(e){let text=({bad_name:'Wpisz imię o długości od 2 do 18 znaków.',done:'Ta nagroda została już dziś odebrana.',changed:'Zmieniono aktywnego pupila.'})[e.message]||'Sprawdź stan kolekcji po odświeżeniu.';await init();msg.textContent=text}
  finally{busy=false;root.inert=false}
 }
-async function init(){recap=null;chosenTarget='';demoChapter=0;
+async function init(){smithItem=null;smithMessage="";reopenSmith=false;recap=null;chosenTarget='';demoChapter=0;
  ready=false;user=null;home={pets:{},total:0};filter='all';selected=0;
  try{
   const {data,error}=await sb.auth.getSession();if(error)throw error;

@@ -98,27 +98,11 @@ window.showCompanion=async(sb,id)=>{
  challenge.onclick=async()=>{challenge.disabled=true;const {error}=await sb.rpc('pet_duel',{cmd:'invite',ref:id});challenge.textContent=error?({limit:'Zaproszenie już wysłane lub limit wyzwań',pets:'Najpierw adoptuj pupila'}[error.message]||'Zaloguj się i spróbuj ponownie'):'Wysłano · ważne 24 h'}
  }
 };
-const shelf=document.querySelector('#nova');
-if(shelf){
- const box=document.createElement('div');box.className='pzshop';shelf.append(box);
- box.innerHTML='<h2>Wyposażenie pupila</h2><p>Każdy przedmiot ma jedną z 6 statystyk. W obrębie rzadkości wszystkie 30 wariantów ma równe szanse. Powtórki zostają w ekwipunku.</p><div class="pzgrid"></div>';
- let pending,buying=false;
- ['Drewniana','Starożytna','Smoczy skarbiec','Kosmiczna'].forEach((name,k)=>{
- const c=document.createElement('article'),price=[100,300,750,1500][k];c.style.setProperty('--tone',inks[k+2]);
- c.innerHTML='<svg viewBox="0 0 180 106" stroke="currentColor" fill="#141728" stroke-width="3"><path d="M25 42H155V94H25Z"/><path fill="currentColor" opacity=".22" d="M31 49H149V88H31Z"/><path d="M19 48V32Q19 11 42 11H138Q161 11 161 32V48ZM45 13V90M135 13V90"/><circle cx="90" cy="48" r="23"/><text x="90" y="58" font-size="29" text-anchor="middle" fill="currentColor" stroke="none">'+['♧','◇','♨','✦'][k]+'</text></svg><h3>'+name+'</h3>'+[60,30,10].map((p,t)=>'<p style="color:'+inks[k+t]+'">'+ranks[k+t]+' · '+p+'%</p>').join('')+'<button>Otwórz · '+price+' ZC</button><div role="status"></div><details><summary>90 przedmiotów</summary>'+Array.from({length:90},(_,j)=>'<p style="color:'+inks[tier(k*30+j)]+'"><svg width="54" height="42" viewBox="-58 -36 116 72">'+metal(k*30+j)+'</svg>'+item(k*30+j)+'</p>').join('')+'</details>';
- box.querySelector('.pzgrid').append(c);const out=c.querySelector('[role=status]');
- c.querySelector('button').onclick=async()=>{
- if(buying||!confirm('Otworzyć skrzynkę „'+name+'” za '+price+' ZC?'))return;
- buying=true;out.textContent='Losowanie…';c.classList.add('rolling');
- try{
- pending??={k,t:crypto.randomUUID()};if(pending.k!==k){out.textContent='Najpierw ponów poprzedni zakup.';return}
- window.Nova?.unlock();
- const [{data,error}]=await Promise.all([window.buyPetGear(k,pending.t),new Promise(r=>setTimeout(r,850))]);
- if(error)throw error;pending=null;out.innerHTML='<p style="color:'+inks[tier(data.loot)]+'">'+item(data.loot)+'</p><a href="zwierzaki.html#sprzet">Załóż w ekwipunku →</a>';window.Nova?.reveal(tier(data.loot));
- }catch(e){if(e.code)pending=null;out.textContent=({starter:'Najpierw adoptuj pupila.',funds:'Za mało Z Coins.',login:'Zaloguj się.'})[e.message]||'Sprawdź połączenie i ponów zakup.'}
- finally{buying=false;c.classList.remove('rolling')}
- }
- });return
+if(document.getElementById('shop')){
+ window.petLoot={slots,inks,metal,stock:k=>Array.from({length:90},(_,i)=>{
+ const n=k*30+i;
+ return {id:'gear:'+n,n,g:tier(n),kind:slot(n),label:'Wyposażenie',name:item(n).slice(item(n).indexOf(' ')+1)}
+ })};return
 }
 if(!document.getElementById('zoo'))return;
 const $=id=>document.getElementById(id),root=$('zoo'),hero=$('petHero'),grid=$('petGrid'),msg=$('petStatus');

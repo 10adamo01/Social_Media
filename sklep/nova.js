@@ -65,6 +65,7 @@ function button(txt,fn,cls){let b=element('button',cls,txt);b.type='button';b.on
 function cell(x,nick='Zawlox'){
  const c=element('div','nv-cell'),art=element('div','nv-art');
  c.style.setProperty('--ink',inks[x.g]);
+ if(x.n!=null&&x.id.startsWith('gear:')){c.style.setProperty('--ink',window.petLoot.inks[x.g]);art.innerHTML='<svg width="98" height="70" viewBox="-58 -38 116 76" aria-hidden="true">'+window.petLoot.metal(x.n)+'</svg>'}
  if(x.kind==='frame')art.append(W.frame(element('span','nv-av',Array.from(nick)[0]||'Z'),x.id));
  if(x.kind==='name')art.append(W.color(element('span','',Array.from(nick).slice(0,10).join('')),x.id));
  if(x.kind==='title')art.append(W.title(x.id));
@@ -128,15 +129,62 @@ style.textContent+=`
 .nv-cards .nv-result:empty{margin:0}
 @container(max-width:899px){.nv-cards{grid-template-columns:1fr}.nv-cards .nv-top p:not(.nv-info){min-height:0}.nv-cards .nv-box{max-width:190px}.nv-cards .nv-grid{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}}
 `;
+style.textContent+=`
+body:has(.case-view[open]){overflow:hidden}
+.case-view{box-sizing:border-box;width:min(1080px,96vw);max-width:96vw;max-height:93dvh;padding:0;border:1px solid #ffffff3d;border-radius:22px;background:#0e1120;color:white;margin:auto;overscroll-behavior:contain;scrollbar-color:#585780 #111327}
+.case-view::backdrop{background:#02040bdc;backdrop-filter:blur(8px)}
+.case-view .nv-tools{position:sticky;z-index:5;top:0;padding:10px 18px;background:#101425f7;margin:0;border-bottom:1px solid #ffffff1a;justify-content:flex-end}
+.case-view .nv-tools strong{margin-right:auto;font-size:19px}
+.case-view .nv{border:none;margin:0;border-radius:0;padding-top:12px;background:radial-gradient(ellipse 75% 340px at 25% 0,color-mix(in srgb,var(--tone) 28%,transparent),transparent),#101220}
+.case-view .nv-price,.case-view summary,.nv-cards .nv>details,.nv-cards .nv-result{display:none}
+.case-view .nv-box{max-width:275px;filter:drop-shadow(0 10px 24px color-mix(in srgb,var(--tone) 28%,transparent))}
+.case-view .nv-top small,.case-view h3{color:var(--tone)}
+.case-view .nv-buy{background:var(--tone);color:#101120}
+.case-view .nv-top h2{font-size:clamp(26px,4vw,48px)}
+.case-view .nv-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,45%),1fr))}
+.case-view .nv-cell{overflow-wrap:anywhere}
+.case-view .nv-odds small{padding:5px 9px;border-radius:8px;background:#ffffff0b}
+.case-view .nv-result:empty{display:none}
+.case-view .nv-result:not(:empty){border-radius:16px;background:#ffffff08;padding:14px}
+.case-view .nv-strip .nv-cell{flex:0 0 160px}
+.case-view .nv-running details{display:none}
+.nv-shelf .pet-cases{grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr))}
+.nv-shelf .pet-title{margin-top:32px}
+.nv-cards .nv button.nv-buy{background:var(--tone)}
+@media(max-width:640px){.case-view .nv-tools{padding:6px 10px;gap:8px}.case-view .nv-tools strong{display:none}.case-view .nv-tools button{font-size:12px;padding:9px}.case-view .nv-box{max-width:160px}.case-view .nv-top{text-align:center}.case-view .nv-actions{justify-content:center}.case-view .nv-top>div>p:not(.nv-info){display:none}.case-view .nv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.case-view[open]{animation:caseIn .24s ease-out}.case-view .nv-result .nv-cell{animation:caseIn .35s ease-out}@keyframes caseIn{from{opacity:0;transform:translateY(12px) scale(.97)}}}
+`;
+function paintGear(svg,k){
+ const [light,mid,dark,edge]=[
+ ['#ffd994','#9c532e','#381e22','#ffce7e'],['#ffeea1','#557a75','#142c39','#79ffe3'],['#ffb35a','#992e27','#310f25','#ff723b'],['#a8caff','#57399c','#100f38','#9bffff']][k];
+ const defs=svg.querySelectorAll('linearGradient stop');
+ [light,mid,dark].forEach((v,i)=>defs[i].setAttribute('stop-color',v));
+ const motif=[
+ '<path d="M37 118l173 14M37 144l173 14M51 127q35 10 54 3t72 9M96 161q25-14 40-2t55 6" fill="none" stroke="#57291d" stroke-width="3"/><path d="M59 106v65m126-54v66" stroke="#35242b" stroke-width="15"/><path d="M59 106v65m126-54v66" stroke="#efb15d" stroke-dasharray="6 17" stroke-width="5"/>',
+ '<path d="M43 118l23 2v22l-13-1v-10m149 2-23-2v22l13 1v-10M42 157l161 14" stroke="#edca7b" fill="none" stroke-width="5"/>',
+ '<path d="M41 164l31-5-26-12 26 3-10-25 43 41m91 9-27-13 30-7-29-2 17-28-57 43" fill="#ff622e" stroke="#ffbf52" stroke-width="2"/>',
+ '<path d="M46 123l21 8 12-10m84 32 19 13 14-24" stroke="#9ef4ff" fill="none"/><path d="M65 133v17m-8-8h16m106-13v15m-8-8h16" stroke="#fff" stroke-width="3"/>'][k];
+ const seal=[
+ '<path d="M0 -34L23 -4H12L32 18H6V31H-6V18H-32L-12 -4H-23Z" fill="#ffe5ac"/><path d="M0 -15V23M-11 0L0 8 11 0" fill="none" stroke="#825024" stroke-width="4"/>',
+ '<path d="M-39 0Q0 -32 39 0Q0 32 -39 0ZM0 -36L12 -21H-12ZM0 36L12 21H-12Z" fill="#ffd677"/><circle r="14" fill="#31efce"/><path d="M0 -13L6 0 0 13 -6 0Z" fill="#112639"/>',
+ '<path d="M0 37L-21 17 -24 0 -49 -27 -22 -18 -27 -47 0 -22 27 -47 22 -18 49 -27 24 0 21 17Z" fill="#ff823d" stroke="#ffce72" stroke-width="3"/><path d="M0 24L-7 6 -21 -7 -4 -1 0 -13 4 -1 21 -7 7 6Z" fill="#43172d"/><path d="M-19 0l11 6m16 0 11-6" stroke="#fff5a2" stroke-width="4"/>',
+ '<circle r="26" fill="#9171ff" stroke="#a9ffff" stroke-width="3"/><ellipse rx="47" ry="12" transform="rotate(-27)" fill="none" stroke="#baffff" stroke-width="5"/><path d="M-7 -26L-4 -14 7 -11 -4 -8 -7 3 -10 -8 -21 -11 -10 -14Z" fill="white"/>'][k];
+ svg.querySelectorAll(':scope > path').forEach((p,i)=>{if(i>2)p.remove();else if(i===1)p.setAttribute('fill',dark);else p.setAttribute('stroke',edge)});
+ const lid=svg.querySelector('.nv-lid');lid.querySelectorAll('path')[1].setAttribute('fill',dark);lid.querySelectorAll('path')[2].setAttribute('fill',mid);lid.lastElementChild.setAttribute('stroke',edge);
+ svg.querySelector('.nv-ray').insertAdjacentHTML('beforebegin',motif);
+ svg.insertAdjacentHTML('beforeend','<g transform="translate(125 137) skewY(5)"><path d="M0 -48L46 -25V20L0 47 -46 20V-25Z" fill="'+dark+'" stroke="'+light+'" stroke-width="4"/><path d="M0 -40L38 -20V16L0 39 -38 16V-20Z" fill="none" stroke="'+edge+'"/>'+seal+'</g>')
+}
 function shop(api){
  const shelf=element('div','nv-shelf');shelf.id='nova';
  document.getElementById('gate').before(shelf);
  const tools=element('div','nv-tools');tools.append(element('strong','','Skrzynki kolekcjonerskie'),soundSwitch());shelf.append(tools);
  const cards=element('div','nv-cards');shelf.append(cards);
- const updates=[0,1,2].map(makeCard);
+ const pet=window.petLoot,gearCards=element('div','nv-cards pet-cases');
+ if(pet){const header=element('div','nv-tools pet-title');header.append(element('strong','','Wyposażenie pupila'));shelf.append(header,gearCards)}
+ const updates=(pet?[0,1,2,3,4,5,6]:[0,1,2]).map(makeCard);
  return ()=>updates.forEach(update=>update());
  function makeCard(index){
- const root=element('section','nv');cards.append(root);
+ const gear=index>=3,k=index-3,root=element('section','nv');(gear?gearCards:cards).append(root);
  root.innerHTML=`<div class="nv-top">
  <svg class="nv-box" viewBox="0 0 300 210" aria-hidden="true">
  <defs><linearGradient id="nvmetal" x2="0.8" y2="1"><stop stop-color="#9887ff"/><stop offset=".45" stop-color="#494079"/><stop offset="1" stop-color="#1b1837"/></linearGradient><radialGradient id="nvflare"><stop stop-color="white"/><stop offset=".35" stop-color="#70eaff" stop-opacity=".85"/><stop offset="1" stop-color="#a667ff" stop-opacity="0"/></radialGradient></defs>
@@ -163,19 +211,24 @@ function shop(api){
  const q=s=>root.querySelector(s),roll=q('.nv-roll'),strip=q('.nv-strip'),result=q('.nv-result'),info=q('.nv-info'),actions=q('.nv-actions');
 
  const packs=[['nova','Nova',100,odds],['kuznia','Smocza Kuźnia',350,[0,0,45,34,17,4]],['glebiny','Głębiny',750,[0,0,30,40,22,8]]];
+ if(gear)packs[index]=['pet'+k,['Drewniana','Starożytna','Smoczy skarbiec','Kosmiczna'][k],[100,300,750,1500][k],grades.map((_,g)=>[60,30,10][g-k]||0)];
  let pack=packs[0],stock=all;
  const chest=q('.nv-box'),original=chest.innerHTML;
  function choose(i){
- pack=packs[i];stock=i?relics.filter(x=>x.key===pack[0]):all;armed=false;filter='frame';result.replaceChildren();
+ pack=packs[i];stock=gear?pet.stock(k):i?relics.filter(x=>x.key===pack[0]):all;armed=false;filter='all';result.replaceChildren();
 
- const hue=['#ac94ff','#ffaf49','#59eedf'][i];
+ const hue=['#ac94ff','#ffaf49','#59eedf','#ffc278','#6be9cc','#ff865e','#bc9aff'][i];
  root.style.setProperty('--tone',hue);root.setAttribute('aria-label',pack[1]);
  const label=element('span','nv-price',pack[2]+' ZC');root.prepend(label);
  q('.nv-top small').textContent='KOLEKCJA 0'+(i+1)+' · '+stock.length+' PRZEDMIOTÓW';
  q('.nv-top h2').textContent=pack[1];
  q('.nv-top p').textContent=i?(i===1?'Feniks, smocze rogi i twierdza na tle słońca.':'Kraken, szczęki rekina i zatopiona świątynia.')+' ':'Jeden z 60 przedmiotów. Powtórki możesz sprzedać za Z Coins.';
  chest.innerHTML=original;
- if(i){
+ if(gear){
+ q('.nv-top small').textContent='PUPILE 0'+(k+1)+' · 90 PRZEDMIOTÓW';
+ q('.nv-top p').textContent=['Dębowe deski i mosiężne okucia. Pierwszy zestaw na wyprawę.','Jadeitowe oko strzeże wyposażenia dawnych strażników.','Wśród żaru i łusek kryje się legendarny oręż.','Gwiezdny pył i szansa na mityczne wyposażenie.'][k];
+ paintGear(chest,k);
+ }else if(i){
  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
  g.innerHTML='<path fill="'+hue+'" opacity=".36" d="M37 99L224 110 259 89V155L209 186 38 171Z"/><path fill="#101426" stroke="'+hue+'" stroke-width="3" d="M67 98L131 70 189 103 181 163 127 191 72 159Z"/><image x="65" y="68" width="126" height="126"/>';
  g.querySelector('image').setAttribute('href',window.relicSeal(i===1?3:7).slice(5,-2));chest.append(g);
@@ -186,14 +239,32 @@ function shop(api){
  choose(index);
  const storageKey=()=>pack[0]+':order:'+account;
  const owned=()=>new Set(api.me()?.owned||[]);
- function pool(){return stock.filter(x=>!api.me()||api.items().some(i=>i.id===x.id&&(x.key||i.buyable)))}
+ function pool(){if(gear)return stock;return stock.filter(x=>!api.me()||api.items().some(i=>i.id===x.id&&(x.key||i.buyable)))}
  function weights(a){return pack[3].map((n,g)=>a.some(x=>x.g===g)?n:0)}
  function example(a){const w=weights(a);let v=Math.random()*w.reduce((a,b)=>a+b,0);let g=w.findIndex(n=>(v-=n)<0);let group=a.filter(x=>x.g===g);return group[Math.floor(Math.random()*group.length)]}
+ const dialog=element('dialog','case-view'),bar=element('div','nv-tools'),exit=button('Zamknij ×',()=>{if(!busy)closeView()}),holder=element('div');
+ dialog.setAttribute('aria-label',pack[1]+' · podgląd zawartości');
+ const sound=tools.querySelector('button');
+ dialog.append(bar);document.body.append(dialog);
+ let launch,previewMode=false;
+ function show(demo,src){
+ if(dialog.open||busy)return;
+ launch=src;previewMode=demo;
+ result.replaceChildren();filter='all';
+ holder.style.height=root.offsetHeight+'px';root.replaceWith(holder);
+ bar.replaceChildren(element('strong','',demo?'Podgląd bez opłat':'Zawartość skrzynki'),sound,exit);
+ dialog.append(root);q('details').open=true;dialog.showModal();refresh();dialog.scrollTop=0;exit.focus({preventScroll:true})
+ }
+ dialog.oncancel=e=>{e.preventDefault();if(!busy)closeView()};
+ function closeView(){dialog.close();tools.append(sound);q('details').open=false;holder.replaceWith(root);refresh();actions.querySelectorAll('button')[launch]?.focus({preventScroll:true})};
  function gallery(){
+ if(!dialog.open)return;
  const own=owned(),grid=q('.nv-grid');grid.replaceChildren();
- for(const x of stock.filter(x=>x.kind===filter)){
- const card=cell(x,api.name());if(own.has(x.id))card.append(element('b','','W kolekcji ×'+(api.me()?.copies?.[x.id]||1)));grid.append(card)}
- q('.nv-filter').replaceChildren(...series.map(([k,label])=>{let b=button(label,()=>{filter=k;gallery()});b.setAttribute('aria-pressed',String(filter===k));return b}));
+ const available=pool(),list=available.length?available:stock;
+ for(const x of list.filter(x=>filter==='all'||x.kind===filter)){
+ const card=cell(x,api.name());if(!gear&&own.has(x.id))card.append(element('b','','W kolekcji ×'+(api.me()?.copies?.[x.id]||1)));grid.append(card)}
+ const filters=gear?pet.slots.map((s,i)=>[i,s]):series;
+ q('.nv-filter').replaceChildren(...[['all','Wszystkie · '+list.length],...filters].map(([k,label])=>{let b=button(label,()=>{filter=k;gallery()});b.setAttribute('aria-pressed',String(filter===k));return b}));
  }
  function refresh(){
  if(busy)return;
@@ -207,45 +278,51 @@ function shop(api){
  pending=sessionStorage.getItem(storageKey())}}catch{}
  }
 
- const preview=button('Podgląd otwarcia',()=>open(true));
  actions.replaceChildren();
- if(m){
- let buy=button(pending?'Ponów zakup':armed?'Potwierdź za '+price+' ZC':'Kup i otwórz · '+price+' ZC',()=>{if(!armed&&!pending){armed=true;refresh();return}open(false)},'nv-buy');
- buy.disabled=!pending&&(!a.length||m.balance<price);actions.append(buy);
- if(armed)actions.append(button('Anuluj',()=>{armed=false;refresh()}));
- info.textContent='Saldo: '+m.balance+' ZC · '+stock.filter(x=>owned().has(x.id)).length+'/'+stock.length+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' ZC':'');
- }else info.textContent=pack[2]+' ZC · Zaloguj się przez Discord poniżej, aby kupić.';
- actions.append(preview);
- q('.nv-odds').replaceChildren(...w.map((n,g)=>{const label=element('small','',grades[g]+' '+(sum?n*100/sum:0).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%');label.style.color=inks[g];return label}).filter((_,i)=>w[i]));
+ const count=gear?'': ' · '+stock.filter(x=>owned().has(x.id)).length+'/'+stock.length;
+ info.textContent=m?'Saldo: '+m.balance+' ZC'+count+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' ZC':''):'Zaloguj się przez Discord poniżej, aby kupić.';
+ if(dialog.open){
+ if(!previewMode&&m){
+ const buy=button(pending?'Ponów zakup':'Otwórz · '+price+' ZC',()=>open(false),'nv-buy');
+ buy.disabled=!pending&&(!a.length||m.balance<price);actions.append(buy)
+ }
+ actions.append(button(previewMode?'Otwórz na próbę · 0 ZC':'Próba bez opłat',()=>open(true),previewMode?'nv-buy':''));
+ }else{
+ if(m)actions.append(button(pending?'Ponów zakup':'Kup i otwórz · '+price+' ZC',()=>show(false,0),'nv-buy'));
+ actions.append(button('Podgląd otwarcia',()=>show(true,m?1:0)))
+ }
+ q('.nv-odds').replaceChildren(...w.map((n,g)=>{const label=element('small','',grades[g]+' '+(sum?n*100/sum:0).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%');label.style.color=(gear?pet.inks:inks)[g];return label}).filter((_,i)=>w[i]));
  gallery();
  }
  async function open(demo){
- if(busy)return;
- unlock();const a=pool(),list=a.length?a:stock;
+ if(busy||!dialog.open)return;
+ exit.disabled=true;dialog.scrollTop=0;unlock();const a=pool(),list=a.length?a:stock;
  busy=true;armed=false;actions.querySelectorAll('button').forEach(b=>b.disabled=true);
  result.textContent=demo?'Podgląd bez opłat':'Sprawdzam zakup…';
- let x,paid;
+ let x,paid,dataBag;
  try{
  if(demo)x=example(list);
  else{
  pending=pending||crypto.randomUUID();
  try{sessionStorage.setItem(storageKey(),pending)}catch{}
- const {data,error}=await api.buy(pending,pack[0]);
- if(error){if(error.code==='P0001')pending=null;throw error}
- x=byId.get(data.id);paid=data.paid;pending=null;
+ const {data,error}=gear?await window.buyPetGear(k,pending):await api.buy(pending,pack[0]);
+ if(error){if(error.code==='P0001'||error.code===1)pending=null;throw error}
+ x=gear?stock.find(v=>v.n===data.loot):byId.get(data.id);paid=gear?pack[2]:data.paid;if(gear)dataBag=data.game.bag[data.loot];pending=null;
  if(account!==api.uid()||!x)throw Error('unknown');
  }
  tone(175,46,.31,.11);tone(730,210,.08,.07,.07);root.classList.add('nv-running');roll.hidden=false;
  const cards=Array.from({length:34},(_,i)=>cell(i===29?x:example(list),api.name()));
  strip.replaceChildren(...cards);
- roll.scrollIntoView({block:'nearest'});
+ dialog.scrollTop=Math.max(0,roll.offsetTop-dialog.clientHeight+roll.offsetHeight+92);
  result.textContent=demo?'Tryb podglądu · bez nagrody':'Otwieranie skrzynki…';
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&strip.animate){
  const end=roll.clientWidth/2-29*168-80;
  const anim=strip.animate([{transform:'translateX(0)'},{transform:'translateX('+end+'px)'}],{duration:3800,easing:'cubic-bezier(.12,.72,.15,1)'});clicks(anim,end);await anim.finished;
  }
  reveal(x.g);result.dataset.prize=x.id;result.replaceChildren(cell(x,api.name()),element('strong','',(demo?'Podgląd · bez zapisu':'Zdobyto za '+paid+' ZC')+' · '+x.label+' · '+x.name));
- if(!demo&&account===api.uid()){
+ if(!demo&&gear&&account===api.uid()){
+ const link=element('a','nv-link','Załóż w ekwipunku →');link.href='zwierzaki.html#sprzet';result.append(link,element('b','','W ekwipunku ×'+dataBag));document.dispatchEvent(new Event('zawlox-points-changed'));
+ }else if(!demo&&account===api.uid()){
  result.append(button('Załóż teraz',async e=>{e.currentTarget.disabled=true;await api.equip(x)}));
  document.dispatchEvent(new Event('zawlox-points-changed'));
  await api.reload();
@@ -255,8 +332,8 @@ function shop(api){
  if(sell)result.append(sell);
  }
  }
- }catch(e){result.textContent=e.message?.includes('funds')?'Za mało Z Coins.':e.message?.includes('empty_pool')?'Brak dostępnych nagród':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
- finally{if(!pending)try{sessionStorage.removeItem(storageKey())}catch{}busy=false;root.classList.remove('nv-running');roll.hidden=true;strip.replaceChildren();refresh()}
+ }catch(e){result.textContent=e.message==='starter'?'Najpierw adoptuj pupila w zakładce Zwierzaki.':e.message?.includes('funds')?'Za mało Z Coins.':e.message?.includes('empty_pool')?'Brak dostępnych nagród':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
+ finally{if(!pending)try{sessionStorage.removeItem(storageKey())}catch{}exit.disabled=false;busy=false;root.classList.remove('nv-running');roll.hidden=true;strip.replaceChildren();refresh();result.scrollIntoView({block:"nearest"})}
  }
  refresh();return refresh;
  }

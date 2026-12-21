@@ -184,6 +184,20 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 }
 </script>
 <script defer src="ruch.js?v=1"></script>
+<style>
+    /* Reset moich danych */
+    .rs-info{margin:0 0 12px;opacity:.85}
+    .rs-list{display:grid;gap:8px}
+    .rs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;border:1px solid rgba(127,127,127,.25);background:rgba(127,127,127,.06)}
+    .rs-txt{display:grid;gap:2px;min-width:0;flex:1 1 260px}
+    .rs-txt .rs-val{font-weight:700;color:var(--accent,#9147ff)}
+    .rs-txt small{opacity:.75}
+    .rs-act{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 1 auto}
+    .rs-confirm{display:grid;gap:6px;font-size:14px;justify-items:end;text-align:right}.rs-q i{font-style:normal;font-weight:700}
+    .rs-confirm input{padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.4);font:inherit;letter-spacing:.1em;text-transform:uppercase;max-width:160px}
+    .rs-btns{display:flex;gap:8px;flex-wrap:wrap}
+    .rs-status{margin:10px 0 0;min-height:1.2em}
+</style>
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -487,6 +501,12 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                         <button id="dc-clear" type="button" class="btn btn-danger" hidden>Wyłącz ogłoszenia</button>
                     </div>
                 </div>
+            </section>
+            <section id="reset-konta" class="hud panel wide" aria-labelledby="rs-title">
+                <h2 id="rs-title" class="panel-title">Reset moich danych</h2>
+                <p class="rs-info">Dotyczy tylko Twojego konta. Każdą rzecz resetujesz osobno, pozostałe zostają bez zmian – np. reset Activity Points nie zabiera Z Coins. <strong>Resetu nie da się cofnąć.</strong></p>
+                <div id="rs-list" class="rs-list">Ładowanie…</div>
+                <p id="rs-status" class="rs-status" role="status" aria-live="polite"></p>
             </section>
         </div>
     </main>
@@ -1185,8 +1205,55 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             $('doladuj').onclick=()=>rewardPerson({user_id:user.id,name:'Twoje konto',self:true});
             $('settings').hidden = false;
             if(location.hash==='#doladuj')$('doladuj').click();
-            await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord()]);
+            await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord(), loadReset()]);
             if(location.hash==='#nagrody') $('nagrody').scrollIntoView();
+        }
+
+        // =====================================================================
+        // RESET MOICH DANYCH (tylko właściciel, każda rzecz osobno)
+        // =====================================================================
+        const RESET_ITEMS = [
+            ['ap', 'Activity Points', 'Ranking, poziom i historia punktów. Z Coins zostają.', r => r.ap + ' AP'],
+            ['zc', 'Z Coins', 'Saldo sklepiku ustawione na 0. Przedmioty i AP zostają.', r => r.zc + ' ZC'],
+            ['pupile', 'Zawlox Pets', 'Pupile, ich XP, sprzęt, ruda i postęp w krainach.', r => r.pupile + ' pupili · ' + r.pupile_xp + ' XP'],
+            ['przedmioty', 'Przedmioty i kosmetyki', 'Ekwipunek, założone kosmetyki i Twoje oferty na rynku. Z Coins zostają.', r => r.przedmioty + ' przedmiotów'],
+            ['sezon', 'Przepustka sezonu', 'Odebrane nagrody przepustki i typy wydarzeń. Z Coins zostają.', r => r.sezon + ' odebranych'],
+            ['kalendarz', 'Kalendarz nagród', 'Odebrane dni kalendarza (30 dni). Z Coins zostają.', r => r.kalendarz + ' dni'],
+            ['trofea', 'Rekordy w gablocie', 'Najlepsze wyniki zapisane w gablocie trofeów.', r => r.trofea + ' rekordów'],
+            ['gablota', 'Wizytówka profilu', 'Opis i przypięte rzeczy w publicznym profilu.', r => r.gablota ? 'ustawiona' : 'pusta'],
+            ['minigierki', 'Wyniki minigierek', 'Twoje wyniki w rankingach minigierek.', r => r.minigierki + ' wyników']
+        ];
+        function renderReset(r) {
+            const list = $('rs-list'); list.replaceChildren();
+            for (const [key, title, desc, val] of RESET_ITEMS) {
+                const row = document.createElement('div'); row.className = 'rs-row';
+                row.innerHTML = '<div class="rs-txt"><strong></strong><span class="rs-val"></span><small></small></div><div class="rs-act"><button type="button" class="btn btn-ghost">Resetuj…</button></div>';
+                row.querySelector('strong').textContent = title;
+                row.querySelector('.rs-val').textContent = val(r);
+                row.querySelector('small').textContent = desc;
+                const act = row.querySelector('.rs-act');
+                act.querySelector('button').onclick = () => {
+                    act.innerHTML = '<label class="rs-confirm"><span class="rs-q">Wpisz <b>RESET</b>, aby wyczyścić: <i></i></span><input type="text" autocomplete="off" spellcheck="false" maxlength="5"></label><div class="rs-btns"><button type="button" class="btn btn-ghost">Anuluj</button><button type="button" class="btn btn-danger" disabled>Resetuj na zawsze</button></div>';
+                    act.querySelector('.rs-q i').textContent = title;
+                    const inp = act.querySelector('input'), [cancel, go] = act.querySelectorAll('button');
+                    inp.oninput = () => { go.disabled = inp.value.trim() !== 'RESET'; };
+                    cancel.onclick = () => renderReset(r);
+                    go.onclick = async () => {
+                        go.disabled = cancel.disabled = inp.disabled = true; $('rs-status').textContent = 'Resetuję: ' + title + '…';
+                        const { data, error } = await sb.rpc('owner_reset', { p_what: key, p_confirm: inp.value.trim() });
+                        if (error) { $('rs-status').textContent = 'Nie udało się zresetować (' + error.message + ').'; renderReset(r); return; }
+                        $('rs-status').textContent = 'Zresetowano: ' + title + '.';
+                        renderReset(data);
+                    };
+                    inp.focus();
+                };
+                list.append(row);
+            }
+        }
+        async function loadReset() {
+            const { data, error } = await sb.rpc('owner_reset', { p_what: 'podglad' });
+            if (error) { $('rs-list').textContent = 'Reset nie jest jeszcze włączony w bazie.'; return; }
+            renderReset(data);
         }
 
         if (!sb) {

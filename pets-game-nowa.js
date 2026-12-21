@@ -676,11 +676,11 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  land.classList.add('phaser14');
  PH.game=new Phaser.Game({type:(/[?&]render=canvas/.test(location.search)?Phaser.CANVAS:Phaser.AUTO),parent:stage,transparent:true,antialias:true,banner:false,audio:{noAudio:true},
  scale:{mode:Phaser.Scale.NONE,width:Math.max(1,Math.round((view.clientWidth||360)*dpr)),height:Math.max(1,Math.round((view.clientHeight||640)*dpr)),zoom:1/dpr},
- scene:{create(){const sc=this;PH.cam=sc.cameras.main;PH.cam.setOrigin(0,0);PH.cam.setZoom(dpr);
+ scene:{create(){const sc=this;PH.cam=sc.cameras.main;PH.cam.setOrigin(0,0);PH.cam.setZoom(dpr);if(PH.cur)PH.cam.setScroll(-PH.cur[0],-PH.cur[1]);window.__zpPH=PH;
  const img=new Image();img.width=Math.round(W*ras);img.height=Math.round(Hh*ras);
  img.onload=()=>{if(dead)return;try{const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);sc.textures.addCanvas(texKey,cv);sc.add.image(0,0,texKey).setOrigin(0).setScale(1/ras);view.classList.add('ready14');PH.idle=0;try{PH.game.loop.wake()}catch{}}catch(e){fallback()}URL.revokeObjectURL(PH.url)};
  img.onerror=fallback;PH.url=URL.createObjectURL(new Blob([mapSvg],{type:'image/svg+xml'}));img.src=PH.url},
- update(time){if(!PH.cur)return;const k=Math.min(1,(performance.now()-PH.t0)/130);if(k>=1&&PH.cur[0]===PH.to[0]&&PH.cur[1]===PH.to[1]){if(++PH.idle>3)try{PH.game.loop.sleep()}catch{}return}PH.idle=0;const x=PH.from[0]+(PH.to[0]-PH.from[0])*k,y=PH.from[1]+(PH.to[1]-PH.from[1])*k;
+ update(time){if(!PH.cur||!PH.cam)return;const k=Math.min(1,(performance.now()-PH.t0)/130);if(k>=1&&PH.cur[0]===PH.to[0]&&PH.cur[1]===PH.to[1]){if(PH.cam.scrollX!==-PH.cur[0]||PH.cam.scrollY!==-PH.cur[1])PH.cam.setScroll(-PH.cur[0],-PH.cur[1]);if(++PH.idle>3)try{PH.game.loop.sleep()}catch{}return}PH.idle=0;const x=PH.from[0]+(PH.to[0]-PH.from[0])*k,y=PH.from[1]+(PH.to[1]-PH.from[1])*k;
  if(PH.cur[0]===x&&PH.cur[1]===y)return;PH.cur=[x,y];PH.cam.setScroll(-x,-y);land.style.transform='translate3d('+x+'px,'+y+'px,0)'}}});
  }catch(e){PH.game=null}}
  function fallback(){if(PH.game){try{PH.game.destroy(true)}catch{}PH.game=null}land.classList.remove('phaser14');if(!land.querySelector(':scope>svg'))land.insertAdjacentHTML('afterbegin',mapSvg)}
@@ -1239,7 +1239,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  });
  let arrival=null;
  me.append(nearby);screen.append(talk);
- const resize=new ResizeObserver(()=>{VW=view.clientWidth;VH=view.clientHeight;camKey='';if(PH.game&&VW){const d=Math.min(2,window.devicePixelRatio||1);try{PH.game.scale.resize(Math.round(VW*d),Math.round(VH*d));PH.game.scale.setZoom(1/d)}catch{}}camera()});resize.observe(view);document.addEventListener('keydown',keydown);document.addEventListener('keyup',up);window.addEventListener('blur',release);
+ const resize=new ResizeObserver(()=>{VW=view.clientWidth;VH=view.clientHeight;camKey='';if(PH.game&&VW){const d=Math.min(2,window.devicePixelRatio||1);try{PH.game.scale.resize(Math.round(VW*d),Math.round(VH*d));PH.game.scale.setZoom(1/d);PH.idle=0;PH.game.loop.wake()}catch{}}camera()});resize.observe(view);document.addEventListener('keydown',keydown);document.addEventListener('keyup',up);window.addEventListener('blur',release);
  function safeTown(p){return X(p)>=7+DX&&X(p)<=19+DX&&Y(p)>=8+DY&&Y(p)<=13+DY}
  function tick(){
  const t=Date.now();

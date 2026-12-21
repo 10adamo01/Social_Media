@@ -525,7 +525,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  if(dead)return;
  const r=guest?null:await rpc('loot',m,token);
  if(dead)return;
- if(r){home=r;offset=r.clock-Date.now()/1000;recap=null;m.back=Math.max(now()+35,Number(r.game?.respawn?.[k+':'+m.i])||0);renderCollection();hudRefresh();$('huntLog').textContent='+'+r.gain+' XP   ·   +'+r.coins+' ZC'+(r.oreGain?' · +1 rudy':'')+(r.dropId!=null?' · '+ranks[tier(r.dropId)]+' • '+label(r.dropId):'');return}
+ if(r){home=r;offset=r.clock-Date.now()/1000;recap=null;m.back=Math.max(now()+35,Number(r.game?.respawn?.[k+':'+m.i])||0);renderCollection();hudRefresh();$('huntLog').textContent=(r.bag?'💰 Sakiewka! ':'')+'+'+r.gain+' XP   ·   +'+r.coins+' ZC'+(r.oreGain?' · +1 rudy':'')+(r.dropId!=null?' · '+ranks[tier(r.dropId)]+' • '+label(r.dropId):'');return}
  log.textContent='Zwycięstwo! Zaloguj się i adoptuj pupila, by zdobywać XP.';m.back=now()+35
  }catch(e){log.textContent=({locked:'Najpierw ukończ poprzedni rozdział.',limit:'Dzienny limit 3000 XP osiągnięty – wróć jutro.',wait:'Odczekaj chwilę przed kolejną walką.'})[e.message]||'Sprawdź połączenie i odśwież grę.'}
  finally{busy=fighting=pending=false;enemy=null;hp.hidden=true;m.node.classList.remove('hit');if(!dead){track();paint()}}

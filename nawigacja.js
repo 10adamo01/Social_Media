@@ -55,6 +55,8 @@
         ]],
         ['Moje konto',[
             ['profil','Mój profil','profil.html','user',/profil\.html$/],
+            ['inbox','Powiadomienia','centrum.html','bell',/centrum\.html$/],
+            ['calendar','Kalendarz nagród','centrum.html#kalendarz','star',null],
             ['friends','Znajomi','profil.html#znajomi','user',null],
             ['ekwipunek', 'Ekwipunek', 'ekwipunek.html', 'bag', /ekwipunek\.html$/],
             ['trofea','Osiągnięcia','profil.html#trofea','trophy',null]
@@ -103,6 +105,7 @@
 
     // ---------- style menu (działają w każdym motywie) ----------
     var CSS = [
+        '.zm-top-me{display:flex;align-items:center;gap:7px}.zm-hub{display:grid;place-items:center;position:relative;margin-left:auto;flex:0 0 36px;width:36px;height:40px;border-radius:12px;background:#ffffff0b}.zm-hub:hover{background:#ffffff20}.zm-hub i:not(:empty){position:absolute;top:-4px;right:-5px;padding:2px 5px;border-radius:20px;background:#78f3db;color:#061a1b;font:800 11px/1.2 Inter,sans-serif}',
         'html.zm-on .topnav, html.zm-on .zn-tabbar, html.zm-on .back[href="./"]{display:none!important}',
         '.zm-side{--zm-w:256px;position:fixed;z-index:960;top:16px;bottom:16px;left:16px;width:var(--zm-w);box-sizing:border-box;display:flex;flex-direction:column;',
         'padding:16px 12px 12px;color:var(--text,#f4f4f5);font:500 15px/1.3 Inter,-apple-system,system-ui,sans-serif;',
@@ -222,6 +225,7 @@
             if(active==='profil'&&hash==='#znajomi')active='friends';
             if(active==='profil'&&hash==='#trofea')active='trofea';
             if(active==='sklep'&&hash==='#przedmioty')active='catalog';
+            if(active==='inbox'&&hash==='#kalendarz')active='calendar';
             if(active==='sezony'&&hash==='#events')active='events';
             side.querySelectorAll('.zm-fold a').forEach(a=>{
                 if(a.dataset.k===active){a.setAttribute('aria-current','page');a.closest('details').open=true}
@@ -385,6 +389,33 @@
     // ---------- konto ----------
     var lastKey = null, prof = null, settingsOpen = false;
 
+    var unread=0,hubUid='',checking=false;
+    function hubBell(){
+      const link=el('a','zm-hub',ic('bell')+'<i></i>');link.href='centrum.html';link.title='Powiadomienia';
+      paintHub(link,session()?.id===hubUid?unread:0);return link;
+    }
+    function paintHub(link,n){
+      link.querySelector('i').textContent=n>99?'99+':n||'';
+      link.setAttribute('aria-label','Powiadomienia · nieprzeczytane: '+n)
+    }
+    function showHub(n,id){
+      if(session()?.id!==id)return;
+      unread=n;hubUid=id;document.querySelectorAll('.zm-hub').forEach(e=>paintHub(e,n))
+    }
+    async function checkHub(){
+      const s=session();if(!s?.fresh||checking||document.hidden||self!==top||!cfg.supabaseUrl||location.pathname.endsWith('/centrum.html'))return;
+      checking=true;
+      try{
+        const post=(path,args)=>fetch(cfg.supabaseUrl+'/rest/v1/rpc/'+path,{method:'POST',headers:{apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+s.token,'Content-Type':'application/json'},body:JSON.stringify(args)});
+        const k='hub-trophy-'+s.id;
+        try{if(Date.now()-Number(sessionStorage.getItem(k))>300000){const sync=await post('trophy_cabinet',{});if(sync.ok)sessionStorage.setItem(k,Date.now())}}catch{}
+        const r=await post('viewer_inbox',{op:'count'});if(r.ok)showHub((await r.json()).count,s.id)
+      }catch{}finally{checking=false}
+    }
+    document.addEventListener('hub-count',e=>showHub(e.detail.count,e.detail.id));
+    document.addEventListener('zawlox-auth',checkHub);
+    document.addEventListener('visibilitychange',checkHub);
+    setTimeout(checkHub,800);setInterval(checkHub,60000);
     function render() {
         var s = session();
         var key = s ? s.id + '|' + (prof ? prof.points + '|' + prof.balance + '|' + prof.role : '') : 'gosc';
@@ -416,7 +447,7 @@
                 ps.append(apTag,zcTag);
             }else ps.textContent='Zalogowano';
             t.appendChild(ps); who.appendChild(t);
-            meBox.appendChild(who);
+            who.appendChild(hubBell());meBox.appendChild(who);
             meBox.appendChild(row('a', 'user', 'Mój profil', 'profil.html'));
             var set = row('button', 'gear', 'Ustawienia');
             set.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true" class="zm-ic zm-chev"><path d="' + P.chev + '"/></svg>');
@@ -425,7 +456,7 @@
             set.addEventListener('click', function () { settingsOpen = !settingsOpen; lastKey = null; render(); });
             meBox.appendChild(set);
             var sub = el('div', 'zm-sub'); sub.id = 'zm-sub'; sub.hidden = !settingsOpen;
-            var bell = row('button', 'bell', 'Powiadomienia');
+            var bell = row('button', 'bell', 'Ustawienia push');
             bell.addEventListener('click', function () { if (window.ZawloxApp && window.ZawloxApp.open) { setOpen(false); window.ZawloxApp.open(); } else toast('Powiadomienia działają na stronie głównej'); });
             sub.appendChild(bell);
             sub.appendChild(row('a', 'palette', 'Motywy strony', 'profil.html#motywy'));
@@ -441,7 +472,7 @@
             meBox.appendChild(sub);
             var ta = el('a', 'zm-me-btn'); ta.href = 'profil.html'; ta.setAttribute('aria-label', 'Mój profil');
             ta.appendChild(avatar(s));
-            topMe.appendChild(ta);
+            topMe.appendChild(hubBell());topMe.appendChild(ta);
         }
         // Jasny / Ciemny / Auto – tylko w motywie podstawowym
         if (motyw() === 'domyslny' && window.ZawloxMotyw && window.ZawloxMotyw.setTryb) {

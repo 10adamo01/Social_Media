@@ -31,6 +31,7 @@ window.ZawloxWyglad = (function () {
         'tytul-mozg':              ['Mózg', '🧠'],
         'tytul-krol-weza':         ['Król Węża', '🐍'],
         'tytul-mistrz-sezonu':     ['Mistrz Sezonu', '🏆'],
+        'tytul-kalendarz': ['Władca czasu','⌛'],
         'tytul-niezlomny':         ['Niezłomny', '🔥']
     };
     function safe(id) { return typeof id === 'string' && /^[a-z0-9-]{1,40}$/.test(id) ? id : null; }
@@ -58,6 +59,9 @@ window.ZawloxWyglad = (function () {
     }
 
     // plakietka z tytułem (null, gdy brak tytułu)
+    const timeStyle=document.createElement('style');
+    timeStyle.textContent='.zt.zt-tytul-kalendarz{background:linear-gradient(115deg,#ffd574,#fff6c4,#94ffea,#ffd574);color:#171324;border-bottom:2px solid #ffc367;text-shadow:none;background-size:230% 100%}@media(prefers-reduced-motion:no-preference){.zt.zt-tytul-kalendarz{animation:zTimeGold 6s ease infinite alternate}}@keyframes zTimeGold{to{background-position:100% 50%}}';
+    document.head.append(timeStyle);
     function title(titleId, small) {
         var id = safe(titleId);
         if (!id) return null;

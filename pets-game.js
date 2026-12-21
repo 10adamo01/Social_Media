@@ -359,7 +359,7 @@ land.innerHTML=svg+'</svg>';view.append(land);view.style.background='radial-grad
  let art='<svg viewBox="0 0 64 64" stroke="#151a31" stroke-width="3" stroke-linejoin="round"><path fill="'+['#6ee9dc','#cc95ff','#ff9367'][type]+'" d="'+['M7 45Q8 12 32 12T57 45Q52 56 32 52Q10 57 7 45','M20 24L3 12 7 39 15 34 22 48Q32 57 42 48L49 34 57 39 61 12 44 24 40 9 32 19 24 9Z','M6 48L11 35 3 24 19 24 18 8 32 18 46 8 45 24 61 24 53 35 58 48 32 55Z'][type]+'"/><path d="M18 28l9 5m10 0 9-5M28 42h8" stroke-linecap="round"/><circle cx="23" cy="21" r="3" fill="white" stroke="none"/></svg>';
  mobs.push({p,i,type,node:actor(p,art,'monster'),back:home.game?.respawn?.[k+':'+i]||0})
  }
- function camera(){if(!view.clientWidth)return;land.style.transform='translate('+(Math.round(view.clientWidth/2-X(pos)*size-27))+'px,'+(Math.round(view.clientHeight/2-Y(pos)*size-27))+'px)'}
+ function camera(){if(!view.clientWidth)return;const vw=view.clientWidth,vh=view.clientHeight,W=N*size,T=H*size;let x=vw/2-X(pos)*size-27,y=vh/2-Y(pos)*size-27;x=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,x));y=T<=vh?(vh-T)/2:Math.min(0,Math.max(vh-T,y));land.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)'}
  function track(){
  const dx=X(den)-X(pos),dy=Y(den)-Y(pos),d=dist(pos,den);
  boss.hidden=cave||d>6;const place=closest();nearby.hidden=!place||fighting||!!queue.length;if(place)nearby.textContent=place.name+' ›';

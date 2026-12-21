@@ -520,7 +520,7 @@ let workOpen=()=>{};function explore(story,a,k,gear,power,guest,f){
  endBattle();
  const view=el('div','','wildmap'),land=el('div','','terrain'),bar=el('div','','radar'),action=btn('Szukaj bossa',()=>{},'primary'),log=el('div','','log'),hp=el('progress');
  const cave=underworld===k;
- const size=54,N=cave?27:45,H=cave?21:45,DX=cave?0:9,DY=cave?0:11,CX=13+DX,CY=11+DY,key='zp9.'+(user?.id||'demo')+'.'+k+'.'+Math.floor(Date.now()/86400000);
+ const size=54,N=cave?27:45,H=cave?21:45,DX=cave?0:9,DY=cave?0:11,CX=13+DX,CY=11+DY,key='zp22.'+(user?.id||'demo')+'.'+k+'.'+Math.floor(Date.now()/86400000);
  const surfaceKey=key;let seed=underworld===k?813+(caveFloor-1)*131:123;for(const c of key)seed=(seed*31+c.charCodeAt(0))>>>0;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const [grass,leaf,shade,path]=['588f58 9bc747 236454 d9b470','28665e 4cb691 15354a 9f8976','d49150 91bd55 996044 ffda85','79b2cf edffff 4476aa cce9ef','633944 f87435 3a2337 d96a46','403760 9671c1 251e40 80719b','252d62 70e1ff 181741 7464bc','629044 d3e94d 245842 eac361'][k].split(' ').map(x=>'#'+x);
@@ -798,13 +798,50 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  EMO.forEach((e,i)=>{const b=btn(e,()=>{emote(i);emoBox.hidden=true});b.title=e+' · klawisz '+((i+5)%10);emoBox.append(b)});
  const helpB=btn('?',()=>tutorial(true),'help14');helpB.title='Samouczek – jak grać';
  let emoAt=0,sendEmote=()=>{};
- function tutorial(force){let seen=false;try{seen=localStorage.getItem('zpTut1')==='1'}catch{}if(seen&&!force)return;try{localStorage.setItem('zpTut1','1')}catch{}
- const steps=[['.hud9','To twój pupil: zdrowie (HP), mana (MP), postęp poziomu i Z Coins.'],[small()?'.stick9':'.sprite.player','Chodzisz klawiszami WASD lub strzałkami albo klikając w mapę. Na telefonie użyj joysticka.'],['.dock9','Podejdź do potwora i kliknij „Atakuj”. Umiejętności: 1–4, a R to specjalna umiejętność twojego pupila.'],['.quest9','Tu widzisz bieżące zadanie fabuły. Zacznij od Gospody – kliknij jej nazwę na mapie.'],['.compass9','Minimapa: pomarańczowe kropki to skrzynie, różowa to rajd (wspólny boss dnia). Kliknij w nią, by tam pójść.']];
- let i=0;const box=el('div','','tut14'),txt=el('p'),cnt=el('small'),nx=btn('Dalej',()=>{i++;show()},'primary'),sk=btn('Pomiń',()=>end());box.append(cnt,txt,el('div','','tutb14'));box.lastChild.append(sk,nx);document.body.append(box);
- function end(){box.remove();document.querySelectorAll('.tutfocus14').forEach(e=>e.classList.remove('tutfocus14'))}
- function show(){document.querySelectorAll('.tutfocus14').forEach(e=>e.classList.remove('tutfocus14'));if(i>=steps.length){end();return}const [sel,t]=steps[i],tg=document.querySelector(sel);cnt.textContent='Samouczek '+(i+1)+'/'+steps.length;txt.textContent=t;nx.textContent=i===steps.length-1?'Gotowe':'Dalej';
- if(tg){tg.classList.add('tutfocus14');const r=tg.getBoundingClientRect(),bw=Math.min(320,innerWidth-24);let x=Math.min(innerWidth-bw-12,Math.max(12,r.left+r.width/2-bw/2)),y=r.bottom+12;if(y+170>innerHeight)y=Math.max(12,r.top-182);box.style.left=x+'px';box.style.top=y+'px';box.style.width=bw+'px'}}
- show()}
+ let closeGuide=()=>{};
+ function tutorial(force){if(!force&&document.querySelector(".tut14"))return;
+ const id='zpGuide22.'+(guest?'demo':user?.id);
+ try{if(!force&&localStorage.getItem(id))return}catch{}
+ closeGuide();
+ const steps=[
+ ['.hud9','Pierwsze kroki',guest?'Grasz treningowo. Aby zapisywać postęp i odbierać nagrody, zaloguj się i adoptuj kota, psa lub królika.':'Na górze znajdziesz zdrowie, manę, poziom i saldo Z Coins. Na początek rusz do Gospody na Zielonej polanie.'],
+ [small()?'.stick9':'.sprite.player','Ruch i mapa',small()?'Przesuń joystick lub dotknij celu na mapie. Na minimapie turkusowe punkty oznaczają postacie, a czerwone potwory.':'Kliknij cel na mapie lub użyj WASD albo strzałek. Podejdź do postaci i naciśnij E, żeby porozmawiać.'],
+ ['.quest9','Pierwszy rozdział','Sprawdź bieżący cel. Porozmawiaj w Gospodzie, szukaj śladów i podążaj za wskazówkami do bossa. W panelu Światy wybierzesz rozdział.'],
+ ['.dock9','Pierwsza walka','Podejdź do potwora i wybierz „Atakuj”. Pilnuj many i używaj umiejętności pupila.'+(small()?'':' Skróty klawiaturowe to 1–4 i R.')+' Polowania dają XP i Z Coins.'],
+ ['.compass9','Skrzynie na mapie','Podejdź do pomarańczowej kropki, żeby zebrać sprzęt. W każdym świecie są cztery skrzynie. Każda odnawia się po 15 minutach, bez dziennego limitu.'],
+ ['[data-tab="sprzet"]','Ubierz pupila','Otwórz Sprzęt i porównaj statystyki. Załóż najlepsze przedmioty. Zbędny sprzęt możesz rozłożyć na rudę do ulepszeń. W zakładce Skrzynki kupisz kolejne przedmioty za ZC.'],
+ ['[data-tab="jobs"]','Zacznij od zbierania','W Profesjach wybierz łowisko, kopalnię, las lub zioła. Użyj „Prowadź na miejsce”. Możesz rozwijać wszystkie siedem profesji na jednym koncie.'],
+ ['[data-tab="jobs"]','Ryby i kryształy','Wędkarstwo • dotknij ryby i przytrzymuj zwijanie z przerwami, by utrzymać wskaźnik w zielonym polu. Górnictwo • klikaj podświetlone bloki obok kilofa i szukaj kryształów.'],
+ ['[data-tab="jobs"]','Drewno i zioła','Drwal • uderz po stronie bez gałęzi, gdy znacznik przechodzi przez zielone pole. Dziesięć trafień kończy rundę. Zielarstwo • przytrzymaj roślinę ze wzoru i puść w zielonej strefie.'],
+ ['[data-tab="jobs"]','Pierwsze ulepszenie','Zbierz 3 kryształy i 3 drewna. Otwórz Profesje → Narzędzia i wybierz „Wytwórz”. Ulepszenia do +4 zwiększają zbiory. Na telefonie przewijaj zakładki w bok.'],
+ ['[data-tab="jobs"]','Warsztat','Alchemia wymaga właściwej kolejności składników, gotowanie kontroli temperatury, a kowalstwo celnych uderzeń. Zdobądź co najmniej 20%. Przy słabszym wyniku zachowasz składniki.'],
+ ['[data-tab="jobs"]','Zarób pierwsze Z Coins','W Magazynie sprawdzisz zapasy. Na Rynku sprzedasz kupcowi do 10 sztuk naraz lub wystawisz ofertę dla innych. W Mistrzostwie znajdziesz zamówienie dnia za 60 ZC.'],
+ ['.compass9','Co dalej?','Żółty punkt to boss, fioletowy prowadzi do groty, różowy oznacza wspólny rajd. Sprawdź też Arenę i wyzwij innego gracza. Do przewodnika wrócisz przyciskiem „?”.']
+ ];
+ let i=0;
+ const box=el('div','','tut14'),txt=el('p'),cnt=el('small'),heading=el('strong'),nx=btn('Dalej',()=>{i++;show()},'primary'),prev=btn('Wstecz',()=>{if(i>0)i--;show()}),sk=btn('Pomiń',end);
+ box.setAttribute('role','region');box.setAttribute('aria-label','Samouczek');txt.setAttribute('aria-live','polite');
+ box.append(cnt,heading,txt,el('div','','tutb14'));box.lastChild.append(sk,prev,nx);document.body.append(box);
+ let tg;
+ function cleanup(){tg?.classList.remove('tutfocus14');box.remove();window.removeEventListener('resize',show)}
+ closeGuide=cleanup;
+ function end(){cleanup();try{localStorage.setItem(id,'1')}catch{}}
+ function show(){
+ tg?.classList.remove('tutfocus14');if(i>=steps.length){end();return}
+ const [sel,label,body]=steps[i];tg=screen.querySelector(sel);
+ if(!tg?.getClientRects().length)tg=null;
+ cnt.textContent='ZAWLOX PETS   •   '+(i+1)+' / '+steps.length;heading.textContent=label;txt.textContent=body;
+ prev.disabled=!i;nx.textContent=i===steps.length-1?'Graj':'Dalej';
+ const bw=Math.min(354,innerWidth-24);box.style.width=bw+'px';
+ const r=tg?.getBoundingClientRect(),h=box.offsetHeight;
+ let y=(innerHeight-h)/2;
+ if(r&&r.width>0&&r.left>=0&&r.right<=innerWidth&&(r.bottom+h+24<innerHeight||r.top>h+24)){
+ if(!sel.startsWith('['))tg.classList.add('tutfocus14');
+ y=r.bottom+h+24<innerHeight?r.bottom+10:r.top-h-10}
+ box.style.left=Math.max(12,(innerWidth-bw)/2)+'px';box.style.top=Math.max(12,y)+'px'
+ }
+ window.addEventListener('resize',show);show()
+ }
  function bubble(node,txt){node.querySelector('.say14')?.remove();const b=el('span',txt,'say14');node.append(b);setTimeout(()=>b.remove(),2600)}
  function emote(i){if(Date.now()<emoAt||!EMO[i])return;emoAt=Date.now()+1500;bubble(me,EMO[i]);sfx('pop');sendEmote(i)}
  const compass=el('div','','compass9');const cs=Math.max(3,Math.floor(216/Math.max(N,H)));mini.width=N*cs;mini.height=H*cs;
@@ -912,7 +949,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const targetBar=el('div','','target9');targetBar.append(log,hp);
  let toastT=0;new MutationObserver(()=>{targetBar.classList.add('show14');clearTimeout(toastT);toastT=setTimeout(()=>{if(!fighting&&hp.hidden)targetBar.classList.remove('show14')},4200)}).observe(log,{childList:true,characterData:true,subtree:true});
  setTimeout(()=>{targetBar.classList.add('show14');toastT=setTimeout(()=>targetBar.classList.remove('show14'),5200)},300);dock.append(action);
- const plotKey='zpStory.'+(user?.id||'gosc')+'.'+k;let plot={};for(const f of (home.game?.plot?.[k]||[]))plot[f]=1;
+ const plotKey='zpStory22.'+(user?.id||'gosc')+'.'+k;let plot={};for(const f of (home.game?.plot?.[k]||[]))plot[f]=1;
  if(!guest&&user){let old={};try{old=JSON.parse(localStorage.getItem(plotKey)||'{}')||{}}catch{}for(const f of ['plotki','mira','relikt'])if(old[f]&&!plot[f]){plot[f]=1;sb.rpc('pet_quest',{op:'plot',choice:k,target:f}).then(({data})=>{if(data?.game)home.game.plot=data.game.plot}).catch(()=>{})}}
  const goal=el('small','','goal14');
  function goalText(){if(guest)return 'Trening – adoptuj pupila, by grać fabułę';if(home.game?.boss?.[k])return '✓ Świat ukończony · polowania i powtórki';
@@ -1284,7 +1321,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  shareTimer=setInterval(share,60);
  }catch(e){town=null}}
  tick();camera();const loop=setInterval(tick,65);if(ready&&!home.active&&!cave)setTimeout(()=>starter(false),450);
- endBattle=()=>{dead=true;stop16();workOpen=()=>{};clearInterval(shareTimer);clearInterval(stepTimer);if(town){try{sb.removeChannel(town)}catch{}town=null}document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
+ endBattle=()=>{dead=true;closeGuide();stop16();workOpen=()=>{};clearInterval(shareTimer);clearInterval(stepTimer);if(town){try{sb.removeChannel(town)}catch{}town=null}document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
 }
 function campaign(a,g,gear){
  const guest=!home.active,pet=home.pets[home.active],power=guest?0:50+(level(pet.xp)-1)*90+slots.reduce((s,_,i)=>s+Math.round(value(gear[i])*setOf(gear).mult)*12,0),plan=guide(g,power);
@@ -1345,7 +1382,7 @@ function playBattle(a,trip){
  const foot=el('div','','beatFoot');foot.append(finish);if(training)foot.append(back);
  finish.hidden=true;
  box.append(head,hp,stage,scoreBox,pad,help,foot);a.append(box);
- const key='zBeat1:'+ (user?.id||'guest')+':'+k+':'+(training?'demo':'live');
+ const key='zBeat22:'+ (user?.id||'guest')+':'+k+':'+(training?'demo':'live');
  let best=0;try{best=Number(localStorage.getItem(key))||0}catch{}
  let score=0,streak=0,peak=0,done=false,dead=false,sending=false,frame=0,last=-1,turn=0,start=performance.now(),next=start+650,shot=null,displayed=-1;
  const clock=()=>Math.floor(Date.now()/1000+offset);

@@ -446,7 +446,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  function dot(p,c,r){ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(p)*cs+cs/2,Y(p)*cs+cs/2,Math.max(1.6,r*cs/6),0,7);ctx.fill()}
  mobs.forEach(m=>{if(!m.node.hidden&&dist(pos,m.p)<=(cave?7:9))dot(m.p,'#ff815e',2.4)});for(const s of places)dot(s.p,s.type==='gate'||s.type==='exit'?'#bc9fff':'#94fff5',3);if(!boss.hidden||(!cave&&revealed.has(key)))dot(den,'#ffcf41',5);dot(pos,'#fff',4)
  }
- let direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,held='',pending=false;
+ let direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,held='',pending=false,ambushAt=0;
  const paused=()=>talk.open||$('drawer').open||document.hidden||document.body.classList.contains('reading9');
  const effects=['Cięcie','Bariera','Unik','Leczenie'],cost=[20,25,15,35],delay=[3,6,4,9];
  const skills=effects.map((name,i)=>{const b=btn('',()=>cast(i),'skill9');b.title=name+' · '+cost[i]+' MP';b.innerHTML='<b>'+['⚔','◈','➤','✚'][i]+'</b><span>'+(i+1)+' '+name+'</span><small></small>';dock.append(b);return b});
@@ -499,14 +499,14 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const t=Date.now();if(t>=hitAt){hurt(1);hitAt=t+Math.max(420,830-speed*3)}
  if(m.hp>0&&t>=retaliate){
  const dodge=t<evade||Math.random()<.06+speed*.001;
- const damage=dodge?0:Math.max(1,Math.round((12+4*k+m.type*2)*80/(80+def)*(t<shield?.25:1)));
+ const damage=dodge?0:Math.max(1,Math.round((12+4*k+m.type*2)*(cave?1.4:1)*80/(80+def)*(t<shield?.25:1)));
  v.hp=Math.max(0,v.hp-damage);pop(me,dodge?'Unik!':'−'+damage,'#ff948a');retaliate=t+1500
  }
  log.textContent=names[m.type]+' · '+m.hp+' HP  ·  '+(retaliate-t<700?'Nadchodzi atak!':'Atak automatyczny');paint();
  await new Promise(r=>setTimeout(r,80))
  }
  if(dead)return;
- if(!v.hp){pos=start;save();place(me,pos);camera();v.hp=Math.ceil(max*.5);log.textContent='Wracasz do obozu. Użyj bariery przed ciosem.';return}
+ if(!v.hp){if(cave){v.hp=Math.ceil(max*.3);recap={user:user?.id,reward:'Pokonano cię w grocie. Odpocznij w Gospodzie i spróbuj ponownie.'};enter('exit');return}pos=start;save();place(me,pos);camera();v.hp=Math.ceil(max*.5);log.textContent='Wracasz do obozu. Użyj bariery przed ciosem.';return}
  pending=true;log.textContent='Zwycięstwo! Zbierasz łup…';m.node.hidden=true;
  if(!guest)await new Promise(r=>setTimeout(r,Math.max(0,startTime+sec*1000+120-Date.now())));
  if(dead)return;
@@ -518,7 +518,15 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  finally{busy=fighting=pending=false;enemy=null;hp.hidden=true;m.node.classList.remove('hit');if(!dead){track();paint()}}
  };
  log.id='huntLog';log.textContent=recap?.reward||(cave?'Szukaj reliktu na północy.':'Kliknij Mirę na placu, by poznać trop.');hp.hidden=true;
- const targetBar=el('div','','target9');targetBar.append(log,hp);dock.append(action);questBox.append(el('strong',chapters[k][0]),bar);
+ const targetBar=el('div','','target9');targetBar.append(log,hp);dock.append(action);
+ const plotKey='zpStory.'+(user?.id||'gosc')+'.'+k;let plot={};try{plot=JSON.parse(localStorage.getItem(plotKey)||'{}')||{}}catch{}
+ const goal=el('small','','goal14');
+ function goalText(){if(guest)return 'Trening – adoptuj pupila, by grać fabułę';if(home.game?.boss?.[k])return '✓ Świat ukończony · polowania i powtórki';
+ if(!plot.plotki)return '1/4 · Posłuchaj wieści w Gospodzie';if(!plot.mira)return '2/4 · Porozmawiaj z Mirą';
+ if(!plot.relikt&&!revealed.has(surfaceKey))return '3/4 · Zdobądź relikt z groty';return '4/4 · Pokonaj bossa: '+bosses[k]}
+ function updGoal(){goal.textContent='Zadanie '+goalText()}
+ function mark(f){if(plot[f])return;plot[f]=1;try{localStorage.setItem(plotKey,JSON.stringify(plot))}catch{}updGoal()}
+ updGoal();questBox.append(el('strong',chapters[k][0]),goal,bar);
  const screen=el('div','','screen9');const back=document.createElement('a');back.href='./';back.className='home9';back.textContent='‹ zawlox.pl';back.title='Wróć na stronę zawlox.pl';back.setAttribute('aria-label','Wróć na stronę zawlox.pl');screen.append(view,hud,compass,questBox,targetBar,dock,stick,fold,fs,back);story.prepend(screen);if(!ready)log.textContent='Brak połączenia. Otwórz panel Pupil.';else if(!guest&&nextLocked())log.textContent='Polowania wymagają ukończenia poprzednich krain.';function nextLocked(){return !home.game?.boss?.[k]&&realms.some((_,i)=>i<k&&!home.game?.boss?.[i])}
  const talk=el('dialog','','talk10'),nearby=btn('',()=>visit(closest()),'local10');
  function closest(){return places.find(s=>dist(s.p,pos)<=1)}
@@ -544,15 +552,19 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  say('Za co trzecie nagradzane polowanie dostajesz rudę. Każde ma też 20% szans na przedmiot.');
  offer(guest?'Wybierz pupila':'Otwórz skrzynki',()=>openPanel(guest?'kolekcja':'skrzynki'))
  }else{
- const pick=el('select'),card=el('section','','forgeCard'),note=el('div',smithMessage,'note11');
+ const card=el('section','','forgeCard'),note=el('div',smithMessage,'note11'),grid=el('div','','smithGrid'),wrap=el('div','','smithWrap'),left=el('div','','smithLeft');
  smithMessage='';note.setAttribute('role','status');
  const best=ids.slice().sort((a,b)=>(value(b)-value(gear[slot(b)]))-(value(a)-value(gear[slot(a)])))[0];
- pick.setAttribute('aria-label','Przedmiot do obróbki');
- for(const n of ids)pick.add(new Option((gear[slot(n)]===n?'✓ ':'')+ranks[tier(n)]+' · '+label(n)+' ×'+bag[n],String(n)));
- pick.value=String(ids.includes(smithItem)?smithItem:best);
- talk.append(note,pick,card);
+ let cur=ids.includes(smithItem)?smithItem:(ids.find(n=>gear[slot(n)]===n)??best);
+ const tiles=new Map();
+ for(const n of ids){const worn=gear[slot(n)]===n,b=btn('',()=>{cur=n;note.textContent='';draw()},'stile'+(worn?' worn':''));
+ b.style.setProperty('--q',inks[tier(n)]);b.append(gearIcon(n,46));if(bonus(n))b.append(el('b','+'+bonus(n),'slv'));if(bag[n]>1)b.append(el('i','×'+bag[n],'scnt'));if(worn)b.append(el('i','✓','sworn'));
+ b.title=ranks[tier(n)]+' · '+label(n);b.setAttribute('aria-label',b.title);tiles.set(n,b);grid.append(b)}
+ left.append(el('small','Twój ekwipunek · ✓ założone · kliknij przedmiot','smithHint'),grid);wrap.append(left,card);
+ talk.append(note,wrap);
  function draw(){
- const n=smithItem=Number(pick.value),lv=bonus(n),cost=1+Math.floor(lv/3),count=bag[n],gain=[1,2,4,7,11,16][tier(n)],wear=gear[slot(n)]===n,delta=value(n)-value(gear[slot(n)]);
+ tiles.forEach((b,id)=>b.setAttribute('aria-pressed',String(id===cur)));
+ const n=smithItem=cur,lv=bonus(n),cost=1+Math.floor(lv/3),count=bag[n],gain=[1,2,4,7,11,16][tier(n)],wear=gear[slot(n)]===n,delta=value(n)-value(gear[slot(n)]);
  card.replaceChildren();card.style.setProperty('--quality',inks[tier(n)]);
  const row=el('div','','smithRow'),title=el('div');
  title.append(el('strong',ranks[tier(n)]+'  ·  +'+lv+' / 15'),el('div',label(n)),el('small',wear?'Na wyposażeniu':(delta>=0?'+':'')+delta*12+' mocy po założeniu'));
@@ -580,11 +592,21 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  });
  melt.disabled=count<2;card.append(melt)
  }
- pick.onchange=()=>{note.textContent='';draw()};draw();
+ draw();
  say('Ulepszenie dotyczy wszystkich kopii tego wariantu. Rozłożenie jednej kopii zachowuje poziom pozostałych.');
  }
  }else if(s.type==='inn'){
- say('Odpocznij przy ogniu. Uzupełnisz całe zdrowie i manę bez opłat.');
+ const rumors=['Od wczoraj nikt nie widział gwiazd. Drwale mówią, że Król mchów świeci nocą jak latarnia. Mira zna polanę najlepiej – zapytaj ją.',
+ 'Kupcy wracają z lasu z pustymi wozami i opowiadają o drzewach, które szepczą. Coś pilnuje drogi na pustynię.',
+ 'Karawana z królewską pieczęcią zaginęła między wydmami. Woźnica przysięga, że widział złote miasto, które znikało.',
+ 'Rybacy słyszą spod lodu głos, który zna imiona naszych pupili. Nikt nie odważył się zejść do Kryształowej Szczeliny.',
+ 'Popiół spada na dachy od trzech dni. Kowale z Kuźni Ignis mówią, że smok pilnuje czegoś jasnego jak słońce.',
+ 'Brama twierdzy stoi otworem, choć nikt jej nie otwierał. Ktoś w zbroi chodzi po murach bez pochodni.',
+ 'Na niebie pojawiło się oko i każdej nocy jest bliżej. Stacja Lyra prosi o pomoc każdego, kto niesie odłamek.',
+ 'Wszystkie drogi prowadzą teraz do Sadów Avo. Mówią, że król czeka na tego, kto zebrał siedem odłamków.'];
+ if(!guest){talk.append(el('strong',home.game?.boss?.[k]?'Wieści · świat ukończony':'Wieści z traktu','ore11'));
+ say(home.game?.boss?.[k]?'Wszyscy mówią o tym, jak pokonałeś '+bosses[k]+'. Kolejny świat jest otwarty – zajrzyj do zakładki Światy.':rumors[k]);mark('plotki')}
+ say('Odpocznij przy ogniu. Uzupełnisz całe zdrowie i manę bez opłat. Przed wejściem do groty to dobry pomysł.');
  offer('Odpocznij',()=>{v.hp=max;v.mp=mpMax;paint();log.textContent='Pełne zdrowie i mana.'})
  const z=home.game?.dz,today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'});
  if(user&&z?.q&&z.d===today){
@@ -601,14 +623,17 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  talk.append(el('small','Dziś: '+(z.n||0)+'/40 wypraw · wspólny limit 3000 XP dziennie','limit12'))
  }
  }else if(s.type==='guide'){
- say(chapters[k][1]);say('Twój cel to '+bosses[k]+'. '+(Y(den)<CY?'Idź na północ':'Idź na południe')+(X(den)<CX?' i na zachód.':' i na wschód.')+' Potrzebna moc: '+gates[k]+'.');
- say('Na północ od placu znajdziesz grotę. Relikt odsłoni położenie bossa.');
- offer('Prowadź do groty',()=>{route(id(13,5));arrival=places.find(s=>s.type==='gate')})
+ if(!guest)mark('mira');say(chapters[k][1]);say('Twój cel to '+bosses[k]+'. '+(Y(den)<CY?'Idź na północ':'Idź na południe')+(X(den)<CX?' i na zachód.':' i na wschód.')+' Potrzebna moc: '+gates[k]+'.');
+ say('Na północ od placu jest wejście do groty. Relikt w jej głębi odsłoni legowisko bossa – ale potwory w środku atakują same i nie odzyskasz tam sił. Odpocznij w Gospodzie, zanim zejdziesz.');
+ offer('Prowadź do groty',()=>{route(id(13+DX,5+DY));arrival=places.find(s=>s.type==='gate')})
  }else if(s.type==='relic'){
  say('Wewnątrz kryształu migocze znak. Po powrocie na powierzchnię zobaczysz złoty punkt na minimapie.');
- offer('Odczytaj znak',()=>{revealed.add(surfaceKey);try{localStorage.setItem(surfaceKey+'.r','1')}catch{}log.textContent='Znak odczytany. Wyjście jest na południu.'})
+ offer('Odczytaj znak',()=>{mark('relikt');revealed.add(surfaceKey);try{localStorage.setItem(surfaceKey+'.r','1')}catch{}log.textContent='Znak odczytany. Wyjście jest na południu.'})
  }else{
- say(s.type==='gate'?caverns[k]+' • Poszukaj reliktu na północy podziemi. Wrócisz przez bramę na południu.':'Wróć do osady '+villages[k]+'.');
+ if(s.type==='gate'){say(caverns[k]+' • Relikt leży na północy podziemi. Wrócisz przez bramę na południu.');
+ say('Uwaga: w grocie potwory atakują same, a zdrowie się nie odnawia. Polegniesz – wrócisz do osady z resztką sił.');
+ talk.append(el('strong','Twoje zdrowie: '+v.hp+' / '+max+(v.hp<max*.8?' · lepiej najpierw odpocznij w Gospodzie':' · gotowy'),v.hp<max*.8?'warn14':'ok14'))}
+ else say('Wróć do osady '+villages[k]+'.');
  offer(s.type==='gate'?'Wejdź do groty':'Wyjdź na powierzchnię',()=>enter(s.type))
  }
  talk.append(btn('Zamknij',close));talk.showModal()
@@ -621,20 +646,22 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  let arrival=null;
  screen.append(nearby,talk);
  const resize=new ResizeObserver(camera);resize.observe(view);document.addEventListener('keydown',keydown);document.addEventListener('keyup',up);window.addEventListener('blur',release);
- function safeTown(p){return X(p)>=7&&X(p)<=19&&Y(p)>=8&&Y(p)<=13}
+ function safeTown(p){return X(p)>=7+DX&&X(p)<=19+DX&&Y(p)>=8+DY&&Y(p)<=13+DY}
  function tick(){
  const t=Date.now();
  if(paused()){release();return}
  if(!fighting&&t>=nextMove){if(direction)walk(direction);else if(queue.length)walk(queue.shift()-pos);nextMove=t+125}
- if(arrival&&!queue.length){const s=arrival;arrival=null;if(pos===s.p)visit(s)}if(t>=regen){regen=t+1000;v.mp=Math.min(mpMax,v.mp+(fighting?3:7));if(!fighting)v.hp=Math.min(max,v.hp+Math.ceil(max*.04));paint()}
+ if(arrival&&!queue.length){const s=arrival;arrival=null;if(pos===s.p)visit(s)}if(t>=regen){regen=t+1000;v.mp=Math.min(mpMax,v.mp+(fighting?3:7));if(!fighting&&!cave)v.hp=Math.min(max,v.hp+Math.ceil(max*.04));paint()}
  for(const m of mobs)m.node.hidden=m===enemy?pending:m.back>now();
  if(t>=patrol&&!fighting){
  patrol=t+850;
  for(const m of mobs){
- if((!cave&&safeTown(pos))||m.node.hidden||m.type===0||dist(m.p,pos)>5||dist(m.p,pos)<=1)continue;
+ if((!cave&&safeTown(pos))||m.node.hidden||(!cave&&m.type===0)||dist(m.p,pos)>(cave?6:5)||dist(m.p,pos)<=1)continue;
  const n=[m.p+1,m.p-1,m.p+N,m.p-N].find(p=>!blocked.has(p)&&p!==den&&(cave||!safeTown(p))&&dist(p,pos)<dist(m.p,pos)&&!mobs.some(o=>o.p===p));
  if(n){m.p=n;place(m.node,n)}
  }}
+ if(cave&&!fighting&&!busy&&!talk.open&&t>=ambushAt){const m=mobs.find(m=>!m.node.hidden&&m.back<=now()&&dist(m.p,pos)<=1);
+ if(m){ambushAt=t+2600;queue=[];release();track();focus=m;action.onclick();log.textContent='Zasadzka! '+names[m.type]+' atakuje!'}}
  me.classList.toggle('ward9',t<shield||t<evade);track();map()
  }
  if(reopenSmith){reopenSmith=false;queueMicrotask(()=>{if(!dead)visit(places.find(s=>s.type==='smith'))})}
@@ -858,7 +885,7 @@ let starterSeen=false;
 function starter(force){
  if(!ready||home.active||(!force&&starterSeen)||document.querySelector('dialog.starter13'))return;starterSeen=true;
  const d=el('dialog','','starter13');document.body.append(d);d.addEventListener('close',()=>d.remove());
- d.append(el('small','Witaj w Zawlox Pets','kick13'),el('h2','Wybierz swojego pierwszego pupila'),el('p','Pierwszy pupil jest za darmo. Kolejne odblokujesz, zdobywając XP, a rzadsze wyklujesz z fragmentów z wypraw.','lead13'));
+ d.append(el('small','Witaj w Zawlox Pets','kick13'),el('h2','Wybierz swojego pierwszego pupila'),el('p','O świcie z nieba zniknęły wszystkie gwiazdy. Pestka Świtu, która je trzymała, rozpadła się na osiem odłamków ukrytych w ośmiu światach. Wyrusz z pupilem, odnajdź je i przywróć świt. Pierwszy pupil jest za darmo.','lead13'));
  const row=el('div','','starters13'),name=document.createElement('input'),note=el('p','','note13');let pick=0;
  name.maxLength=18;name.className='name13';name.setAttribute('aria-label','Imię pupila');note.setAttribute('role','status');
  const go=btn('Adoptuj',async()=>{const nm=name.value.trim();if(nm.length<2){note.textContent='Imię musi mieć od 2 do 18 znaków.';return}

@@ -508,6 +508,13 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 <div id="rs-list" class="rs-list">Ładowanie…</div>
                 <p id="rs-status" class="rs-status" role="status" aria-live="polite"></p>
             </section>
+            <section id="live-bonus" class="hud panel wide" aria-labelledby="lb-title">
+                <h2 id="lb-title" class="panel-title">Bonus „Zawlox na żywo”</h2>
+                <p class="rs-info">Gdy streamujesz, włącz bonus: gracze w Zawlox Pets dostają <strong>×2 XP i Z Coins</strong> (i dwa razy wyższe dzienne limity), a na mapie widać baner „Zawlox na żywo”. Bonus wyłącza się sam po 8 godzinach.</p>
+                <p id="lb-state" class="rs-status" role="status">Ładowanie…</p>
+                <button id="lb-on" type="button" class="btn btn-primary">Włącz na 8 godzin</button>
+                <button id="lb-off" type="button" class="btn">Wyłącz</button>
+            </section>
         </div>
     </main>
 
@@ -1205,8 +1212,17 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             $('doladuj').onclick=()=>rewardPerson({user_id:user.id,name:'Twoje konto',self:true});
             $('settings').hidden = false;
             if(location.hash==='#doladuj')$('doladuj').click();
-            await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord(), loadReset()]);
+            await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord(), loadReset(), loadLive()]);
             if(location.hash==='#nagrody') $('nagrody').scrollIntoView();
+        }
+
+        // bonus „Zawlox na żywo” – przełącznik właściciela (wygasa po 8 h)
+        async function loadLive(){
+            const st=$('lb-state');
+            const show=(d)=>{st.textContent=d&&d.live?'Bonus włączony do '+new Date(d.until).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.':'Bonus jest wyłączony.';$('lb-off').disabled=!(d&&d.live)};
+            try{const {data}=await sb.rpc('live_state');show(data)}catch(e){st.textContent='Nie udało się sprawdzić stanu bonusu.'}
+            const set=async(on)=>{$('lb-on').disabled=$('lb-off').disabled=true;const {data,error}=await sb.rpc('owner_live',{p_on:on});$('lb-on').disabled=false;if(error){st.textContent='Nie udało się zmienić bonusu.';return}show(data)};
+            $('lb-on').onclick=()=>set(true);$('lb-off').onclick=()=>set(false);
         }
 
         // =====================================================================

@@ -208,6 +208,26 @@ function achRender(){if(!window.ZP_ACH||!user||!home.active)return;const host=$(
  const ids=new Set(done.map(x=>x.id));
  if(achSeen){for(const x of done)if(!achSeen.has(x.id)){const t=el('div','','achtoast14');t.append(el('i',x.icon),el('div','')),t.lastChild.append(el('small','Nowe osiągnięcie!'),el('strong',x.name));document.body.append(t);sfx('level');setTimeout(()=>t.remove(),4200)}}
  achSeen=ids}
+// wymiany przedmiotów i drużyny (panel Areny)
+let myGuild=null;
+const freeItems=g=>{const worn=new Set(Object.values(g?.gear||{}).map(Number));return Object.entries(g?.bag||{}).map(([n,c])=>[+n,c-(worn.has(+n)?1:0)]).filter(([,c])=>c>0).map(([n])=>n).sort((a,b)=>b-a)};
+const itemName=n=>n==null?'nic (prezent)':ranks[tier(n)]+' · '+item(n);
+function itemTile(n,on,pick){const b=btn('',pick,'titem14'+(on?' on':''));b.style.setProperty('--q',inks[tier(n)]);b.append(gearIcon(n,40));b.title=itemName(n);return b}
+async function reloadHome(){try{const r=await sb.rpc('pet_quest');if(r.data){home=r.data;renderCollection();hudRefresh()}}catch{}}
+async function tradeList(){const box=$('tradeBox');if(!box||!user)return;box.replaceChildren(el('h3','Wymiany przedmiotów'),el('small','Kliknij innego gracza na mapie i wybierz „Wymiana”. Ulepszenia u Kowala zostają u poprzedniego właściciela.'));
+ const {data,error}=await sb.rpc('pet_trade',{cmd:'list'});if(error){box.append(el('p','Nie udało się wczytać wymian.'));return}
+ if(!data?.length){box.append(el('p','Brak ofert wymiany.'));return}
+ for(const r of data){const row=el('div','','trow14');row.append(el('span',(r.sent?'Ty → '+r.rival:r.rival+' → Ty')+': daje '+itemName(r.sent?r.give:r.give)+' · chce '+itemName(r.want)));
+ if(r.status==='open'){if(!r.sent)row.append(btn('Akceptuj',async()=>{const {error}=await sb.rpc('pet_trade',{cmd:'accept',ref:r.id});row.lastChild.textContent=error?({missing:'Ten gracz nie ma już przedmiotu',want:'Nie masz już tego przedmiotu',expired:'Oferta wygasła'}[error.message]||'Nie udało się'):'Wymieniono ✓';if(!error){sfx('chest');reloadHome()}},'primary'));
+ row.append(btn(r.sent?'Wycofaj':'Odrzuć',async()=>{await sb.rpc('pet_trade',{cmd:'cancel',ref:r.id});tradeList()}))}else row.append(el('em',r.status==='done'?'✓ wymieniono':'zamknięta'));box.append(row)}}
+async function guildView(){const box=$('guildBox');if(!box||!user)return;box.replaceChildren(el('h3','Drużyny'));
+ try{const {data}=await sb.rpc('pet_guild',{cmd:'mine'});myGuild=data||null}catch{}
+ if(myGuild){const c=el('div','','gcard14');c.append(el('strong','['+myGuild.tag+'] '+myGuild.name),el('small',(myGuild.members||[]).length+' / 20 członków · gdy 3+ osoby z drużyny biją dziś rajd, ciosy +15%'));
+ const ul=el('ol');(myGuild.members||[]).forEach(m=>ul.append(el('li',m.nick+' · '+m.xp+' XP')));c.append(ul,btn('Opuść drużynę',async()=>{if(!confirm('Na pewno opuścić drużynę?'))return;await sb.rpc('pet_guild',{cmd:'leave'});guildView()}));box.append(c);return}
+ const f=el('form','','gform14'),nm=el('input'),tg=el('input');nm.placeholder='Nazwa drużyny (3–24 znaki)';nm.maxLength=24;tg.placeholder='Znacznik, np. ZAW';tg.maxLength=4;const note=el('small');
+ f.append(nm,tg,el('button','Załóż drużynę','primary'),note);f.onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('pet_guild',{cmd:'create',p_name:nm.value,p_tag:tg.value});if(error){note.textContent=({taken:'Ta nazwa lub znacznik są zajęte.',invalid:'Nazwa: 3–24 znaki (litery, cyfry, spacje). Znacznik: 2–4 litery lub cyfry.',member:'Jesteś już w drużynie.'}[error.message]||'Nie udało się założyć drużyny.');return}guildView()};box.append(f);
+ const {data:list}=await sb.rpc('pet_guild',{cmd:'list'});const ol=el('div','','glist14');(list||[]).forEach(g=>{const r=el('div','','trow14');r.append(el('span','['+g.tag+'] '+g.name+' · '+g.members+'/20 · '+g.xp+' XP'),btn('Dołącz',async()=>{const {error}=await sb.rpc('pet_guild',{cmd:'join',p_id:g.id});if(error){r.lastChild.textContent=error.message==='full'?'Pełna':'Nie udało się';return}guildView()}));ol.append(r)});
+ if(!list?.length)ol.append(el('p','Nie ma jeszcze żadnej drużyny – załóż pierwszą!'));box.append(ol)}
 async function achLoad(){if(!user||!sb)return;try{const {data}=await sb.rpc('pet_card',{owner_id:user.id});if(data?.ach){achDuels=Number(data.ach.duels)||0;achRender()}}catch{}}
 function render(){renderCollection();panels()}
 let hudRefresh=()=>{};
@@ -482,6 +502,22 @@ land.innerHTML=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*siz
  catch(e){const m=String(e?.message||'');if(m==='killed'){raid.auto=false;raid.poll=0}else if(m==='limit'){raid.auto=false;log.textContent='Limit 150 ciosów w rajdzie na dziś.'}else if(m!=='wait'){raid.auto=false;log.textContent='Nie udało się zaatakować bossa.'}}
  raid.busy=false;raidPaint()}}
  let sendRaid=()=>{};
+ // bonus „na żywo” i noc (stan z serwera), złoty potwór (raz na godzinę w świecie)
+ const liveBar=el('div','','live14');liveBar.hidden=true;let liveAt=0;
+ async function liveTick(t){if(t<liveAt||!sb)return;liveAt=t+60000;try{const {data}=await sb.rpc('live_state');if(!data||dead)return;
+ view.classList.toggle('night14',!!data.night&&!cave);liveBar.hidden=!data.live&&!data.night;liveBar.className='live14'+(data.live?' on':'');
+ liveBar.textContent=data.live?'🔴 Zawlox na żywo – bonus ×2 XP i ZC'+(data.night?' · 🌙 noc ×1,25':''):'🌙 Noc – nocne potwory, łup ×1,25 i częstsze przedmioty'}catch{liveAt=t+120000}}
+ const gold={node:null,p:null,st:null,at:0,busy:false};
+ async function goldTick(t){if(cave||guest||!user||!sb||dead)return;
+ if(t>=gold.at){gold.at=t+30000;try{const {data}=await sb.rpc('pet_golden',{cmd:'read',k});if(dead||!data)return;gold.st=data;
+ if(data.active&&!data.claimed){if(!gold.node){const free=spots.filter(p=>!mobs.some(m=>m.p===p)&&!chests.some(c=>c.p===p)&&dist(p,start)>5&&X(p)>2&&Y(p)>2&&X(p)<N-3&&Y(p)<H-3);if(free.length){gold.p=free[data.spot%free.length];
+ gold.node=actor(gold.p,'<svg viewBox="0 0 64 64" stroke="#5a3b00" stroke-width="3" stroke-linejoin="round"><path fill="#ffd34d" d="M7 45Q8 12 32 12T57 45Q52 56 32 52Q10 57 7 45"/><path d="M18 28l9 5m10 0 9-5M28 42h8" stroke-linecap="round"/><circle cx="23" cy="21" r="3" fill="white" stroke="none"/><path d="M32 2l3 6 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1z" fill="#fff7c2" stroke="none"/></svg>','gold14');gold.node.title='Złoty potwór';
+ log.textContent='✨ W okolicy pojawił się złoty potwór! Pierwszy, kto go dopadnie, dostaje 150 ZC.';sfx('chest')}}}
+ else if(gold.node){gold.node.remove();gold.node=null;if(data.claimed&&!data.mine)log.textContent='Złotego potwora złapał '+(data.by||'inny gracz')+'.'}}catch{gold.at=t+60000}}
+ if(gold.node&&!gold.busy&&!fighting&&dist(pos,gold.p)<=1){gold.busy=true;try{const {data,error}=await sb.rpc('pet_golden',{cmd:'hit',k});if(error)throw error;
+ const gn=gold.node;gold.node=null;pop(gn,'+150 ZC','#ffe370','crit14');gn.classList.add('open14');setTimeout(()=>gn.remove(),700);sfx('win');sendGold();const fresh=await sb.rpc('pet_quest');if(fresh.data){home=fresh.data;renderCollection();hudRefresh()}log.textContent='Złapałeś złotego potwora! +150 ZC · +100 XP'}
+ catch(e){log.textContent=e?.message==='taken'?'Ktoś był szybszy – złoty potwór już złapany.':'Złoty potwór uciekł.';gold.node?.remove();gold.node=null}gold.busy=false}}
+ let sendGold=()=>{};
  async function openChest(c){
  if(chestBusy||c.done||c.lock)return;chestBusy=true;release();queue=[];
  const {data:r,error}=await sb.rpc('pet_quest',{op:'chest',choice:k,target:String(c.i)});chestBusy=false;
@@ -493,7 +529,7 @@ land.innerHTML=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*siz
  const card=el('div','','loot14');card.style.setProperty('--q',inks[tier(n)]);const ic=el('span');ic.append(gearIcon(n,64));card.append(ic,el('b',ranks[tier(n)]),el('p',label(n)));talk.append(card);
  talk.append(btn('Zobacz w Sprzęcie',()=>{talk.close();openPanel('sprzet')},'primary'),btn('Zamknij',()=>talk.close()));talk.showModal();
  log.textContent='Skrzynia: '+ranks[tier(n)]+' • '+label(n)}
- function camera(){if(!view.clientWidth)return;const vw=view.clientWidth,vh=view.clientHeight,W=N*size,T=H*size;let x=vw/2-X(pos)*size-27,y=vh/2-Y(pos)*size-27;x=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,x));y=T<=vh?(vh-T)/2:Math.min(0,Math.max(vh-T,y));land.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)'}
+ function camera(){if(!view.clientWidth)return;const vw=view.clientWidth,vh=view.clientHeight,W=N*size,T=H*size;let x=vw/2-X(pos)*size-27,y=vh/2-Y(pos)*size-27;x=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,x));y=T<=vh?(vh-T)/2:Math.min(0,Math.max(vh-T,y));land.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';view.style.setProperty('--px',Math.round(x+X(pos)*size+27)+'px');view.style.setProperty('--py',Math.round(y+Y(pos)*size+27)+'px')}
  function track(){
  const dx=X(den)-X(pos),dy=Y(den)-Y(pos),d=dist(pos,den);
  boss.hidden=cave||d>6;const place=closest();nearby.hidden=!place||fighting||!!queue.length;if(place)nearby.textContent='💬 '+place.name+(small()?'':' · E');
@@ -528,7 +564,15 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const mute=btn(sound.on?'🔊':'🔇',()=>{sound.on=!sound.on;try{localStorage.setItem('zpSound',sound.on?'1':'0')}catch{}mute.textContent=sound.on?'🔊':'🔇';if(sound.on)sfx('pop')},'mute14');mute.title='Dźwięki gry (włącz/wyłącz)';
  const EMO=['👋','😂','🔥','💀','❤️','😮'],emoBtn=btn('😊',()=>emoBox.hidden=!emoBox.hidden,'emo14'),emoBox=el('div','','emobox14');emoBox.hidden=true;emoBtn.title='Emotki (klawisze 5–0)';
  EMO.forEach((e,i)=>{const b=btn(e,()=>{emote(i);emoBox.hidden=true});b.title=e+' · klawisz '+((i+5)%10);emoBox.append(b)});
+ const helpB=btn('?',()=>tutorial(true),'help14');helpB.title='Samouczek – jak grać';
  let emoAt=0,sendEmote=()=>{};
+ function tutorial(force){let seen=false;try{seen=localStorage.getItem('zpTut1')==='1'}catch{}if(seen&&!force)return;try{localStorage.setItem('zpTut1','1')}catch{}
+ const steps=[['.hud9','To twój pupil: zdrowie (HP), mana (MP), postęp poziomu i Z Coins.'],[small()?'.stick9':'.sprite.player','Chodzisz klawiszami WASD lub strzałkami albo klikając w mapę. Na telefonie użyj joysticka.'],['.dock9','Podejdź do potwora i kliknij „Atakuj”. Umiejętności: 1–4, a R to specjalna umiejętność twojego pupila.'],['.quest9','Tu widzisz bieżące zadanie fabuły. Zacznij od Gospody – kliknij jej nazwę na mapie.'],['.compass9','Minimapa: pomarańczowe kropki to skrzynie, różowa to rajd (wspólny boss dnia). Kliknij w nią, by tam pójść.']];
+ let i=0;const box=el('div','','tut14'),txt=el('p'),cnt=el('small'),nx=btn('Dalej',()=>{i++;show()},'primary'),sk=btn('Pomiń',()=>end());box.append(cnt,txt,el('div','','tutb14'));box.lastChild.append(sk,nx);document.body.append(box);
+ function end(){box.remove();document.querySelectorAll('.tutfocus14').forEach(e=>e.classList.remove('tutfocus14'))}
+ function show(){document.querySelectorAll('.tutfocus14').forEach(e=>e.classList.remove('tutfocus14'));if(i>=steps.length){end();return}const [sel,t]=steps[i],tg=document.querySelector(sel);cnt.textContent='Samouczek '+(i+1)+'/'+steps.length;txt.textContent=t;nx.textContent=i===steps.length-1?'Gotowe':'Dalej';
+ if(tg){tg.classList.add('tutfocus14');const r=tg.getBoundingClientRect(),bw=Math.min(320,innerWidth-24);let x=Math.min(innerWidth-bw-12,Math.max(12,r.left+r.width/2-bw/2)),y=r.bottom+12;if(y+170>innerHeight)y=Math.max(12,r.top-182);box.style.left=x+'px';box.style.top=y+'px';box.style.width=bw+'px'}}
+ show()}
  function bubble(node,txt){node.querySelector('.say14')?.remove();const b=el('span',txt,'say14');node.append(b);setTimeout(()=>b.remove(),2600)}
  function emote(i){if(Date.now()<emoAt||!EMO[i])return;emoAt=Date.now()+1500;bubble(me,EMO[i]);sfx('pop');sendEmote(i)}
  const compass=el('div','','compass9');const cs=Math.max(3,Math.floor(216/Math.max(N,H)));mini.width=N*cs;mini.height=H*cs;
@@ -545,13 +589,23 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  ctx.fillStyle='#0a1a24';ctx.fillRect(0,0,mini.width,mini.height);
  for(let y=0;y<H;y++)for(let x=0;x<N;x++){let p=id(x,y);if(dist(pos,p)<=(cave?7:9))seen.add(p);if(!seen.has(p))continue;ctx.fillStyle=blocked.has(p)?shade:grass;ctx.fillRect(x*cs,y*cs,cs,cs)}
  function dot(p,c,r){ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(p)*cs+cs/2,Y(p)*cs+cs/2,Math.max(1.6,r*cs/6),0,7);ctx.fill()}
- mobs.forEach(m=>{if(!m.node.hidden&&dist(pos,m.p)<=(cave?7:9))dot(m.p,'#ff815e',2.4)});for(const s of places)dot(s.p,s.type==='gate'||s.type==='exit'?'#bc9fff':'#94fff5',3);chests.forEach(c=>{if(!c.done&&seen.has(c.p))dot(c.p,'#ffa94d',3.2)});if(raid.node&&!raid.st?.killed)dot(raid.p,'#ff4d8d',5.5);if(!boss.hidden||(!cave&&revealed.has(key)))dot(den,'#ffcf41',5);dot(pos,'#fff',4)
+ mobs.forEach(m=>{if(!m.node.hidden&&dist(pos,m.p)<=(cave?7:9))dot(m.p,'#ff815e',2.4)});for(const s of places)dot(s.p,s.type==='gate'||s.type==='exit'?'#bc9fff':'#94fff5',3);chests.forEach(c=>{if(!c.done&&seen.has(c.p))dot(c.p,'#ffa94d',3.2)});if(raid.node&&!raid.st?.killed)dot(raid.p,'#ff4d8d',5.5);if(gold.node)dot(gold.p,'#ffe14d',5);if(!boss.hidden||(!cave&&revealed.has(key)))dot(den,'#ffcf41',5);dot(pos,'#fff',4)
  }
  let direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,held='',pending=false,ambushAt=0;
  const paused=()=>talk.open||$('drawer').open||document.hidden||document.body.classList.contains('reading9');
  const effects=['Cięcie','Bariera','Unik','Leczenie'],cost=[20,25,15,35],delay=[3,6,4,9];
+ let psBtn=null;
+ const PS=[['Ognisty oddech','🔥','Potężny cios ogniem (×3,4).'],['Lodowy pancerz','❄️','Tarcza na 5 s – obrażenia ×0,25.'],['Cień','🌑','Unikasz ataków przez 3 s.'],['Leśne zioła','🌿','Leczy 25% HP teraz i 25% po 2 s.'],['Burza','⚡','Trzy szybkie ciosy błyskawicą.'],['Gwiezdny pył','✨','Cios ×2 i +30 MP.']];
+ const PSMAP={dragon:0,ember:0,phoenix:0,sun:0,fox:0,szron:1,zefir:1,penguin:1,panda:1,ghost:2,void:2,onyx:2,luna:2,cat:2,gaj:3,paproc:3,mech:3,avo:3,jade:3,bunny:3,mokka:3,storm:4,wolf:4,time:4,dog:4,kometa:5,kosmos:5,pyl:5,prism:5,zorza:5,gold:5};
+ const psi=PSMAP[home.active]??(Math.max(0,idx(home.active||'cat'))%6),ps=PS[psi];let psAt=0;
+ function petSkill(){if(paused()||guest||Date.now()<psAt||pending)return;psAt=Date.now()+20000;
+ if(psi===0)hurt(3.4);if(psi===1)shield=Date.now()+5000;if(psi===2)evade=Date.now()+3000;if(psi===3){v.hp=Math.min(max,v.hp+Math.ceil(max*.25));setTimeout(()=>{v.hp=Math.min(max,v.hp+Math.ceil(max*.25));paint()},2000)}
+ if(psi===4){hurt(1.1);setTimeout(()=>hurt(1.1),180);setTimeout(()=>hurt(1.1),360)}if(psi===5){hurt(2);v.mp=Math.min(mpMax,v.mp+30)}
+ pop(me,ps[1]+' '+ps[0],'#ffd36a','crit14');sfx(psi===0||psi===4?'crit':'level');paint()}
  const skills=effects.map((name,i)=>{const b=btn('',()=>cast(i),'skill9');b.title=name+' · '+cost[i]+' MP';b.innerHTML='<b>'+['⚔','◈','➤','✚'][i]+'</b><span>'+(i+1)+' '+name+'</span><small></small>';dock.append(b);return b});
+ if(!guest){psBtn=btn('',petSkill,'skill9 pskill14');psBtn.title=ps[0]+' – '+ps[2]+' (klawisz R, odnowienie 20 s)';psBtn.innerHTML='<b>'+ps[1]+'</b><span>R '+ps[0]+'</span><small>R</small>';dock.append(psBtn)}
  function paint(){
+ if(psBtn){const left=Math.ceil((psAt-Date.now())/1000);psBtn.disabled=guest||left>0||pending;psBtn.querySelector('small').textContent=left>0?left+' s':'R'}
  for(const [meter,n,limit,label] of [[health,v.hp,max,'HP'],[mana,v.mp,mpMax,'MP']]){meter.style.setProperty('--pct',100*n/limit+'%');meter.textContent=label+'  '+n+' / '+limit}
  skills.forEach((b,i)=>{const cd=Math.ceil((v.cd[i]-Date.now())/1000);b.disabled=cd>0||v.mp<cost[i]||(!i&&!enemy)||pending;b.lastChild.textContent=cd>0?cd+' s':cost[i]+' MP'})
  }
@@ -585,6 +639,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  if(n){e.preventDefault();if(!e.repeat&&!fighting){arrival=null;held=key;queue=[];direction=n;walk(n);nextMove=Date.now()+170;track()}}
  else if(!e.repeat&&/^[1-4]$/.test(key))cast(+key-1);
  else if(!e.repeat&&/^[5-90]$/.test(key))emote((+key+5)%10);
+ else if(!e.repeat&&key==='r')petSkill();
  else if(e.key===' '&&!e.repeat){e.preventDefault();action.click()}
  else if(key==='e'&&!e.repeat&&!fighting){const c=closest();if(c){e.preventDefault();visit(c)}}}
  function up(e){if(e.key.toLowerCase()===held)release()}
@@ -624,15 +679,16 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const targetBar=el('div','','target9');targetBar.append(log,hp);
  let toastT=0;new MutationObserver(()=>{targetBar.classList.add('show14');clearTimeout(toastT);toastT=setTimeout(()=>{if(!fighting&&hp.hidden)targetBar.classList.remove('show14')},4200)}).observe(log,{childList:true,characterData:true,subtree:true});
  setTimeout(()=>{targetBar.classList.add('show14');toastT=setTimeout(()=>targetBar.classList.remove('show14'),5200)},300);dock.append(action);
- const plotKey='zpStory.'+(user?.id||'gosc')+'.'+k;let plot={};try{plot=JSON.parse(localStorage.getItem(plotKey)||'{}')||{}}catch{}
+ const plotKey='zpStory.'+(user?.id||'gosc')+'.'+k;let plot={};for(const f of (home.game?.plot?.[k]||[]))plot[f]=1;
+ if(!guest&&user){let old={};try{old=JSON.parse(localStorage.getItem(plotKey)||'{}')||{}}catch{}for(const f of ['plotki','mira','relikt'])if(old[f]&&!plot[f]){plot[f]=1;sb.rpc('pet_quest',{op:'plot',choice:k,target:f}).then(({data})=>{if(data?.game)home.game.plot=data.game.plot}).catch(()=>{})}}
  const goal=el('small','','goal14');
  function goalText(){if(guest)return 'Trening – adoptuj pupila, by grać fabułę';if(home.game?.boss?.[k])return '✓ Świat ukończony · polowania i powtórki';
  if(!plot.plotki)return '1/4 · Posłuchaj wieści w Gospodzie';if(!plot.mira)return '2/4 · Porozmawiaj z Mirą';
  if(!plot.relikt&&!revealed.has(surfaceKey))return '3/4 · Zdobądź relikt z groty';return '4/4 · Pokonaj bossa: '+bosses[k]}
  function updGoal(){goal.textContent='Zadanie '+goalText()}
- function mark(f){if(plot[f])return;plot[f]=1;try{localStorage.setItem(plotKey,JSON.stringify(plot))}catch{}updGoal()}
+ function mark(f){if(plot[f])return;plot[f]=1;if(guest||!user){updGoal();return}home.game=home.game||{};home.game.plot={...(home.game.plot||{}),[k]:[...new Set([...(home.game.plot?.[k]||[]),f])]};sb.rpc('pet_quest',{op:'plot',choice:k,target:f}).then(({data})=>{if(data?.game)home.game.plot=data.game.plot}).catch(()=>{});updGoal()}
  updGoal();questBox.append(el('strong',chapters[k][0]),goal,bar);
- const screen=el('div','','screen9');const back=document.createElement('a');back.href='./';back.className='home9';back.textContent='‹ zawlox.pl';back.title='Wróć na stronę zawlox.pl';back.setAttribute('aria-label','Wróć na stronę zawlox.pl');screen.append(view,hud,compass,questBox,targetBar,dock,stick,fold,fs,back,mute,emoBtn,emoBox);story.prepend(screen);if(!ready)log.textContent='Brak połączenia. Otwórz panel Pupil.';else if(!guest&&nextLocked())log.textContent='Polowania wymagają ukończenia poprzednich krain.';function nextLocked(){return !home.game?.boss?.[k]&&realms.some((_,i)=>i<k&&!home.game?.boss?.[i])}
+ const screen=el('div','','screen9');const back=document.createElement('a');back.href='./';back.className='home9';back.textContent='‹ zawlox.pl';back.title='Wróć na stronę zawlox.pl';back.setAttribute('aria-label','Wróć na stronę zawlox.pl');screen.append(view,hud,compass,questBox,targetBar,dock,stick,fold,fs,back,mute,emoBtn,emoBox,helpB);questBox.append(liveBar);if(!cave&&ready)setTimeout(()=>{if(!dead&&!talk.open&&!document.querySelector('dialog.starter13[open]'))tutorial(false)},1400);story.prepend(screen);if(!ready)log.textContent='Brak połączenia. Otwórz panel Pupil.';else if(!guest&&nextLocked())log.textContent='Polowania wymagają ukończenia poprzednich krain.';function nextLocked(){return !home.game?.boss?.[k]&&realms.some((_,i)=>i<k&&!home.game?.boss?.[i])}
  const talk=el('dialog','','talk10'),nearby=btn('',()=>visit(closest()),'local10');
  function closest(){return places.find(s=>dist(s.p,pos)<=1)}
  function enter(place){
@@ -727,6 +783,15 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  b.disabled=done||have<need;row.append(b);talk.append(row)});
  talk.append(el('small','Dziś: '+(z.n||0)+'/40 wypraw · wspólny limit 3000 XP dziennie','limit12'))
  }
+ const wk=home.game?.wk;
+ if(user&&wk){const g=home.game,W=[['Pokonaj 300 potworów',(g.huntCount||0)-(wk.k0||0),300],['Otwórz 15 skrzyń na mapie',(g.chests||0)-(wk.c0||0),15],['Zadaj 40 ciosów w rajdzie',home.wkr||0,40],['Odblokuj 4. piętro groty',Math.max(1,...Object.values(g.depth||{}).map(Number)),4]];
+ talk.append(el('strong','Zadania tygodniowe · każde: +150 ZC, +300 XP i przedmiot','ore11 wk14'));
+ W.forEach(([t,have,need],j)=>{const done=(wk.ok||[]).includes(j),h=Math.min(need,Math.max(0,have)),row=el('div','','contract12');row.append(el('span',t+' · '+h+'/'+need));
+ const b=btn(done?'Odebrano ✓':h>=need?'Odbierz':'W toku',async()=>{b.disabled=true;
+ try{const {data,error}=await sb.rpc('pet_quest',{op:'weekly',choice:j});if(error)throw error;home=data;offset=data.clock-Date.now()/1000;renderCollection();hudRefresh();sfx('chest');log.textContent='Zadanie tygodniowe! +300 XP · +150 ZC · '+ranks[tier(data.loot)]+' • '+item(data.loot)}
+ catch(e){log.textContent=({done:'To zadanie już odebrano.',wait:'Zadanie nie jest jeszcze ukończone.'})[e.message]||'Sprawdź połączenie i spróbuj ponownie.'}
+ talk.close();visit(s)},h>=need&&!done?'primary':'');b.disabled=done||h<need;row.append(b);talk.append(row)});
+ talk.append(el('small','Zadania odnawiają się w poniedziałek','limit12'))}
  }else if(s.type==='guide'){
  if(!guest)mark('mira');say(chapters[k][1]);say('Twój cel to '+bosses[k]+'. '+(Y(den)<CY?'Idź na północ':'Idź na południe')+(X(den)<CX?' i na zachód.':' i na wschód.')+' Potrzebna moc: '+gates[k]+'.');
  say('Na północ od placu jest wejście do groty. Relikt w jej głębi odsłoni legowisko bossa – ale potwory w środku atakują same i nie odzyskasz tam sił. Odpocznij w Gospodzie, zanim zejdziesz.');
@@ -775,7 +840,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  }}
  if(cave&&!fighting&&!busy&&!talk.open&&t>=ambushAt){const m=mobs.find(m=>!m.node.hidden&&m.back<=now()&&dist(m.p,pos)<=1);
  if(m){ambushAt=t+2600;queue=[];release();track();focus=m;action.onclick();log.textContent='Zasadzka! '+names[m.type]+' atakuje!'}}
- me.classList.toggle('ward9',t<shield||t<evade);track();map();raidTick(t)
+ me.classList.toggle('ward9',t<shield||t<evade);track();map();raidTick(t);liveTick(t);goldTick(t)
  }
  if(reopenSmith){reopenSmith=false;queueMicrotask(()=>{if(!dead)visit(places.find(s=>s.type==='smith'))})}
  // inni widzowie w osadzie (Supabase Realtime: presence = kto jest, broadcast = płynny ruch; bez zapisu w bazie)
@@ -784,7 +849,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const meta=user.user_metadata||{},nick=String(meta.custom_claims?.global_name||meta.full_name||meta.name||'Widz').slice(0,18);
  town=sb.channel('zp-town-'+k,{config:{presence:{key:user.id},broadcast:{self:false}}});const subscribed={v:false};
  const ok=p=>Number.isInteger(p)&&p>=0&&p<N*H;
- const spawn=(pid,m)=>{let o=peers.get(pid);if(!o||o.sp!==m.sp){o?.node.remove();const node=actor(m.p,dressed(Math.max(0,idx(m.sp)),Number(m.xp)||0,{}),'peer12');node.append(el('i',String(m.n||'Widz').slice(0,18),'tag12'));o={node,sp:m.sp,p:m.p,q:[],at:0,n:String(m.n||'Widz').slice(0,18)};node.onclick=e=>{e.stopPropagation();peerMenu(pid)};peers.set(pid,o)}o.n=String(m.n||o.n||'Widz').slice(0,18);return o};
+ const spawn=(pid,m)=>{let o=peers.get(pid);if(!o||o.sp!==m.sp){o?.node.remove();const node=actor(m.p,dressed(Math.max(0,idx(m.sp)),Number(m.xp)||0,{}),'peer12');node.append(el('i',String(m.n||'Widz').slice(0,18),'tag12'));o={node,sp:m.sp,p:m.p,q:[],at:0,n:String(m.n||'Widz').slice(0,18)};node.onclick=e=>{e.stopPropagation();peerMenu(pid)};peers.set(pid,o)}o.n=String(m.n||o.n||'Widz').slice(0,18);const gt=/^[A-Z0-9]{2,4}$/.test(m.g||'')?'['+m.g+'] ':'';o.node.querySelector('.tag12').textContent=gt+o.n;return o};
  const sync=()=>{if(dead||!town)return;const st=town.presenceState(),seen=new Set();
  for(const [pid,arr] of Object.entries(st)){if(pid===user.id)continue;const m=arr[arr.length-1];if(!m||!ok(m.p))continue;seen.add(pid);
  const o=spawn(pid,m);if(!o.q.length&&Date.now()-o.at>1500&&dist(o.p,m.p)>2){o.p=m.p;o.node.classList.add('snap12');place(o.node,m.p);requestAnimationFrame(()=>o.node.classList.remove('snap12'))}}
@@ -804,7 +869,25 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  if(error){go.textContent=({limit:'Wyzwanie już wysłane albo limit 10 na godzinę',pets:'Ten gracz nie ma jeszcze pupila'}[error.message]||'Nie udało się wysłać wyzwania');return}
  const row=(data||[]).find(r=>r.sent&&r.status==='open'&&r.rival_id===pid)||(data||[]).find(r=>r.sent&&r.status==='open');
  if(row)say('duel',{to:pid,id:row.id});go.textContent='Wysłano! Czekamy na odpowiedź…';log.textContent='Wyzwanie wysłane do '+o.n+'. Ważne 24 h – znajdziesz je też w Arenie.'},'primary');
- talk.append(el('p','Wyzwij tego gracza na pojedynek pupili. Wynik zależy od mocy obu pupili (poziom + wyposażenie + zestawy).'),go,btn('Zamknij',()=>talk.close()));talk.showModal()}
+ talk.append(el('p','Wyzwij tego gracza na pojedynek pupili. Wynik zależy od mocy obu pupili (poziom + wyposażenie + zestawy).'),go,btn('🔁 Wymiana przedmiotów',()=>tradeDialog(pid,o.n)),btn('Zamknij',()=>talk.close()));talk.showModal()}
+ async function tradeDialog(pid,name){let give=null,want=null;const mine=freeItems(home.game);
+ talk.className='talk10 trade14d';talk.replaceChildren(el('small','Wymiana z '+name),el('h3','Co dajesz?'));
+ if(!mine.length){talk.append(el('p','Nie masz wolnych przedmiotów do wymiany (założony przedmiot musisz mieć w 2 sztukach).'),btn('Zamknij',()=>talk.close()));if(!talk.open)talk.showModal();return}
+ const g1=el('div','','tgrid14'),g2=el('div','','tgrid14'),info=el('p','Wybierz swój przedmiot.'),send=btn('Wyślij ofertę',async()=>{if(give==null)return;send.disabled=true;
+ const {data,error}=await sb.rpc('pet_trade',{cmd:'offer',ref:pid,p_give:give,p_want:want});if(error){send.textContent=({limit:'Masz już 5 otwartych ofert',missing:'Nie masz już tego przedmiotu',pets:'Ten gracz nie ma pupila'}[error.message]||'Nie udało się');return}
+ const row=(data||[]).find(r=>r.sent&&r.status==='open'&&r.rival_id===pid);if(row)say('trade',{to:pid,id:row.id,gv:give,wt:want});send.textContent='Oferta wysłana ✓';log.textContent='Oferta wymiany wysłana do '+name+'. Znajdziesz ją też w Arenie.'},'primary');send.disabled=true;
+ const upd=()=>{info.textContent='Dajesz: '+itemName(give)+' · chcesz: '+itemName(want);send.disabled=give==null};
+ const draw1=()=>{g1.replaceChildren(...mine.slice(0,40).map(n=>itemTile(n,n===give,()=>{give=n;draw1();upd()})))};draw1();
+ talk.append(g1,el('h3','Co chcesz w zamian?'),g2,info,send,btn('Zamknij',()=>talk.close()));if(!talk.open)talk.showModal();
+ g2.textContent='Wczytuję przedmioty gracza…';const {data:their}=await sb.rpc('pet_trade',{cmd:'bag',ref:pid});const list=freeItems(their);
+ const draw2=()=>{const none=btn('🎁 Nic – prezent',()=>{want=null;draw2();upd()},'tnone14'+(want==null?' on':''));g2.replaceChildren(none,...list.slice(0,40).map(n=>itemTile(n,n===want,()=>{want=n;draw2();upd()})))};draw2()}
+ town.on('broadcast',{event:'trade'},msg=>{const m=msg?.payload;if(dead||!m||m.to!==user.id||!m.id)return;if(talk.open)talk.close();release();queue=[];sfx('pop');
+ talk.className='talk10 trade14d';talk.replaceChildren(el('small','Oferta wymiany'),el('h3',String(m.n||'Gracz').slice(0,18)+' proponuje wymianę'));
+ const pair=el('div','','tpair14');const side=(n,l)=>{const d=el('div');d.append(el('b',l));if(n!=null&&Number.isInteger(n)){d.append(itemTile(n,true,()=>{}))}d.append(el('small',itemName(Number.isInteger(n)?n:null)));return d};pair.append(side(m.gv,'Dostajesz'),side(m.wt,'Oddajesz'));talk.append(pair);
+ const yes=btn('Akceptuj',async()=>{yes.disabled=true;const {error}=await sb.rpc('pet_trade',{cmd:'accept',ref:m.id});if(error){yes.textContent=({missing:'Gracz nie ma już przedmiotu',want:'Nie masz już tego przedmiotu',expired:'Oferta wygasła'}[error.message]||'Nie udało się');return}
+ say('trader',{to:m.i,id:m.id});sfx('chest');await reloadHome();talk.close();log.textContent='Wymiana zakończona! Sprawdź Sprzęt.'},'primary');
+ const no=btn('Odrzuć',async()=>{talk.close();await sb.rpc('pet_trade',{cmd:'cancel',ref:m.id});say('trader',{to:m.i,id:m.id,no:true})});talk.append(yes,no);talk.showModal()});
+ town.on('broadcast',{event:'trader'},async msg=>{const m=msg?.payload;if(dead||!m||m.to!==user.id)return;if(m.no){log.textContent=String(m.n||'Gracz')+' odrzucił wymianę.';return}sfx('chest');await reloadHome();log.textContent='Wymiana zakończona! Sprawdź Sprzęt.'});
  town.on('broadcast',{event:'duel'},msg=>{const m=msg?.payload;if(dead||!m||m.to!==user.id||!m.id)return;if(talk.open)talk.close();release();queue=[];sfx('boss');
  talk.className='talk10';talk.replaceChildren(el('small','Wyzwanie na pojedynek'),el('h3',String(m.n||'Gracz').slice(0,18)+' wyzywa cię!'),el('p','Przyjmij, a pupile od razu staną do walki. Możesz też odrzucić.'));
  const yes=btn('Przyjmij',async()=>{yes.disabled=true;const {data,error}=await sb.rpc('pet_duel',{cmd:'accept',ref:m.id});if(error){yes.textContent='Wyzwanie wygasło';return}
@@ -814,6 +897,8 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  town.on('broadcast',{event:'duelr'},async msg=>{const m=msg?.payload;if(dead||!m||m.to!==user.id)return;
  if(m.no){log.textContent=String(m.n||'Gracz')+' odrzucił wyzwanie.';return}
  const {data}=await sb.rpc('pet_duel',{cmd:'list'});achLoad();const row=(data||[]).find(r=>r.id===m.id);if(row){if(talk.open)talk.close();duelShow(row)}});
+ sendGold=()=>say('gold',{k});
+ town.on('broadcast',{event:'gold'},msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id||m.k!==k)return;if(gold.node){gold.node.remove();gold.node=null}log.textContent='✨ '+String(m.n||'Gracz').slice(0,18)+' złapał złotego potwora!'});
  // rajd: ciosy innych graczy widać na żywo
  sendRaid=r=>say('rh',{d:r.dmg,c:!!r.crit,hp:r.hp,k:!!r.killed});
  town.on('broadcast',{event:'rh'},msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id||!raid.node)return;pop(raid.node,(m.c?'✦ ':'')+'−'+(Number(m.d)||0),m.c?'#ffe370':'#cfe8ff',m.c?'crit14':'dmg14');
@@ -831,7 +916,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  if(pos!==lastP){trail.push(pos);lastP=pos}
  const t=Date.now();
  if(trail.length&&t-(share.sent||0)>=240){share.sent=t;const path=trail.splice(0);Promise.resolve(town.send?.({type:'broadcast',event:'mv',payload:{i:user.id,t:path}})).catch(()=>{})}
- if((pos!==lastT&&t-lastTrack>3000)||t-lastTrack>15000){lastT=pos;lastTrack=t;Promise.resolve(town.track({p:pos,sp:home.active,xp:home.pets[home.active]?.xp||0,n:nick})).catch(()=>{})}};
+ if((pos!==lastT&&t-lastTrack>3000)||t-lastTrack>15000){lastT=pos;lastTrack=t;Promise.resolve(town.track({p:pos,sp:home.active,xp:home.pets[home.active]?.xp||0,n:nick,g:myGuild?.tag||''})).catch(()=>{})}};
  town.on('presence',{event:'sync'},sync).subscribe(st=>{if(st==='SUBSCRIBED'){subscribed.v=true;lastP=pos;lastTrack=0;share()}});
  shareTimer=setInterval(share,60);
  }catch(e){town=null}}
@@ -984,7 +1069,9 @@ function playBattle(a,trip){
  if(!$('przygoda').hidden)box.scrollIntoView({block:'nearest',behavior:'instant'})
 }
 let seq=0;
-async function petRank(kind){const box=$('petRank');if(!box)return;box.querySelectorAll('[data-rk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rk===kind)));const list=box.querySelector('ol');list.textContent='Ładowanie…';const {data,error}=await sb.rpc('pet_ranking',{p_kind:kind,p_limit:20});list.replaceChildren();if(error||!data?.length){list.textContent=error?'Nie udało się pobrać rankingu.':'Nikt jeszcze nie ma pupila.';return}for(const r of data){const li=document.createElement('li');const a=document.createElement('a');a.href='widz.html?id='+encodeURIComponent(r.id);a.className='rk12'+(user?.id===r.id?' me':'');const sp=species.findIndex(x=>x[0]===r.active);a.append(el('b','#'+r.rn),el('span',r.nick),el('em',(r.pet||'')+(sp>=0?' · '+species[sp][1]:'')),el('strong',kind==='wins'?r.wins+' wygr.':kind==='kolekcja'?r.kolekcja+'/31':r.xp+' XP'));li.append(a);list.append(li)}}
+async function petRank(kind){const box=$('petRank');if(!box)return;box.querySelectorAll('[data-rk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rk===kind)));const list=box.querySelector('ol');list.textContent='Ładowanie…';
+ if(kind==='druzyny'){const {data,error}=await sb.rpc('pet_guild',{cmd:'list'});list.replaceChildren();if(error||!data?.length){list.textContent=error?'Zaloguj się, by zobaczyć drużyny.':'Nie ma jeszcze drużyn.';return}data.forEach((g,i)=>{const li=document.createElement('li'),a=el('div','','rk12'+(myGuild?.id===g.id?' me':''));a.append(el('b','#'+(i+1)),el('span','['+g.tag+'] '+g.name),el('em',g.members+' członków · rajd w tym tyg.: '+g.raid),el('strong',g.xp+' XP'));li.append(a);list.append(li)});return}
+ const {data,error}=await sb.rpc('pet_ranking',{p_kind:kind,p_limit:20});list.replaceChildren();if(error||!data?.length){list.textContent=error?'Nie udało się pobrać rankingu.':'Nikt jeszcze nie ma pupila.';return}for(const r of data){const li=document.createElement('li');const a=document.createElement('a');a.href='widz.html?id='+encodeURIComponent(r.id);a.className='rk12'+(user?.id===r.id?' me':'');const sp=species.findIndex(x=>x[0]===r.active);a.append(el('b','#'+r.rn),el('span',(r.tag?'['+r.tag+'] ':'')+r.nick),el('em',(r.pet||'')+(sp>=0?' · '+species[sp][1]:'')),el('strong',kind==='wins'?r.wins+' wygr.':kind==='kolekcja'?r.kolekcja+'/31':kind==='rajd'?(r.rajd||0)+' obr.':kind==='odznaki'?(r.odznaki||0)+'/19':r.xp+' XP'));li.append(a);list.append(li)}}
  async function arena(cmd='list',ref=null){petRank($('petRank')?.querySelector('[aria-pressed=true]')?.dataset.rk||'xp');
  const area=$('duelList'),n=++seq;area.textContent='Ładowanie…';
  if(!user){area.textContent='Zaloguj się, by walczyć.';return}
@@ -1092,7 +1179,7 @@ async function init(){smithItem=null;smithMessage="";reopenSmith=false;recap=nul
   if(user){const r=await sb.rpc('pet_quest');if(r.error)throw r.error;home=r.data;offset=(home.clock||Date.now()/1000)-Date.now()/1000;selected=Math.max(0,species.findIndex(x=>x[0]===home.active))}
   ready=true;if(location.hash==='#pojedynki')arena();msg.textContent=user?'':'Zaloguj się, by wybrać pupila i zapisać postępy.';
  }catch{msg.textContent='Nie udało się połączyć z kontem.'}
- render();achLoad()
+ render();achLoad();if(user)sb.rpc('pet_guild',{cmd:'mine'}).then(({data})=>{myGuild=data||null}).catch(()=>{})
 }
 $('zmine').onclick=()=>{filter=filter==='mine'?'all':'mine';if(filter==='mine')selected=species.findIndex(x=>x[0]===home.active);render()};
 sb?.auth.onAuthStateChange((event,session)=>{if(ready&&!busy&&session?.user.id!==user?.id)setTimeout(init,0)});
@@ -1121,7 +1208,7 @@ function openPanel(id){
  frame.hidden=!(shop&&user);
  if(id==='kolekcja'&&home.active&&selected!==idx(home.active)){selected=idx(home.active);render()}
  if(!frame.hidden)frame.src='sklep.html?pets=8#nova';
- if(id==='pojedynki')arena();if(id==='swiaty')worlds();
+ if(id==='pojedynki'){arena();tradeList();guildView()}if(id==='swiaty')worlds();
  $('drawerTitle').textContent=({kolekcja:'Pupil i kolekcja',sprzet:'Ekwipunek pupila',pojedynki:'Pojedynki',swiaty:'Światy',skrzynki:'Skrzynki'})[id];
  drawer.prepend(msg);drawer.showModal();drawer.scrollTop=0
 }

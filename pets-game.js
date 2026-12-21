@@ -463,7 +463,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  if(dead)return;
  if(r){home=r;offset=r.clock-Date.now()/1000;recap=null;render();$('huntLog').textContent='+'+r.gain+' XP   ·   +'+r.coins+' ZC'+(r.oreGain?' · +1 rudy':'')+(r.dropId!=null?' · '+ranks[tier(r.dropId)]+' • '+label(r.dropId):'');return}
  log.textContent='Zwycięstwo! Zaloguj się i adoptuj pupila, by zdobywać XP.';m.back=now()+35
- }catch(e){log.textContent=({locked:'Najpierw ukończ poprzedni rozdział.',limit:'Dzienny limit polowania osiągnięty.',wait:'Odczekaj chwilę przed kolejną walką.'})[e.message]||'Sprawdź połączenie i odśwież grę.'}
+ }catch(e){log.textContent=({locked:'Najpierw ukończ poprzedni rozdział.',limit:'Dzienny limit 3000 XP osiągnięty – wróć jutro.',wait:'Odczekaj chwilę przed kolejną walką.'})[e.message]||'Sprawdź połączenie i odśwież grę.'}
  finally{busy=fighting=pending=false;enemy=null;hp.hidden=true;m.node.classList.remove('hit');if(!dead){track();paint()}}
  };
  log.id='huntLog';log.textContent=recap?.reward||(cave?'Szukaj reliktu na północy.':'Kliknij Mirę na placu, by poznać trop.');hp.hidden=true;
@@ -535,6 +535,20 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  }else if(s.type==='inn'){
  say('Odpocznij przy ogniu. Uzupełnisz całe zdrowie i manę bez opłat.');
  offer('Odpocznij',()=>{v.hp=max;v.mp=mpMax;paint();log.textContent='Pełne zdrowie i mana.'})
+ const z=home.game?.dz,today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'});
+ if(user&&z?.q&&z.d===today){
+ const Q=[['Pokonaj 15 potworów','k',15],['Pokonaj 30 potworów','k',30],['Ukończ 3 wyprawy','n',3],['Ukończ 6 wypraw','n',6],['Ulepsz przedmiot u Kowala','f',1],['Rozłóż duplikat u Kowala','v',1]];
+ talk.append(el('strong','Zlecenia dnia · każde: +2 rudy, +15 ZC, +40 XP','ore11'));
+ z.q.forEach((q,j)=>{const [t,c,need]=Q[q],have=Math.min(need,z[c]||0),done=(z.ok||[]).includes(j);
+ const row=el('div','','contract12');row.append(el('span',t+' · '+have+'/'+need));
+ const b=btn(done?'Odebrano ✓':have>=need?'Odbierz':'W toku',async()=>{
+ b.disabled=true;
+ try{const {data,error}=await sb.rpc('pet_quest',{op:'contract',choice:j});if(error)throw error;home=data;offset=data.clock-Date.now()/1000;log.textContent='Zlecenie wykonane! +40 XP · +15 ZC · +2 rudy'}
+ catch(e){log.textContent=({done:'To zlecenie już odebrano.',wait:'Zlecenie nie jest jeszcze ukończone.'})[e.message]||'Sprawdź połączenie i spróbuj ponownie.'}
+ talk.close();visit(s)},have>=need&&!done?'primary':'');
+ b.disabled=done||have<need;row.append(b);talk.append(row)});
+ talk.append(el('small','Dziś: '+(z.n||0)+'/40 wypraw · wspólny limit 3000 XP dziennie','limit12'))
+ }
  }else if(s.type==='guide'){
  say(chapters[k][1]);say('Twój cel to '+bosses[k]+'. '+(Y(den)<11?'Idź na północ':'Idź na południe')+(X(den)<13?' i na zachód.':' i na wschód.')+' Potrzebna moc: '+gates[k]+'.');
  say('Na północ od placu znajdziesz grotę. Relikt odsłoni położenie bossa.');
@@ -573,8 +587,22 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  me.classList.toggle('ward9',t<shield||t<evade);track();map()
  }
  if(reopenSmith){reopenSmith=false;queueMicrotask(()=>{if(!dead)visit(places.find(s=>s.type==='smith'))})}
+ // inni widzowie w osadzie (Supabase Realtime presence, bez zapisu w bazie)
+ let town=null,shareTimer=0;const peers=new Map();
+ if(!cave&&user&&!guest&&sb?.channel){try{
+ const meta=user.user_metadata||{},nick=String(meta.custom_claims?.global_name||meta.full_name||meta.name||'Widz').slice(0,18);
+ town=sb.channel('zp-town-'+k,{config:{presence:{key:user.id}}});
+ const sync=()=>{if(dead||!town)return;const st=town.presenceState(),seen=new Set();
+ for(const [pid,arr] of Object.entries(st)){if(pid===user.id)continue;const m=arr[arr.length-1];if(!m||!Number.isInteger(m.p)||m.p<0||m.p>=N*H)continue;seen.add(pid);
+ let o=peers.get(pid);if(!o||o.sp!==m.sp){o?.node.remove();const node=actor(m.p,dressed(Math.max(0,idx(m.sp)),Number(m.xp)||0,{}),'peer12');node.append(el('i',String(m.n||'Widz').slice(0,18),'tag12'));o={node,sp:m.sp};peers.set(pid,o)}
+ place(o.node,m.p)}
+ for(const [pid,o] of peers)if(!seen.has(pid)){o.node.remove();peers.delete(pid)}};
+ let lastP=-1;const share=()=>{if(dead||!town||pos===lastP)return;lastP=pos;Promise.resolve(town.track({p:pos,sp:home.active,xp:home.pets[home.active]?.xp||0,n:nick})).catch(()=>{})};
+ town.on('presence',{event:'sync'},sync).subscribe(st=>{if(st==='SUBSCRIBED'){lastP=-1;share()}});
+ shareTimer=setInterval(share,700);
+ }catch(e){town=null}}
  tick();camera();const loop=setInterval(tick,65);
- endBattle=()=>{dead=true;document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
+ endBattle=()=>{dead=true;clearInterval(shareTimer);if(town){try{sb.removeChannel(town)}catch{}town=null}document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
 }
 function campaign(a,g,gear){
  const guest=!home.active,pet=home.pets[home.active],power=guest?0:50+(level(pet.xp)-1)*90+slots.reduce((s,_,i)=>s+value(gear[i])*12,0),plan=guide(g,power);
@@ -721,7 +749,8 @@ function playBattle(a,trip){
  if(!$('przygoda').hidden)box.scrollIntoView({block:'nearest',behavior:'instant'})
 }
 let seq=0;
-async function arena(cmd='list',ref=null){
+async function petRank(kind){const box=$('petRank');if(!box)return;box.querySelectorAll('[data-rk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rk===kind)));const list=box.querySelector('ol');list.textContent='Ładowanie…';const {data,error}=await sb.rpc('pet_ranking',{p_kind:kind,p_limit:20});list.replaceChildren();if(error||!data?.length){list.textContent=error?'Nie udało się pobrać rankingu.':'Nikt jeszcze nie ma pupila.';return}for(const r of data){const li=document.createElement('li');const a=document.createElement('a');a.href='widz.html?id='+encodeURIComponent(r.id);a.className='rk12'+(user?.id===r.id?' me':'');const sp=species.findIndex(x=>x[0]===r.active);a.append(el('b','#'+r.rn),el('span',r.nick),el('em',(r.pet||'')+(sp>=0?' · '+species[sp][1]:'')),el('strong',kind==='wins'?r.wins+' wygr.':kind==='kolekcja'?r.kolekcja+'/31':r.xp+' XP'));li.append(a);list.append(li)}}
+ async function arena(cmd='list',ref=null){petRank($('petRank')?.querySelector('[aria-pressed=true]')?.dataset.rk||'xp');
  const area=$('duelList'),n=++seq;area.textContent='Ładowanie…';
  if(!user){area.textContent='Zaloguj się, by walczyć.';return}
  const {data,error}=await sb.rpc('pet_duel',{cmd,ref});
@@ -741,7 +770,7 @@ async function arena(cmd='list',ref=null){
  }area.append(row)
  }
 }
-$('refreshDuels').onclick=()=>arena();
+$('refreshDuels').onclick=()=>arena();document.querySelectorAll('#petRank [data-rk]').forEach(b=>b.onclick=()=>petRank(b.dataset.rk));
 let timer,offset=0;
 async function quest(op,choice=0,target=''){
  if(busy)return;busy=root.inert=true;
@@ -750,7 +779,7 @@ async function quest(op,choice=0,target=''){
  recap=op==='claim'&&data.gain?{user:user.id,reward:'+'+data.gain+' XP · '+species[idx(data.target)][1]+' · fragmenty +'+data.gift}:null;
  if(op==="claim")zoneOverride=null;offset=data.clock-Date.now()/1000;home=data;selected=idx(home.active);render();if(recap)$('adventure').scrollIntoView({block:'start'});if(op==='strike')$('adventure').querySelector('.wild')?.classList.add('heavy');
  msg.textContent=data.gain?'':op==='strike'?'Trafienie! −2 s':op==='start'?'Wyprawa rozpoczęta.':op==='hatch'?'Nowy pupil w kolekcji!':'Zestaw zapisany.'
- }catch(e){msg.textContent=({power:'Zbyt niska moc.',locked:'Brakuje wymaganych osiągnięć.',wait:'Sprawdź czas wyprawy.'})[e.message]||'Odśwież stronę i sprawdź stan konta.'}
+ }catch(e){msg.textContent=({limit:'Dzienny limit 40 wypraw – wróć jutro.',power:'Zbyt niska moc.',locked:'Brakuje wymaganych osiągnięć.',wait:'Sprawdź czas wyprawy.'})[e.message]||'Odśwież stronę i sprawdź stan konta.'}
  finally{busy=root.inert=false}
 }
 function panels(){

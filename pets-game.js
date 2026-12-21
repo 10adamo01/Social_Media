@@ -412,11 +412,36 @@ land.innerHTML=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*siz
  let art='<svg viewBox="0 0 64 64" stroke="#151a31" stroke-width="3" stroke-linejoin="round"><path fill="'+['#6ee9dc','#cc95ff','#ff9367'][type]+'" d="'+['M7 45Q8 12 32 12T57 45Q52 56 32 52Q10 57 7 45','M20 24L3 12 7 39 15 34 22 48Q32 57 42 48L49 34 57 39 61 12 44 24 40 9 32 19 24 9Z','M6 48L11 35 3 24 19 24 18 8 32 18 46 8 45 24 61 24 53 35 58 48 32 55Z'][type]+'"/><path d="M18 28l9 5m10 0 9-5M28 42h8" stroke-linecap="round"/><circle cx="23" cy="21" r="3" fill="white" stroke="none"/></svg>';
  mobs.push({p,i,type,node:actor(p,art,'monster'),back:home.game?.respawn?.[k+':'+i]||0})
  }
+ // skrzynie z wyposażeniem pupila – 4 na świat dziennie, losowe miejsca
+ const chestNames=['Drewniana skrzynia','Starożytna skrzynia','Smoczy skarbiec','Kosmiczna skrzynia'],chestInk=['#c98a4b','#5fd6c4','#ff7a59','#b98cff'];
+ const chestArt=t=>'<svg viewBox="0 0 64 64" stroke="#1a1426" stroke-width="3" stroke-linejoin="round"><path d="M9 30h46v22H9z" fill="'+chestInk[t]+'"/><path d="M9 30Q9 13 32 13T55 30z" fill="'+chestInk[t]+'"/><path d="M9 30h46M20 15v37M44 15v37" stroke-width="2.5" opacity=".55"/><rect x="27" y="26" width="10" height="12" rx="2" fill="#ffd766"/>'+(t?'<path d="M32 4l2 5 5 1-5 2-2 5-2-5-5-2 5-1z" fill="#fff6c8" stroke="none" opacity=".9"/>':'')+'</svg>';
+ const dz=home.game?.dz||{},chests=[];let chestBusy=false;
+ if(!cave&&!guest&&Array.isArray(dz.ch)){
+ let cseed=7;for(const c of String(dz.d)+':'+k+':'+(user?.id||''))cseed=(cseed*33+c.charCodeAt(0))>>>0;
+ const crand=()=>((cseed=Math.imul(cseed,1664525)+1013904223>>>0)/4294967296);
+ for(let i=0;i<4;i++){
+ if((dz.co||[]).includes(k+':'+i))continue;
+ let p,tries=0;do{p=spots[Math.floor(crand()*spots.length)];tries++}while(tries<200&&(X(p)<3||Y(p)<3||X(p)>N-4||Y(p)>H-4||dist(p,start)<4||dist(p,den)<3||mobs.some(m=>m.p===p)||chests.some(c=>c.p===p)||places.some(s=>dist(s.p,p)<2)));
+ const t=Number(dz.ch[k*4+i])||0,node=actor(p,chestArt(t),'chest14 tier'+t);node.title=chestNames[t];
+ chests.push({p,i,t,node})}
+ }
+ async function openChest(c){
+ if(chestBusy||c.done||c.lock)return;chestBusy=true;release();queue=[];
+ const {data:r,error}=await sb.rpc('pet_quest',{op:'chest',choice:k,target:String(c.i)});chestBusy=false;
+ if(error){const m=String(error.message||'');if(m.includes('limit')){c.lock=true;log.textContent='Dzienny limit skrzyń (6) – wróć jutro.'}else if(m.includes('done')){c.done=true;c.node.hidden=true}else log.textContent='Nie udało się otworzyć skrzyni.';return}
+ c.done=true;c.node.classList.add('open14');setTimeout(()=>c.node.hidden=true,700);
+ home=r;offset=r.clock-Date.now()/1000;renderCollection();hudRefresh();
+ const n=r.loot,cnt=(r.game?.dz?.co||[]).length;
+ talk.className='talk10 chest14d';talk.replaceChildren(el('small',chestNames[c.t]+' · dziś '+cnt+'/6'),el('h3','Znalezisko!'));
+ const card=el('div','','loot14');card.style.setProperty('--q',inks[tier(n)]);const ic=el('span');ic.append(gearIcon(n,64));card.append(ic,el('b',ranks[tier(n)]),el('p',label(n)));talk.append(card);
+ talk.append(btn('Zobacz w Sprzęcie',()=>{talk.close();openPanel('sprzet')},'primary'),btn('Zamknij',()=>talk.close()));talk.showModal();
+ log.textContent='Skrzynia: '+ranks[tier(n)]+' • '+label(n)}
  function camera(){if(!view.clientWidth)return;const vw=view.clientWidth,vh=view.clientHeight,W=N*size,T=H*size;let x=vw/2-X(pos)*size-27,y=vh/2-Y(pos)*size-27;x=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,x));y=T<=vh?(vh-T)/2:Math.min(0,Math.max(vh-T,y));land.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)'}
  function track(){
  const dx=X(den)-X(pos),dy=Y(den)-Y(pos),d=dist(pos,den);
  boss.hidden=cave||d>6;const place=closest();nearby.hidden=!place||fighting||!!queue.length;if(place)nearby.textContent='💬 '+place.name+(small()?'':' · E');
  bar.textContent=cave?(Y(pos)>10?'Relikt ↑  •  Wyjście ↓':'Relikt na północy'):revealed.has(key)?'Boss • złoty punkt':(d<7?bosses[k]:d<12?'Ślady są świeże':Math.abs(dx)>Math.abs(dy)?dx>0?'Trop na wschód':'Trop na zachód':dy>0?'Trop na południe':'Trop na północ');
+ const ch=chests.find(c=>!c.done&&!c.lock&&dist(pos,c.p)<=1);if(ch&&!fighting&&!queue.length)openChest(ch);
  const m=mobs.find(m=>m.back<=now()&&dist(pos,m.p)<=1);
  focus=!cave&&d<=1?'boss':m;
  action.disabled=!focus||fighting||!!queue.length;
@@ -443,7 +468,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const fold=btn('Dziennik',()=>{if(fighting)return;fold.textContent=document.body.classList.toggle('reading9')?'Wróć na mapę':'Dziennik';queue=[];direction=0;window.scrollTo(0,0)},'fold9');
  const fs=btn('⛶',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{log.textContent='Tryb pełnoekranowy jest niedostępny w tej przeglądarce.'}},'fs9');fs.title='Pełny ekran';fs.hidden=!document.fullscreenEnabled;
  const compass=el('div','','compass9');const cs=Math.max(3,Math.floor(216/Math.max(N,H)));mini.width=N*cs;mini.height=H*cs;
- const legend=el('div','','legend14');[['#fff','Ty'],['#94fff5','Postacie'],['#bc9fff','Grota'],['#ffcf41','Boss'],['#ff815e','Potwory']].forEach(([c,t])=>{const i=el('span',t);i.style.setProperty('--c',c);legend.append(i)});
+ const legend=el('div','','legend14');[['#fff','Ty'],['#94fff5','Postacie'],['#bc9fff','Grota'],['#ffcf41','Boss'],['#ff815e','Potwory'],['#ffa94d','Skrzynie']].forEach(([c,t])=>{const i=el('span',t);i.style.setProperty('--c',c);legend.append(i)});
  compass.append(mini,el('b',region),legend);
  const small=()=>matchMedia('(max-width:760px)').matches;
  mini.onclick=e=>{if(small()&&!compass.classList.contains('big')){compass.classList.add('big');return}
@@ -456,7 +481,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  ctx.fillStyle='#0a1a24';ctx.fillRect(0,0,mini.width,mini.height);
  for(let y=0;y<H;y++)for(let x=0;x<N;x++){let p=id(x,y);if(dist(pos,p)<=(cave?7:9))seen.add(p);if(!seen.has(p))continue;ctx.fillStyle=blocked.has(p)?shade:grass;ctx.fillRect(x*cs,y*cs,cs,cs)}
  function dot(p,c,r){ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(p)*cs+cs/2,Y(p)*cs+cs/2,Math.max(1.6,r*cs/6),0,7);ctx.fill()}
- mobs.forEach(m=>{if(!m.node.hidden&&dist(pos,m.p)<=(cave?7:9))dot(m.p,'#ff815e',2.4)});for(const s of places)dot(s.p,s.type==='gate'||s.type==='exit'?'#bc9fff':'#94fff5',3);if(!boss.hidden||(!cave&&revealed.has(key)))dot(den,'#ffcf41',5);dot(pos,'#fff',4)
+ mobs.forEach(m=>{if(!m.node.hidden&&dist(pos,m.p)<=(cave?7:9))dot(m.p,'#ff815e',2.4)});for(const s of places)dot(s.p,s.type==='gate'||s.type==='exit'?'#bc9fff':'#94fff5',3);chests.forEach(c=>{if(!c.done&&seen.has(c.p))dot(c.p,'#ffa94d',3.2)});if(!boss.hidden||(!cave&&revealed.has(key)))dot(den,'#ffcf41',5);dot(pos,'#fff',4)
  }
  let direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,held='',pending=false,ambushAt=0;
  const paused=()=>talk.open||$('drawer').open||document.hidden||document.body.classList.contains('reading9');

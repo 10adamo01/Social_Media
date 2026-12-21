@@ -24,13 +24,14 @@
     <meta name="twitter:image" content="https://zawlox.pl/podglad.png">
     <meta name="theme-color" content="#0e0e10">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="apple-touch-icon" href="ikony/ikona-180.png">
+    <link rel="apple-touch-icon" href="ikony/ikona-180.png?v=20261221a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Zawlox">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 0h52v52L52 64H0V12z' fill='%230e0e10' stroke='%23d4d4d8' stroke-width='4'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' font-size='38' fill='%23ffffff'%3EZ%3C/text%3E%3C/svg%3E">
+    <link rel="icon" href="ikony/favicon.svg?v=20261221a" type="image/svg+xml">
+    <link rel="icon" href="ikony/favicon-32.png?v=20261221a" sizes="32x32" type="image/png">
 
     <!-- Czcionki: Barlow Condensed (nagłówki w stylu paneli) + Inter (tekst) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2126,11 +2127,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
         const faviconEl = document.querySelector('link[rel="icon"]');
         const baseFavicon = faviconEl.href;
         const liveFavicon = 'data:image/svg+xml,' + encodeURIComponent(
-            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-                <path d="M12 0h52v52L52 64H0V12z" fill="#0e0e10" stroke="#d4d4d8" stroke-width="4"/>
-                <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="38" fill="#fff">Z</text>
-                <circle cx="50" cy="14" r="13" fill="#eb0400" stroke="#0e0e10" stroke-width="4"/>
-            </svg>`);
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b98cff"/><stop offset=".5" stop-color="#6d28d9"/><stop offset="1" stop-color="#d9469f"/></linearGradient><radialGradient id="b" cx=".25" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="z" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4d4ff"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#t)"/><rect width="64" height="64" rx="15" fill="url(#b)"/><path d="M18.75 18.1H45.25V25L29.4 39.6H45.25V45.9H18.75V39L34.6 24.4H18.75Z" fill="url(#z)" stroke="url(#z)" stroke-width="5" stroke-linejoin="round"/><rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><circle cx="51" cy="13" r="12" fill="#eb0400" stroke="#fff" stroke-width="3"/></svg>`);
         function setTabLive(live) {
             $('nav-dot').classList.toggle('is-live', live);
             document.title = live ? `🔴 LIVE | ${baseTitle}` : baseTitle;

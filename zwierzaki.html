@@ -184,7 +184,42 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 .bout{display:flex;align-items:center;justify-content:space-around;background:radial-gradient(ellipse at 80% 75%,color-mix(in srgb,var(--sky,#b592ff) 35%,transparent),transparent 60%),#091528;padding:18px 0}
 .bout svg{width:36%;max-width:230px}.bout svg:last-child{transform:scaleX(-1)}.duel{padding:18px;border-bottom:1px solid #ffffff25}.duel strong{margin-right:20px}.duel summary{color:#7efddf}
 @media(prefers-reduced-motion:no-preference){.orbit{animation:petOrbit 18s linear infinite;transform-origin:110px 106px}.bout svg:first-child{animation:pzDash 2s infinite}.bout svg:last-child{animation:pzReturn 2s infinite}.duel .bout svg{animation-iteration-count:2}@keyframes petOrbit{to{transform:rotate(360deg)}}@keyframes pzDash{22%{transform:translateX(42%) rotate(9deg)}34%{transform:translateX(0)}74%{filter:brightness(1.7)}}@keyframes pzReturn{22%{filter:brightness(2)}72%{transform:translateX(-42%) scaleX(-1) rotate(9deg)}}}
-</style><style>.duel .leftWins svg:last-child,.duel .rightWins svg:first-child{opacity:.42;filter:grayscale(1)}.duel .leftWins svg:first-child,.duel .rightWins svg:last-child{filter:drop-shadow(0 0 12px #fff58499)}</style></head>
+</style><style>.duel .leftWins svg:last-child,.duel .rightWins svg:first-child{opacity:.42;filter:grayscale(1)}.duel .leftWins svg:first-child,.duel .rightWins svg:last-child{filter:drop-shadow(0 0 12px #fff58499)}</style><style>
+#adventure{padding:clamp(8px,2vw,22px);background:#101627}
+.world h3{margin:12px 0;color:#d9e8ff;font-size:20px}
+.wild{aspect-ratio:2.4;overflow:hidden;position:relative;isolation:isolate;border-radius:20px;container-type:inline-size;margin-bottom:16px;background:#101427}
+.wild .land{position:absolute;width:100%;height:100%;inset:0}
+.fighter{position:absolute;width:25%;bottom:17%;filter:drop-shadow(0 6px 6px #05091488);transform-origin:center bottom}
+.fighter svg{width:100%;display:block;overflow:visible}
+.ally{left:12.5%;width:22%}.enemy{right:12.5%}
+.wild .caption{position:absolute;top:3%;right:3%;background:#090c20cf;color:white;padding:1% 2%;border-radius:12px;text-align:right;font-size:clamp(12px,2cqw,22px);line-height:1.2}
+.caption span{display:block;color:var(--beam);font-size:.77em;margin-top:3px}
+.wild i,.hitText{position:absolute;pointer-events:none;opacity:0;font:900 6cqw/1 system-ui;color:var(--beam);text-shadow:0 0 12px currentColor}
+.bolt{top:55%;left:30%;height:1.3cqw;width:10%;border-radius:60%;background:linear-gradient(90deg,transparent,#87fcff,white);box-shadow:6px 0 12px cyan}
+.counter{right:29%;top:51%}.burst{left:65%;top:42%;font-size:10cqw!important;color:white!important}
+.wild .hitText{top:42%;left:65%;color:white;text-shadow:0 2px 6px #15182a}
+.trail{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+#zoo .trail button{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 2px;font-size:clamp(11px,1vw,14px);line-height:1.2;min-width:0;background:#101623;color:#e5e9f4;border-radius:12px}
+#zoo .trail button[aria-pressed=true],#zoo .trail button:hover{border-color:var(--beam);background:color-mix(in srgb,var(--beam) 19%,#111625);color:white;box-shadow:inset 0 -3px var(--beam)}
+.trail small{color:var(--beam)}.trail svg{width:68%;max-width:76px}.trail span{min-height:2.5em;overflow-wrap:anywhere}
+#adventure progress{accent-color:#ff8259;height:16px;margin:12px 0}
+.wild.won .enemy{opacity:.22;transform:scale(.62);transition:.65s}.wild.won i{display:none}
+@media(max-width:850px){.trail{grid-template-columns:repeat(4,1fr)}.wild{aspect-ratio:1.95}.wild .land{width:123%;left:-11.5%}.enemy{right:5%;width:30%}.ally{left:6%;width:26%}.trail svg{width:50%}}
+@media(prefers-reduced-motion:no-preference){
+.starwheel{transform-origin:110px 115px;animation:petOrbit 10s linear infinite}
+.wild:not(.won) .ally{animation:launchPet 3.2s ease-in-out infinite}
+.wild:not(.won) .enemy{animation:bossPulse 3.2s ease-in-out infinite}
+.bolt{animation:firePet 3.2s infinite linear}.counter{animation:fireBoss 3.2s infinite linear}.burst{animation:impact 3.2s infinite}
+.wild.heavy .hitText{animation:crit .9s ease-out}.wild.heavy .enemy{animation:stagger .5s ease-out, bossPulse 3.2s .5s infinite}
+@keyframes launchPet{0%,40%,100%{transform:none}12%{transform:scale(1.05,.89)}20%{transform:translate(24%,-16%) rotate(9deg)}72%{transform:translateX(-9%) rotate(-7deg);filter:brightness(1.65)}80%{filter:none}}
+@keyframes bossPulse{0%,100%{transform:none}25%{transform:translateY(-5%)}32%{transform:translateX(10%) rotate(8deg);filter:brightness(2)}43%{filter:none}58%{transform:translate(-12%,-8%) rotate(-7deg)}}
+@keyframes firePet{0%,17%,33%,100%{opacity:0}18%{opacity:1;transform:translateX(0)}32%{opacity:1;transform:translateX(360%)}}
+@keyframes fireBoss{0%,55%,74%,100%{opacity:0}56%{opacity:1;right:29%;transform:rotate(0)}72%{opacity:1;right:70%;transform:rotate(-200deg)}}
+@keyframes impact{0%,28%,42%,100%{opacity:0;transform:scale(.2)}33%{opacity:1;transform:scale(1.6) rotate(44deg)}}
+@keyframes stagger{35%{transform:translateX(15%) rotate(11deg);filter:brightness(3)}}
+@keyframes crit{10%,55%{opacity:1}100%{transform:translateY(-120%);opacity:0}}
+}
+</style><style>@media(max-width:600px){.wild{margin-top:42px;overflow:visible}.wild .land{width:100%;left:0;border-radius:12px}.wild .caption{top:-34px;right:0;display:flex;align-items:center;gap:8px;font-size:12px}.wild .caption span{margin:0}.wild .enemy{right:10%}.wild .ally{left:10%}.world h3{margin-bottom:6px}.trail span{font-size:10px}#zoo .trail button{min-height:84px}}.wild .caption{pointer-events:none}</style></head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
         <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>
@@ -203,7 +238,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 <section id="zoo"><section id="petHero" tabindex="-1" aria-label="Wybrany zwierzak"></section><p role="status" id="petStatus">Ładowanie kolekcji…</p>
 <div id="petTabs" class="zrow"><button data-tab="kolekcja">Kolekcja</button><button data-tab="przygoda">Przygoda</button><button data-tab="pojedynki">Pojedynki</button><button data-tab="sprzet">Ekwipunek</button><a class="back" href="sklep.html#nova">Skrzynki →</a></div><section id="kolekcja"><div class="zrow"><h2>Kolekcja</h2><strong id="zcount"></strong><button id="zmine" hidden>Tylko moje</button></div>
 <div id="petGrid"></div>
-<details><summary>Jak zdobywać XP i rozwijać zwierzaki?</summary><p>XP za aktywność aktualizuje się po otwarciu strony i przy każdej akcji. Raz dziennie możesz nakarmić pupila i pobawić się z nim. Każda czynność daje 15 XP. Limit jest wspólny dla konta i odnawia się o północy czasu polskiego.</p><p>Co 100 XP pupil zdobywa poziom. Na poziomach 10, 25 i 50 otrzymuje kolejno medal, koronę i złotą koronę. Maksymalny poziom to 100. XP kolekcji odblokowuje podstawowe adopcje. Kolejne gatunki wyklujesz z fragmentów. Zachowujesz wszystkie AP, Z Coins i XP.</p></details></section><section id="przygoda" hidden><h2>Wyprawy</h2><p>Wybierz krainę i pupila, którego fragmenty chcesz zdobyć. Atak i szybkość skracają czas wyprawy. Obrona i zdrowie zwiększają XP, a szczęście i krytyk dają szansę na podwójne fragmenty. Po powrocie odbierz nagrodę tutaj.</p><div id="adventure"></div></section><section id="pojedynki" hidden><h2>Arena pupili</h2><p>Otwórz profil widza w <a href="ranking.html">rankingu</a> i wyślij wyzwanie. Zaproszenie wygasa po 24 h. Szansa na zwycięstwo jest proporcjonalna do mocy w chwili akceptacji. Bez stawek i zmian AP.</p><button id="refreshDuels">Odśwież</button><div id="duelList"></div></section><section id="sprzet" hidden><h2>Wyposażenie</h2><p>Wybierz przedmiot, aby go założyć. Zestaw przechodzi na aktywnego pupila.</p><div class="pzgrid" id="bag"></div></section></section></main>
+<details><summary>Jak zdobywać XP i rozwijać zwierzaki?</summary><p>XP za aktywność aktualizuje się po otwarciu strony i przy każdej akcji. Raz dziennie możesz nakarmić pupila i pobawić się z nim. Każda czynność daje 15 XP. Limit jest wspólny dla konta i odnawia się o północy czasu polskiego.</p><p>Co 100 XP pupil zdobywa poziom. Na poziomach 10, 25 i 50 otrzymuje kolejno medal, koronę i złotą koronę. Maksymalny poziom to 100. XP kolekcji odblokowuje podstawowe adopcje. Kolejne gatunki wyklujesz z fragmentów. Zachowujesz wszystkie AP, Z Coins i XP.</p></details></section><section id="przygoda" hidden><h2>Wyprawy</h2><details><summary>Jak działają wyprawy?</summary><p>Wybierz krainę na mapie i pupila, którego fragmenty chcesz zdobyć. Atak i szybkość skracają czas wyprawy. Obrona i zdrowie zwiększają XP, a szczęście i krytyk dają szansę na podwójne fragmenty. Po powrocie odbierz nagrodę tutaj.</p></details><div id="adventure"></div></section><section id="pojedynki" hidden><h2>Arena pupili</h2><p>Otwórz profil widza w <a href="ranking.html">rankingu</a> i wyślij wyzwanie. Zaproszenie wygasa po 24 h. Szansa na zwycięstwo jest proporcjonalna do mocy w chwili akceptacji. Bez stawek i zmian AP.</p><button id="refreshDuels">Odśwież</button><div id="duelList"></div></section><section id="sprzet" hidden><h2>Wyposażenie</h2><p>Wybierz przedmiot, aby go założyć. Zestaw przechodzi na aktywnego pupila.</p><div class="pzgrid" id="bag"></div></section></section></main>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -214,5 +249,5 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     <script src="aplikacja.js?v=apzc01"></script>
     <script src="punkty.js?v=season01"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="zwierzaki.js?v=world2"></script></body>
+    <script src="zwierzaki.js?v=world3"></script></body>
 </html>

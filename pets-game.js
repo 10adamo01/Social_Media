@@ -312,6 +312,124 @@ function guide(g,power){
 }
 const vitals=new Map();let zoneOverride=null;
 let underworld=null,landing=null,caveFloor=1;const revealed=new Set();
+const titles=['Wędkarstwo','Górnictwo','Drwalnictwo','Zielarstwo','Alchemia','Gotowanie','Rzemiosło'],tints=['#6aeaff','#b5a2ff','#ffbf71','#91ef98','#e699ff','#ff9b72','#ffd968'];
+const fauna=['Płoć','Okoń','Lin','Karaś','Leszcz','Ukleja','Pstrąg','Szczupak','Karp','Sandacz','Węgorz','Sum','Brzana','Kleń','Miętus','Lipień','Palia','Jesiotr','Troć','Łosoś','Boleń','Sielawa','Sieja','Głowacica','Neonowy karp','Lodowy lin','Lunarny wąż','Złoty okoń','Amur widmo','Bursztynowy sum','Rubinowy płaszcz','Władca jeziora','Pustodźwięk','Lustrzana manta','Słoneczny karp','Smok głębin','Księżycowa płetwa','Pływająca gwiazda','Prastary sum','Lewiatan'];
+const collections=[fauna,['Kamień','Węgiel','Miedź','Żelazo','Srebro','Złoto','Rubin','Szmaragd','Diament','Kryształ pustki'],['Sosna','Olcha','Dąb','Klon','Cis','Wiąz','Cedr','Heban'],['Mięta','Rumianek','Szałwia','Lawenda','Wrzos','Piołun','Tymianek','Kwiat świtu']];
+const items17=['Ryba','Kryształ','Drewno','Zioło','Eliksir many','Pieczona ryba','Eliksir życia','Eliksir wiatru','Eliksir szczęścia','Eliksir ognia','Eliksir wiedzy'];
+const gearNames=['Wędka','Kilof','Siekiera','Sierp'],methods=['Zarzucaj, wybieraj ryby i trzymaj napięcie w zielonej strefie.','Kuć możesz tylko sąsiednie bloki. Szukaj żył i komór.','Uderzaj z bezpiecznej strony, gdy znacznik mija środek.','Znajdź roślinę z ilustracji i ostrożnie wyciągnij korzeń.','Odmierz składniki, podgrzej wywar i mieszaj w podanym kierunku.','Pokrój składniki, obróć porcje i dobierz przyprawy.','Rozgrzej metal, wykuj ostrze, zahartuj i wykończ.'];
+const recipes17=[[0,1,0,2],[2,0,0,1],[0,3,2,0],[0,4,1,1],[0,2,4,0],[0,2,2,1],[1,0,0,2],[0,1,1,1],[1,2,0,1],[0,2,1,2],[1,2,1,2]];
+const products17=[...titles.slice(0,4),'Eliksir many','Pieczona ryba','Miecz','Zbroja','Tarcza','Buty',...items17.slice(6),...gearNames,'Smoczy miecz'];
+const prof17=n=>n<4?n:n===4||n>=10&&n<=14?4:n===5?5:6;
+const grade17=p=>p===100?'S+':p>=90?'S':p>=75?'A':p>=60?'B':p>=40?'C':'D';
+function landscape(i){
+const c=tints[i],a=Array.from({length:18},(_,k)=>'<circle cx="'+(k*97%394)+'" cy="'+(k*67%173)+'" r="'+(k%3+1)+'" fill="'+c+'" opacity=".65"/>').join('');
+const group=(x,y,s,body)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+body+'</g>';
+const fish='<path fill="currentColor" d="M-23 0Q-5-23 19-4L32-13 30 12 18 5Q-4 22-23 0"/><path fill="#ffffff85" d="M-18 2Q-8 13 14 4L-3 3Z"/><circle cx="-11" cy="-2" r="2" fill="#16293a"/>';
+const jewel='<path fill="currentColor" d="M-20 0L-23-46-5-73 16-58 17-11Z"/><path fill="#fff9" d="M-19-45L-5-69-9-33-14-6Z"/><path fill="#20164777" d="M-9-33L14-56 14-13-15-2Z"/>';
+const plant='<path d="M0 0Q-40-18-32-37Q-8-35 0 0Q3-45 30-40Q27-5 0 0M0 0Q-22-47 0-65Q18-38 0 0" fill="currentColor"/><circle cy="-46" r="11" fill="#ffb5a6"/><circle cy="-46" r="5" fill="#ffdc70"/>';
+const trees=Array.from({length:14},(_,k)=>group(k*32,152,1+k%4*.26,'<path fill="'+(k%2?'#123b39':'#225441')+'" d="M0-87L-16-50H-9L-25-24H-17L-34 0H34L17-24H25L9-50H16Z"/>')).join('');
+const glow='<circle cx="200" cy="85" r="67" fill="'+c+'" opacity=".1"/><circle cx="200" cy="85" r="50" fill="'+c+'" opacity=".13"/>';
+const fire='<path fill="#f46235" d="M151 158Q130 130 168 90L170 122Q203 83 188 52Q249 81 220 124L244 95Q272 147 231 158Z"/><path fill="#ffe080" d="M174 158L192 112 202 135 222 98 228 158Z"/>';
+const pics=[
+'<path fill="#4aafc9" d="M0 32Q100 19 200 32T400 30V42H0Z"/><path d="M0 36H400L400 190H0Z" fill="#0c5772"/><path d="M100 36L40 190H98L149 36H175L130 190H160L195 36Z" fill="#76ffff22"/><path stroke="#dbfaff" fill="none" d="M246 0V94q0 17-11 0"/>'+group(165,98,1.3,fish)+group(270,131,.8,fish)+group(82,73,.57,fish),
+'<path fill="#312e52" d="M0 0H400L350 65 321 27 259 48 239 14 138 43 90 18 64 79 0 105ZM0 94L105 134 187 155 323 110 400 74V190H0Z"/>'+group(190,157,1.65,jewel)+group(247,153,.96,jewel)+group(128,142,.76,jewel),
+'<circle cx="262" cy="61" r="46" fill="#ffdc86"/>'+trees+'<path d="M108 0H165L152 122 210 166 121 151 64 173 121 115Z" fill="#854729"/><path d="M121 71L160 83 119 95Z" fill="#ffcc84"/><path stroke="#ffdda5" stroke-width="9" d="M163 74L277 119"/><path fill="#d9e7ef" d="M178 50L159 110 203 107 212 63Z"/>',
+trees+group(200,165,1.8,plant)+group(117,154,1,plant)+group(293,155,.85,plant),
+'<path fill="#7038a1" stroke="#dac6ff" stroke-width="5" d="M179 22H221L216 73Q297 156 203 164Q104 154 184 73Z"/><path d="M164 109Q191 95 241 108Q266 168 190 156Q148 146 164 109" fill="#f191ff"/><path stroke="#ffe0a2" stroke-width="12" d="M172 23H228"/><circle cx="197" cy="124" r="10" fill="#ffffff99"/>',
+fire+'<path stroke="#cab797" stroke-width="13" d="M258 83L365 44"/><path d="M105 81Q116 168 249 134L286 80Z" fill="#2a293c" stroke="#8c8897" stroke-width="5"/><ellipse cx="195" cy="80" rx="90" ry="20" fill="#ef955a"/>'+group(184,75,1,fish),
+fire+'<path d="M78 86H267L314 75Q290 117 242 114L232 139 260 155H107L144 139 135 113Z" fill="#565673" stroke="#182338" stroke-width="5"/><path d="M82 88H267" stroke="#eee0bf" stroke-width="7"/><g transform="rotate(25 211 44)"><path d="M210 45H328" stroke="#de9663" stroke-width="12"/><path fill="#c6d6e5" d="M172 13H229V74H172Z"/></g>'
+];
+return '<svg class="art17" viewBox="0 0 400 184" aria-hidden="true" style="color:'+c+';background:'+['#113449','#201e3c','#ab623a','#346664','#341e50','#562c36','#3a2a3e'][i]+'">'+glow+pics[i]+'<g class="specks17">'+a+'</g></svg>'
+}
+function play17(root,n,tool,depth,sound,finish){
+const s=prof17(n),accent=tints[s],stage=document.createElement('canvas'),info=el('strong'),timer=el('b'),meter=el('progress'),controls=el('div','','keys17'),counter=el('span'),head=el('div','','clock17');
+stage.width=800;stage.height=440;stage.className='stage17';meter.max=100;head.append(timer,counter);root.append(head,meter,stage,info,controls);
+const c=stage.getContext('2d');c.scale(2,2);
+let start=performance.now(),last=start,t=0,frame,closed=false,points=0,miss=0,phase=-1,step=0,goal=0,x=50,y=0,held=false,mode=0,seq=[],block=[],row=0,col=3,pressure=45,fish=-1,band=0,deep=0,flash=0,until=0,locks=0,phaseScore=0,picked=-1;
+const rand=n=>Math.floor(Math.random()*n),cap=x=>Math.min(100,Math.max(0,x)),text=(str,x,y,size=16,color='#fff')=>{c.font='bold '+size+'px system-ui';c.fillStyle=color;c.textAlign='center';c.fillText(str,x,y)},box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)},disc=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()},rect=()=>stage.getBoundingClientRect();
+function tone(ok){if(!sound.on)return;try{const a=sound.ctx||(sound.ctx=new (window.AudioContext||window.webkitAudioContext)()),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?300+s*52+step%4*80:104;o.type=['sine','triangle','triangle','sine','sine','triangle','triangle'][s];g.gain.value=.055;g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.18);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.19)}catch{}}
+function win(v){if(s>=4){v=Math.min(v,25-phaseScore);phaseScore+=v}points=cap(points+v);step++;tone(true);flash=t+.25}
+function fail(){miss++;tone(false);until=t+.3}
+function key(label,fn,hold=false){const b=btn(label,()=>{if(!hold&&t>until)fn()});if(hold){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=true};b.onlostpointercapture=()=>held=false;b.onkeydown=e=>{if(e.code==='Space')held=true};b.onkeyup=()=>held=false}controls.append(b);return b}
+function gauge(value,target,w=15){box(42,172,316,22,'#061223');box(50+3*(target-w),175,6*w,16,'#30be89');box(48+3*value,169,5,28,'#fff6b8')}
+function roots(){seq=Array.from({length:12},()=>rand(5));goal=rand(12);picked=-1;pressure=0}
+function fillRow(){return Array.from({length:7},()=>rand(100))}
+function tree(){seq=Array.from({length:6},()=>rand(2))}
+function cast(i){if(fish>=0)return;fish=i;pressure=50;y=0;tone(true)}
+function add(i){if(phaseScore>=24.999)return;if(i===seq[step%4])win(6.25);else fail()}
+function process(p){
+ controls.replaceChildren();step=0;phaseScore=0;held=false;goal=0;seq=Array.from({length:4},()=>rand(3));
+ const heat=(name)=>{info.textContent=name+' • przytrzymaj, utrzymuj zielony zakres';pressure=20;key('Przytrzymaj • grzej',null,true)};
+ const timing=name=>{goal=30+rand(40);info.textContent=name+' • traf w zieloną strefę 4 razy';key(name,()=>{if(phaseScore>=24.999)return;if(Math.abs(x-goal)<16){win(6.25);goal=25+rand(50)}else fail()})};
+ if(s===4){
+ if(p===0){info.textContent='Dodaj cztery składniki w pokazanej kolejności';['Liść','Pył','Kwiat'].forEach((a,i)=>key(a,()=>add(i)))}
+ if(p===1)heat('Podgrzej wywar');
+ if(p===2){info.textContent='Mieszaj w kierunku strzałki';seq=seq.map(z=>z%2);['↶ W lewo','W prawo ↷'].forEach((a,i)=>key(a,()=>add(i)))}
+ if(p===3)timing('Przelej')
+ }else if(s===5){
+ if(p===0)timing('Pokrój');
+ if(p===1)heat('Rozgrzej patelnię');
+ if(p===2)timing('Obróć');
+ if(p===3){info.textContent='Dopraw zgodnie z zamówieniem';['Sól','Pieprz','Zioła'].forEach((a,i)=>key(a,()=>add(i)))}
+ }else{
+ if(!p)heat('Rozgrzej metal');
+ if(p===1){info.textContent='Uderzaj w świecące punkty na ostrzu';goal=rand(5)}
+ if(p===2)timing('Hartuj');
+ if(p===3){info.textContent='Osadź kamienie zgodnie ze wzorem';['Rubin','Bursztyn','Szafir'].forEach((a,i)=>key(a,()=>add(i)))}
+ }}
+if(s===0){info.textContent='Dotknij ryby, potem reguluj napięcie. Cel • 4 połowy.';key('Przytrzymaj • zwijaj',null,true);key('Zwolnij haczyk',()=>fish=-1)}
+if(s===1){info.textContent='Kop w dół lub w bok. Żyły i komory dają więcej punktów.';block=Array.from({length:5},fillRow);block[0][3]=-1}
+if(s===2){tree();info.textContent='Rąb po stronie bez gałęzi, gdy znacznik jest w zielonym polu.';['Lewa','Prawa'].forEach((a,i)=>key(a,()=>{if(points>=100)return;if(i!==seq[0]&&Math.abs(x-50)<=18){win(10);seq.shift();seq.push(rand(2))}else fail()}))}
+if(s===3){roots();info.textContent='Znajdź parę z wzorem. Przytrzymaj roślinę i puść w zielonym polu.'}
+const glyph=['🌿','🌷','🌾','🍀','🌻'],fy=i=>40+i*36,fx=i=>196+146*Math.sin(t*(.54+i*.08)+i*4.2);
+stage.onpointerdown=e=>{
+ if(closed||t<until)return;const r=rect(),px=(e.clientX-r.left)*400/r.width,py=(e.clientY-r.top)*220/r.height;
+ if(s===0){for(let i=0;i<5;i++)if(Math.abs(px-fx(i))<32&&Math.abs(py-fy(i))<19&&i<=tool)cast(i)}
+ if(s===1){const a=Math.floor((px-25)/50),b=Math.floor((py-18)/40);
+ if(a<0||b<0||a>6||b>4||Math.abs(a-col)+Math.abs(b-row)!==1||block[b][a]<0||t<locks)return;
+ const ore=block[b][a];if(ore<18){block[b][a]=55;locks=t+.22;tone(true);return}
+ locks=t+.33;win(ore>93?12:ore>68?7:3);block[b][a]=-1;col=a;row=b;if(row===3){deep++;block.shift();block.push(fillRow());row--}if(![[1,0],[-1,0],[0,1],[0,-1]].some(([x,y])=>block[row+y]?.[col+x]>=0)){block=Array.from({length:5},fillRow);col=3;row=0;block[0][3]=-1}}
+ if(s===3){const a=Math.floor((px-24)/88),b=Math.floor((py-34)/45),i=a+4*b;if(a<0||b<0||a>3||b>2)return;
+ if(seq[i]===seq[goal]){picked=i;pressure=0;stage.setPointerCapture(e.pointerId)}else fail()}
+ if(s===6&&phase===1&&phaseScore<25){if(Math.hypot(px-88-goal*56,py-102)<28){win(5);goal=(goal+1+rand(4))%5}else fail()}
+};
+stage.onpointerup=()=>{if(s===3&&picked>=0){if(pressure>48&&pressure<84){win(20);roots()}else{fail();picked=-1}}};stage.onpointercancel=()=>picked=-1;
+function run(now){
+ if(closed||!stage.isConnected)return;
+ t=(now-start)/1000;let dt=Math.min(.06,(now-last)/1000);last=now;
+ if(t>=32){closed=true;finish(points>0?Math.max(1,Math.round(points)-miss*2):0,band);return}
+ if(s>=4&&phase!==Math.floor(t/8)){phase=Math.floor(t/8);process(phase)}
+ x=50+48*Math.sin(t*(s===2?3.3:2.55));
+ const bg=c.createLinearGradient(0,0,0,220);bg.addColorStop(0,['#2999ac','#423956','#3c785d','#47855a','#5c3675','#8e4533','#673540'][s]);bg.addColorStop(1,'#0a1427');box(0,0,400,220,bg);
+ if(s===0){for(let j=0;j<12;j++){box(j*36,4+Math.sin(j+t)*3,27,3,'#b7ffff77');box(j*36,212,29,10,'#245449');box(j*36+12,200,6,16,'#3b8865')}}
+ if(s===3){for(let i=0;i<10;i++){disc(15+i*44,215,30,'#174637');disc(10+i*44,198,15,'#2c6945')}}
+ if(s===2&&points>=100){c.save();c.translate(160,160);c.rotate(-1.25*Math.min(1,(t-flash+.25)*1.5));c.translate(-160,-160)}
+ for(let i=0;i<24;i++)disc((i*37+5*t)%400,220-(i*47+t*9)%220,1+i%3,'#ffffff25');
+ if(s===0){
+ for(let i=0;i<5;i++){const u=fx(i),v=fy(i);c.globalAlpha=i<=tool?1:.27;c.save();c.translate(u,v);c.scale(Math.cos(t*(.54+i*.08)+i*4.2)>0?1:-1,1);c.fillStyle=['#aaf4ff','#78ffb4','#7eaeff','#eb9dff','#ffdb65'][i];c.beginPath();c.ellipse(0,0,21,10,0,0,7);c.fill();c.beginPath();c.moveTo(-14,0);c.lineTo(-29,-10);c.lineTo(-29,10);c.fill();disc(11,-3,3,'#102038');c.restore();text(i<=tool?(i+1)*5+' m':'+'+i,22,v,11);c.globalAlpha=1}
+ if(fish>=0){pressure=cap(pressure+dt*(held?31:-22));const target=50+19*Math.sin(t*1.6);if(Math.abs(pressure-target)<17)y+=dt;
+ c.strokeStyle='white';c.beginPath();c.moveTo(200,0);c.lineTo(fx(fish),fy(fish));c.stroke();gauge(pressure,target,17);text('Holowanie '+Math.floor(y/2.5*100)+'%',200,24);
+ if(y>=2.5){band=Math.max(band,fish);win(25);fish=-1}else if(!pressure||pressure===100){fail();fish=-1}}
+ }else if(s===1){
+ block.forEach((r,b)=>r.forEach((o,a)=>{let u=26+a*50,v=18+b*40;box(u,v,47,37,o<0?'#131522':o<18?'#736675':'#514359');text(a===col&&b===row?'⛏️':o<0?'':o>93?'🧰':o>68?'💎':o<18?'🪨':'·',u+23,v+26,22)}));text('Szyb • '+depth+' m   /   '+deep+' warstw   /   '+(depth>=400?'Kryształ pustki':depth>=200?'Diament':depth>=100?'Rubiny':depth>=50?'Złoto':depth>=20?'Żelazo':'Węgiel'),200,14,12)
+ }else if(s===2){
+ box(163,0,74,161,'#673c32');box(172,0,14,161,'#a96239');for(let i=0;i<6;i++)box(seq[i]?230:92,143-i*26,75,12,'#ba814c');text('🪓',seq[0]?285:114,124,32);if(points>=100){c.restore();text('Ścięte!',200,100,24)}else gauge(x,50,18)
+ }else if(s===3){
+ text('Szukaj   '+glyph[seq[goal]],200,24,20);
+ seq.forEach((g,i)=>{const a=67+i%4*88,b=56+Math.floor(i/4)*45;disc(a,b,21,picked===i?'#fbce73':'#102a32');text(glyph[g],a,b+10,25)});
+ if(picked>=0)pressure=(pressure+dt*56)%100;gauge(pressure,66,18)
+ }else{
+ text('ETAP '+(phase+1)+' / 4     •     '+Math.ceil(8-t%8)+' s',200,26,14,accent);
+ if(phaseScore>=24.999)text('Perfekcyjnie!',200,113,26);
+ else if(s===6&&phase===1){box(55,91,290,24,'#ffc079');disc(88+goal*56,102,20,'#fff1c4');text('✦',88+goal*56,109,21,'#e6421e')}
+ else if(phase===(s===6?0:1)){pressure=cap(pressure+(held?29:-19)*dt);const target=56+14*Math.sin(t*1.2);const hit=Math.abs(pressure-target)<16;if(hit){const add=Math.min(dt*5,25-phaseScore);points=cap(points+add);phaseScore+=add}disc(200,100,23+pressure*.44,'rgba(255,117,43,'+pressure/150+')');text(['⚗️','🍳','🔥'][s-4],200,122,68);text(Math.round(pressure*(s===6?14:2))+'°',315,106,17);gauge(pressure,target,16)}
+ else if((s===4&&phase===3)||(s===5&&(phase===0||phase===2))||(s===6&&phase===2)){text(s===4?'🧪':s===5?phase===0?'🔪':'🍳':'⚔️',200,116,60);for(let z=0;z<step&&z<4;z++)disc(164+z*24,145,6,accent);gauge(x,goal,16)}
+ else{let icons=s===4?phase===2?['↶','↷']:['🌿','✨','🌸']:s===5?['Sól','Pieprz','Zioła']:['♦','●','◆'];seq.forEach((a,i)=>{disc(74+i*84,109,37,i<step?'#28655c':i===step?'#f7cd83':'#172134');text(i<step?'✓':icons[a],74+i*84,117,s===5?15:28,s===6?['#ff465b','#e49024','#388aff'][a]:i===step?'#162839':'#fff')})}}
+ if(until>t)box(0,0,400,220,'#ff334533');else if(flash>t)box(0,0,400,220,'#96ffac22');
+ timer.textContent=Math.ceil(32-t)+' s';meter.value=Math.max(0,points-miss*2);counter.textContent=Math.floor(meter.value)+'%  ·  '+grade17(meter.value);frame=requestAnimationFrame(run)
+}
+frame=requestAnimationFrame(run);return ()=>{closed=true;cancelAnimationFrame(frame)}
+}
 let workOpen=()=>{};function explore(story,a,k,gear,power,guest,f){
  endBattle();
  const view=el('div','','wildmap'),land=el('div','','terrain'),bar=el('div','','radar'),action=btn('Szukaj bossa',()=>{},'primary'),log=el('div','','log'),hp=el('progress');
@@ -638,7 +756,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  function pop(node,txt,c,cls=''){const t=el('strong',txt,'float9 '+cls);t.style.color=c;t.style.setProperty('--dx',(Math.random()*36-18).toFixed(0)+'px');node.append(t);setTimeout(()=>t.remove(),850)}
  function hurt(strength){
  if(!enemy||enemy.hp<=0)return;
- const critical=Math.random()<Math.min(.6,.11+crit*.004),d=Math.round((12+Math.sqrt(atk)*2+lv*.55)*strength*(critical?1.8:1));
+ const critical=Math.random()<Math.min(.6,.11+crit*.004),d=Math.round((12+Math.sqrt(atk)*2+lv*.55)*strength*((home.game?.work?.buff?.[9]||0)>now()?1.25:1)*(critical?1.8:1));
  enemy.hp=Math.max(0,enemy.hp-d);hp.value=enemy.hp;pop(enemy.node,(critical?'✦ ':'')+'−'+d,critical?'#ffe370':'#fff',critical?'crit14':'dmg14');sfx(critical?'crit':'hit');enemy.node.firstElementChild?.animate([{filter:'brightness(2.6)',transform:'translateX(-5px)'},{filter:'brightness(1.4)',transform:'translateX(5px)'},{filter:'none',transform:'none'}],critical?260:170);if(critical)view.animate([{transform:'translate(3px,-2px)'},{transform:'translate(-3px,2px)'},{transform:'none'}],160);
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)me.firstElementChild.animate([{transform:'translate(0)'},{transform:'translate('+(X(enemy.p)-X(pos))*18+'px,'+(Y(enemy.p)-Y(pos))*18+'px) rotate(12deg)'},{transform:'none'}],260)
  }
@@ -720,100 +838,130 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  questBox.addEventListener('click',()=>{if(small()||matchMedia('(max-height:520px)').matches)questBox.classList.toggle('qopen')});
  view.addEventListener('pointerdown',()=>{screen.classList.remove('menuopen');questBox.classList.remove('qopen')});if(!cave&&ready)setTimeout(()=>{if(!dead&&!talk.open&&!document.querySelector('dialog.starter13[open]'))tutorial(false)},1400);story.prepend(screen);if(!ready)log.textContent='Brak połączenia. Otwórz panel Pupil.';else if(!guest&&nextLocked())log.textContent='Polowania wymagają ukończenia poprzednich krain.';function nextLocked(){return !home.game?.boss?.[k]&&realms.some((_,i)=>i<k&&!home.game?.boss?.[i])}
  const talk=el('dialog','','talk10');talk.addEventListener('click',e=>{if(e.target===talk){const r=talk.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)talk.close()}});const nearby=btn('',()=>visit(closest()),'local10');
-const jobs=['🎣 Wędkarstwo','⛏ Górnictwo','🪓 Drwalnictwo','🌿 Zielarstwo','⚗ Alchemia','🍳 Gotowanie','🔨 Rzemiosło'];
- const goods=['Ryba','Kryształ','Drewno','Zioło','Eliksir many','Pieczona ryba'],tools16=['Wędka','Kilof','Siekiera','Sierp'];
- let tab16=0,kind16=0,note16='',offers16=[],step16=0,stop16=()=>{};
- function tradeWindow(s){
- if(dead||busy||fighting)return;
- queue=[];release();stop16();step16++;talk.className='talk10 work16';
+let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17={},message17='',generation17=0;
+ function tradeWindow(site){
+ if(dead||busy||fighting)return;queue=[];release();stop16();talk.className='talk10 atlas17';message17='';generation17++;
  if(!talk.open)talk.showModal();
- if(guest){talk.replaceChildren(el('h3','Profesje'),el('p','Wszystkie profesje rozwijasz na jednym koncie. Adoptuj pupila, żeby rozpocząć.'),btn('Wybierz pupila',()=>{talk.close();openPanel('kolekcja')},'primary'),btn('Zamknij',()=>talk.close()));return}
- if(s?.type==='work'){tab16=s.skill<4?0:s.skill===4?1:2;if(s.skill<4)kind16=s.skill}
- const state=()=>home.game.work||{},count=i=>state().inv?.[i]||0,skill=i=>Math.min(100,1+Math.floor((state().xp?.[i]||0)/100)),tool=i=>state().tools?.[i]||0;
- async function call(cmd,n=0,arg='',after){
+ const guest17=guest||!user;
+ page17=site?.type==='work'?(site.skill<4?0:site.skill===4?2:4):0;
+ if(site?.skill<4)selected17=site.skill;
+ const state=()=>home.game?.work||{},q=i=>state().inv?.[i]||0,exp=i=>state().xp?.[i]||0,lv=i=>Math.min(100,1+Math.floor(exp(i)/100)),tool=i=>state().tools?.[i]||0;
+ const chapters=['Profesje','Magazyn','Warsztat','Narzędzia','Rynek','Kolekcje','Mistrzostwo'];
+ function node(cls,...children){const d=el('div','',cls);d.append(...children);return d}
+ const button=(txt,fn,off=false)=>{const b=btn(txt,fn,'primary');b.disabled=off;return b};
+ function art(i){const d=node('scene17');d.innerHTML=landscape(i);return d}
+ function title(t){return el('h3',t)}
+ function shell(playing=false){
+ stop16();stop16=()=>{};generation17++;talk.replaceChildren();
+ const exit=btn('✕ Zamknij',()=>{if(!playing||confirm('Przerwać próbę bez nagrody?'))talk.close()});
+ const head=node('head17',node('',el('small','ZAWLOX PETS   /   GILDIA RZEMIEŚLNIKÓW'),title(playing?titles[selected17]:chapters[page17])),node('cash17',el('b',guest17?'Trening':home.balance+' ZC'),exit));
+ talk.append(head);
+ if(!playing){const tabs=node('tabs17');chapters.forEach((name,i)=>{const b=btn(name,()=>jump(i));b.setAttribute('aria-pressed',String(page17===i));tabs.append(b)});talk.append(tabs);tabs.children[page17].scrollIntoView?.({block:'nearest',inline:'nearest'})}
+ const main=node('main17');talk.append(main);talk.scrollTop=0;return main
+ }
+ function jump(i){page17=i;message17='';draw();if(!guest17&&(i===4||i===6))call(i===6?'rank17':'read',i===6?rank17:filter17)}
+ async function call(cmd,n=0,arg='',cb){
  if(busy||dead)return;
- const seq=step16;busy=talk.inert=true;
+ const seq=generation17;busy=talk.inert=true;
  try{
  const {error,data}=await sb.rpc('pet_work',{cmd,kind:n,arg:String(arg),revision:state().rev||0});if(error)throw error;
- if(dead)return;
- home.game.work=data.work;home.game.bag=data.bag;home.balance=data.balance;offers16=data.offers;hudRefresh();
- if(cmd!=='begin') {const bag=$('bag');bag.replaceChildren();drawEq(bag,home.game,home.game.gear||{});colDirty=true}
- if(cmd==='use'){if(n===4)v.mp=mpMax;else v.hp=max;paint()}
- if(!talk.open||seq!==step16)return;
- note16=({gather:'Zebrano '+data.qty+' × '+goods[n],craft:data.gearId!=null?'Wykonano: '+item(data.gearId):'Gotowe • '+goods[n+4],tool:'Ulepszono narzędzie',use:'Uzupełniono '+(n===4?'manę':'zdrowie'),sell:'Sprzedano kupcowi',buy:'Zakupiono',cancel:'Odzyskano przedmiot',list:'Wystawiono ofertę'})[cmd]||'';
- if(after)after(data);else draw()
- }catch(e){if(!dead&&talk.open){note16=({stale:'Stan się zmienił. Odśwież panel.',materials:'Brakuje składników.',funds:'Za mało ZC.',price:'Cena od 1 do 99 999 ZC.',gone:'Oferta jest już nieaktualna.',wait:'Spróbuj ponownie.',missing:'Brak materiału.'})[e.message]||'Sprawdź połączenie.';draw()}}
+ if(dead)return;cache17=data;home.game.work=data.work;home.game.bag=data.bag;home.game.fangs=data.fangs;home.balance=data.balance;hudRefresh();
+ if(!['start17','rank17'].includes(cmd)){const bag=$('bag');bag.replaceChildren();drawEq(bag,home.game,home.game.gear||{});colDirty=true}
+ if(cmd==='use'){if(n===4)v.mp=mpMax;if(n===5||n===6)v.hp=max;paint()}
+ if(!talk.open||seq!==generation17)return;
+ message17=({order17:'Zlecenie wykonane • +45 ZC',use:'Użyto • '+items17[n],sell:'Sprzedano kupcowi',buy:'Zakupiono',cancel:'Odzyskano przedmiot',list:'Wystawiono ofertę'})[cmd]||'';
+ if(cb)cb(data);else draw()
+ }catch(e){if(!dead&&talk.open){message17=({stale:'Stan konta się zmienił. Wybierz Odśwież.',materials:'Brakuje składników lub zamówienie zostało już odebrane.',funds:'Za mało ZC.',price:'Cena od 1 do 99 999 ZC.',gone:'Oferta jest już nieaktualna.',wait:'Próba wygasła lub jest jeszcze w toku.',missing:'Brak materiału.'})[e.message]||'Sprawdź połączenie i odśwież stan konta.';draw()}}
  finally{busy=talk.inert=false}
  }
- function header(title){
- stop16();step16++;talk.replaceChildren();const top=el('div','','top16');top.append(el('strong',title),btn('Zamknij',()=>talk.close()));talk.append(top)
+ function login(){talk.close();openPanel('kolekcja')}
+ const desc=n=>n===19?'12 kryształów · 3 drewna · eliksir ognia · kieł bossa':n>=15?'Kryształ i drewno po '+(tool(n-15)+1)*3:recipes17[n-4]?.map((v,i)=>v?items17[i]+' ×'+v:'').filter(Boolean).join(' · ');
+ function enough(n){return n===19?q(1)>=12&&q(2)>=3&&q(9)>0&&home.game?.fangs>0:n>=15?tool(n-15)<4&&Math.min(q(1),q(2))>=3*(tool(n-15)+1):n<4||recipes17[n-4].every((v,i)=>q(i)>=v)}
+ function play(n){
+ const i=selected17=prof17(n);
+ function begin(data){
+ const main=shell(true),body=node('session17');main.append(body);
+ body.style.setProperty('--tone17',tints[i]);body.append(el('small',products17[n]+'   •   32 SEKUNDY'),el('p',methods[i]));
+ const seq=generation17;
+ stop16=play17(body,n,guest17?4:tool(n),state().depth||0,sound,(p,band)=>{
+ if(seq!==generation17||!talk.open)return;
+ if(p===0){body.replaceChildren(title('Próba bez wyniku'),el('p','Nie zużyto materiałów. Zdobądź co najmniej jeden punkt.'),button('Spróbuj ponownie',()=>play(n)),btn('Wróć',draw));return}
+ const result=r=>{
+ const main=shell(true),box=node('prize17');main.append(box);
+ box.style.setProperty('--tone17',tints[i]);box.append(art(i),el('strong',grade17(p),'grade17'),title(p+'% skuteczności'),el('p',guest17?'Trening • bez zapisu i nagród':'+'+r.points+' XP  ·  premia '+(r.factor-100)+'%'));
+ if(r.gearId!=null)box.append(gearIcon(r.gearId,94),el('b',ranks[tier(r.gearId)]+' • '+item(r.gearId)));
+ if(r.qty)box.append(el('b',items17[r.product]+' ×'+r.qty));
+ if(r.specimen!=null)box.append(el('p',collections[i][r.specimen]+(i===0?' • '+(r.metric/1000).toFixed(2)+' kg':i===1?' • '+r.metric+' m':'')));
+ if(r.treasure)box.append(el('b','Skarb z jeziora • +25 ZC'));
+ if(n>=15&&n<19&&!guest17)box.append(el('p',gearNames[n-15]+' +'+tool(n-15)));
+ box.append(node('bar17',button('Zagraj ponownie',()=>play(n),!guest17&&!enough(n)),btn('Wróć do panelu',()=>jump(page17))));
+ sfx('win')
+ };
+ if(guest17)result({});else{body.replaceChildren(el('p','Zapisywanie wyniku…'));call('finish17',n,data.work.task.id+':'+p+':'+band,result)}
+ })
  }
- function game(n,finish){
- header(n<4?jobs[n]:['⚗ Mieszanie','🍳 Smażenie','🔨 Wykuwanie'][Math.min(2,n-4)]);
- const seq=step16,goal=el('p'),area=el('div','','play16'),progress=el('progress'),cancel=btn('Wróć',draw);
- talk.append(goal,area,progress,cancel);let points=0,needed=3,done=false,frame=0;
- progress.max=needed;progress.value=0;
- const start=performance.now();
- stop16=()=>{done=true;cancelAnimationFrame(frame)};
- function hit(){if(done)return;progress.value=++points;if(points<needed)return;stop16();area.replaceChildren();goal.textContent='Gotowe!';const send=()=>{if(seq===step16&&talk.open)finish()};if(n<4&&performance.now()-start<3050){goal.textContent='Pakowanie zbiorów…';setTimeout(send,3050-performance.now()+start)}else send()}
- if(n===1||n===3||n===4){
- const pool=n===1?['🪨','💎','🪨']:n===3?['🍂','🌿','🍁']:['🔵','🟢','🟣'];
- function round(){area.replaceChildren();const win=n===4?Math.floor(Math.random()*3):1;
- goal.textContent=['Traf w kryształ','Zbierz zielone listki','Dodaj składnik '+pool[win]][n===1?0:n===3?1:2];
- const target=Math.floor(Math.random()*6);
- for(let i=0;i<6;i++){const ok=i===target;area.append(btn(pool[ok?win:(win+1+i%2)%3],()=>{if(ok)hit();else progress.value=points=0;if(!done)round()}))}
- }round()
- }else{
- const line=el('div','','line16'),sweet=el('i'),cursor=el('b');line.append(sweet,cursor);
- let x=0,center=50,held=false;
- const tap=btn(n===0?'Przytrzymaj, by ciągnąć':n===2?'Rąb':n===5?'Odwróć':'Uderz',()=>{if(n!==0){if(Math.abs(x-center)<17){hit();center=23+Math.random()*54}else goal.textContent='Poczekaj na zielone pole.'}},'primary');
- area.append(line,tap);goal.textContent=n===0?'Utrzymaj znacznik w zielonym polu przez 1,5 s. Puszczaj i przytrzymuj przycisk.':'Traf trzy razy w zielone pole.';
- tap.onpointerdown=e=>{held=true;tap.setPointerCapture(e.pointerId)};tap.onlostpointercapture=()=>held=false;
- tap.onkeydown=e=>{if(e.key===' ')held=true};tap.onkeyup=()=>held=false;
- let last=start;x=10;let inside=0;
- function move(t){if(done||!talk.open||seq!==step16)return;const dt=Math.min(50,t-last);last=t;
- if(n===0){center=50+18*Math.sin(t/900);x=Math.max(0,Math.min(100,x+dt*(held?.06:-.04)));if(Math.abs(x-center)<17)inside+=dt;progress.value=inside/500;if(inside>=1500){points=2;hit();return}}
- else x=50+49*Math.sin((t-start)/(n===2?410:n===5?620:330));
- cursor.style.left=x+'%';sweet.style.left=(center-17)+'%';frame=requestAnimationFrame(move)}
- frame=requestAnimationFrame(move)
+ if(guest17)begin({});else call('start17',n,n===0&&bait17?'bait':'',begin)
  }
+ function detail(n){
+ selected17=n;const main=shell(),b=node('detail17');main.append(b);b.style.setProperty('--tone17',tints[n]);b.append(art(n),title(titles[n]),el('p',methods[n]),el('small','Poziom '+lv(n)+' • '+exp(n)+' XP • Rekord '+(state().best?.[n]||0)+'%'));
+ if(n===0&&!guest17){if(!q(3))bait17=false;b.append(btn('Przynęta • 1 zioło • '+(bait17?'włączona':'wyłączona'),()=>{if(q(3)){bait17=!bait17;detail(n)}}),el('p','Przynęta zwiększa szansę na rzadszy okaz. Ulepsz wędkę, aby sięgnąć głębiej.'))}
+ if(n===1)b.append(el('p','Głębokość '+(state().depth||0)+' m • nowe złoża od 20, 50, 100, 200 i 400 m.'));
+ if(n<4){
+ const site=places.find(p=>p.type==='work'&&p.skill===n),near=site&&dist(pos,site.p)<=1;
+ b.append(button(guest17?'Trening bez nagród':near?'Rozpocznij • 32 s':site?'Prowadź na miejsce':'Wróć na powierzchnię',()=>{if(guest17||near)play(n);else{talk.close();route(site.p);arrival=site}},!guest17&&!site))
+ }else b.append(button(guest17?'Trening bez nagród':'Wybierz recepturę',()=>guest17?play(n):jump(2)));
+ b.append(btn('Wszystkie profesje',()=>jump(0)))
  }
  function draw(){
- header('Profesje · '+home.balance+' ZC');
- const tabs=el('div','','top16');
- ['Zbiory','Warsztat','Handel'].forEach((name,i)=>tabs.append(btn(name,()=>{tab16=i;note16='';if(i===2)call('read',kind16);else draw()},tab16===i?'primary':'')));
- talk.append(tabs);if(note16)talk.append(el('p',note16,'note11'));
- const inv=el('div','','stock16');goods.forEach((g,i)=>inv.append(el('span',g+' ×'+count(i))));talk.append(inv);
- const add=(name,desc,txt,fn,off=false)=>{const box=el('div','','workrow16'),b=btn(txt,fn);b.disabled=off;box.append(el('strong',name),el('p',desc),b);talk.append(box);return box};
- if(tab16===0){
- talk.append(el('p','Rozwijaj wszystkie profesje niezależnie. Każde zebranie daje 20 XP. Poziom rośnie co 100 XP, do 100.'));
- for(let n=0;n<4;n++){
- const site=places.find(p=>p.type==='work'&&p.skill===n),near=site&&dist(pos,site.p)<=1;
- add(jobs[n]+' · Poz. '+skill(n),tools16[n]+' +'+tool(n)+' · '+(1+tool(n)+Math.floor(skill(n)/25))+' szt. za zbiór',near?'Zbieraj':site?'Prowadź':'Wróć na powierzchnię',()=>{if(near)call('begin',n,'',d=>game(n,()=>call('gather',n,d.work.task.id)));else{talk.close();route(site.p);arrival=site}},!site)
+ const main=shell(),grid=node('grid17');
+ if(message17)main.append(node('notice17',el('span',message17),btn('Odśwież',()=>call('read',filter17))));
+ if(guest17)main.append(node('notice17',el('span','Trening bez nagród • postęp wymaga pupila.'),btn('Wybierz pupila',login)));
+ if(page17===0){
+ if(cache17.event!=null)main.append(node('notice17',el('span','Premia godziny • '+titles[cache17.event]+' +20 XP'),el('b',titles.reduce((t,_,i)=>t+lv(i),0)+' / 700 poziomów')));
+ titles.forEach((name,i)=>{
+ const b=btn('',()=>detail(i),'card17');b.style.setProperty('--tone17',tints[i]);const progress=el('progress');progress.max=100;progress.value=lv(i)===100?100:exp(i)%100;
+ if(i<4&&tool(i)===4)b.classList.add('myth17');b.append(art(i),node('copy17',node('bar17',title(name),el('b','Poz. '+lv(i))),progress,el('small',(i<4?(tool(i)===4?'✦ Mityczne • ':'')+gearNames[i]+' +'+tool(i):['Kocioł','Patelnia','Kowadło'][i-4])+'  •  '+(lv(i)===100?'Mistrz':progress.value+' / 100 XP')),el('p',i<4?' Więcej zbiorów od poz. '+Math.min(100,25*(1+Math.floor(lv(i)/25))):i===6?'Wyższa rzadkość od poz. '+([10,25,50,75,100].find(l=>l>lv(i))||100):'Więcej porcji co 25 poziomów'),el('strong','Rozpocznij  →')));grid.append(b)
+ });
+ main.append(grid);return
  }
- }else if(tab16===1){
- talk.append(el('p','Wykonanie receptury lub narzędzia daje 40 XP. Lepsze poziomy rzemiosła zwiększają rzadkość sprzętu.'));
- const recipes=[[0,1,0,2],[2,0,0,1],[0,3,2,0],[0,4,1,1],[0,2,4,0],[0,2,2,1]];
- recipes.forEach((r,i)=>{const a=Math.min(6,i+4);add(['Eliksir many','Pieczona ryba','Miecz','Zbroja','Tarcza','Buty'][i]+' · '+jobs[a]+' '+skill(a),r.map((v,q)=>v?goods[q]+' ×'+v:'').filter(Boolean).join(' • '),'Wytwórz',()=>game(i+4,()=>call('craft',i)),r.some((v,q)=>v>count(q)))});
- for(let i=0;i<4;i++){const cost=3*(tool(i)+1);add(tools16[i]+' +'+tool(i),'Drewno i kryształ po '+cost,tool(i)===4?'Maks.':'Ulepsz',()=>game(6,()=>call('tool',i)),tool(i)>=4||count(1)<cost||count(2)<cost)}
+ const row=(label,sub,extra)=>{const e=node('row17',title(label),el('p',sub));if(extra)e.append(extra);grid.append(e);return e};
+ if(page17===1){
+ const effects=['Pełna mana','Pełne zdrowie','Pełne zdrowie','Szybszy ruch','+10 p.p. szansy na łup','+25% obrażeń','+25% XP z potworów'];
+ items17.forEach((name,n)=>{let time=Math.ceil((state().buff?.[n]||0)-now());row(name+' ×'+q(n),n<4?'Materiał • '+titles[n]:effects[n-4]+(n>=7?' • 180 s':'')+(time>0?' • pozostało '+time+' s':''),n<4?btn('Przejdź do zbiorów',()=>detail(n)):button('Użyj',()=>call('use',n),!q(n)||time>0||n===4&&v.mp===mpMax||[5,6].includes(n)&&v.hp===max))});
+ row('Kły bossów ×'+(home.game?.fangs||0),'Za pokonanie bossa. Wymagane do smoczego miecza.')
+ }else if(page17===2||page17===3){
+ const ids=page17===3?[15,16,17,18]:[4,10,11,12,13,14,5,6,7,8,9,19].sort((a,b)=>Number(prof17(b)===selected17)-Number(prof17(a)===selected17));
+ ids.forEach(n=>{const done=n>=15&&n<19&&tool(n-15)>=4;
+ const b=row(products17[n]+(n>=15&&n<19?' +'+tool(n-15):''),desc(n),button(guest17?'Trening':done?'Maksymalny poziom':enough(n)?'Wytwórz • 32 s':'Brakuje składników',()=>play(n),!guest17&&!enough(n)));b.prepend(el('small',titles[prof17(n)]+' • poz. '+lv(prof17(n))))})
+ }else if(page17===4){
+ if(guest17){main.append(el('p','Rynek otworzysz po adopcji pupila.'));return}
+ const sel=el('select');items17.forEach((name,i)=>sel.add(new Option(name+' ×'+q(i),i)));sel.value=filter17;sel.onchange=()=>{filter17=+sel.value;jump(4)};main.append(sel);
+ const n=filter17,price=el('input');price.type='number';price.placeholder='Cena w ZC';price.min=1;price.max=99999;
+ row('Kupiec • '+items17[n],'Sprzedaż 1 szt.',button('Sprzedaj za '+[3,4,3,2,10,10,9,10,12,15,18][n]+' ZC',()=>call('sell',n),!q(n)));
+ row('Twoja oferta','Po wystawieniu przedmiot czeka na kupca.',node('bar17',price,button('Wystaw',()=>{if(price.value&&price.reportValidity()&&confirm('Wystawić '+items17[n]+' za '+price.value+' ZC?'))call('list',n,price.value)},!q(n))));
+ const list=(cache17.offers||[]).filter(o=>o.kind===n);for(const o of list)row(items17[n]+' • '+o.price+' ZC',o.mine?'Twoja oferta':'1 sztuka',button(o.mine?'Wycofaj':'Kup',()=>{if(o.mine||confirm('Kupić '+items17[n]+' za '+o.price+' ZC?'))call(o.mine?'cancel':'buy',n,o.id)}));
+ main.append(btn('Odśwież oferty',()=>jump(4)))
+ }else if(page17===5){
+ const tabs=node('tabs17');collections.forEach((_,i)=>tabs.append(btn(titles[i],()=>{selected17=i;draw()})));main.append(tabs);
+ const n=selected17%4;main.append(title(titles[n]+' • '+collections[n].filter((_,i)=>state().book?.[n+':'+i]).length+' / '+collections[n].length));
+ collections[n].forEach((a,i)=>{const val=state().book?.[n+':'+i];row(val?a:'◇  '+String(i+1).padStart(2,'0'),val?n===0?(val/1000).toFixed(2)+' kg · '+ranks[Math.floor(i/8)]:n===1?val+' m':'Odkryto':'Nieodkryte')})
  }else{
- const select=el('select');goods.forEach((name,i)=>select.add(new Option(name+' ×'+count(i),i)));select.value=kind16;select.onchange=()=>{kind16=+select.value;call('read',kind16)};talk.append(select);
- const price=el('input');price.type='number';price.placeholder='Cena w ZC';price.min=1;price.max=99999;
- const n=kind16,rate=[3,4,3,2,10,10][n];
- add('Kupiec • '+goods[n],'Sprzedaż jednej sztuki','Sprzedaj za '+rate+' ZC',()=>call('sell',n),!count(n));
- talk.append(price);const sell=btn('Wystaw 1 sztukę',()=>{if(!/^[1-9][0-9]{0,4}$/.test(price.value)){price.setCustomValidity('Cena od 1 do 99 999 ZC');price.reportValidity();price.oninput=()=>price.setCustomValidity('');return}if(confirm('Wystawić '+goods[n]+' za '+price.value+' ZC?'))call('list',n,price.value)});sell.disabled=!count(n);talk.append(sell);
- talk.append(el('h4','Rynek · '+goods[n]));
- const shown=offers16.filter(o=>o.kind===n);
- if(!shown.length)talk.append(el('p','Brak ofert.'));for(const o of shown)add(goods[n]+' • '+o.price+' ZC',o.mine?'Twoja oferta':'1 sztuka',o.mine?'Wycofaj':'Kup za '+o.price+' ZC',()=>{if(o.mine||confirm('Kupić '+goods[n]+' za '+o.price+' ZC?'))call(o.mine?'cancel':'buy',n,o.id)})
+ const mastery=titles.filter((_,i)=>lv(i)===100).length;
+ main.append(title('Mistrz siedmiu fachów • '+mastery+'/7'+(mastery===7?' ★':'')));
+ if(!guest17&&cache17.daily!=null){const n=cache17.daily,done=cache17.delivered===cache17.day;main.append(node('notice17',el('span','Zamówienie dnia • '+items17[n]+' ×3 • 45 ZC'),button(done?'Wykonano':'Dostarcz',()=>call('order17',n,'',()=>jump(6)),done||q(n)<3)))}
+ const sel=el('select');[...titles,'Największa ryba','Głębokość kopalni'].forEach((name,i)=>sel.add(new Option(name,i)));sel.value=rank17;sel.onchange=()=>{rank17=+sel.value;jump(6)};main.append(sel);
+ (cache17.ranking||[]).filter(p=>p.points>0).forEach((p,i)=>row((i+1)+'. '+p.pet+(p.mine?' • Ty':''),p.points+[' XP',' g',' m'][Math.max(0,rank17-6)]));
+ if(!grid.children.length)main.append(el('p','Brak wyników w tym rankingu.'));
+ titles.forEach((name,i)=>row(name+' • '+lv(i)+'/100',lv(i)===100?'★ '+['Mistrz jeziora','Władca głębin','Strażnik boru','Znawca ziół','Arcymag','Szef karczmy','Mistrz kuźni'][i]:'Mistrzostwo od poziomu 100'))
  }
- for(const i of [4,5])if(count(i))talk.append(btn(i===4?'Wypij eliksir • pełna mana':'Zjedz rybę • pełne HP',()=>call('use',i),i===4?'mana16':'' ));
- talk.append(btn('Odśwież',()=>call('read',kind16)))
+ main.append(grid)
  }
- draw();call('read',kind16)
+ function first(){if(site?.type==='work'&&site.skill<4)detail(site.skill);else draw()}
+ first();if(!guest17)call('read',filter17,'',first)
  }
- talk.addEventListener('close',()=>{if(!talk.open){stop16();step16++}});
+ talk.addEventListener('close',()=>{if(!talk.open){stop16();generation17++}});
  workOpen=()=>tradeWindow();
-  function closest(){return places.find(s=>dist(s.p,pos)<=1)}
+ function closest(){return places.find(s=>dist(s.p,pos)<=1)}
  function enter(place){
  release();queue=[];
  underworld=place==='gate'||place==='down'?k:null;caveFloor=place==='down'?Math.min(5,caveFloor+1):1;
@@ -951,7 +1099,7 @@ const jobs=['🎣 Wędkarstwo','⛏ Górnictwo','🪓 Drwalnictwo','🌿 Zielars
  function tick(){
  const t=Date.now();
  if(paused()){release();return}
- if(!fighting&&t>=nextMove){if(direction)walk(direction);else if(queue.length)walk(queue.shift()-pos);nextMove=t+125}
+ if(!fighting&&t>=nextMove){if(direction)walk(direction);else if(queue.length)walk(queue.shift()-pos);nextMove=t+((home.game?.work?.buff?.[7]||0)>now()?70:125)}
  if(arrival&&!queue.length){const s=arrival;arrival=null;if(pos===s.p)visit(s)}if(t>=regen){regen=t+1000;v.mp=Math.min(mpMax,v.mp+(fighting?3:7));if(!fighting&&!cave)v.hp=Math.min(max,v.hp+Math.ceil(max*.04));paint()}
  for(const m of mobs)setH(m.node,m===enemy?pending:m.back>now());
  if(t>=patrol&&!fighting){
@@ -1221,7 +1369,7 @@ async function quest(op,choice=0,target=''){
  if(busy)return;busy=root.inert=true;
  try{
  const {error,data}=await sb.rpc('pet_quest',{op,choice,target});if(error)throw error;
- recap=op==='claim'&&data.gain?{user:user.id,reward:'+'+data.gain+' XP · '+species[idx(data.target)][1]+' · fragmenty +'+data.gift}:null;
+ recap=op==='claim'&&data.gain?{user:user.id,reward:'+'+data.gain+' XP · '+species[idx(data.target)][1]+' · fragmenty +'+data.gift+' · kieł bossa +1'}:null;
  if(op==="claim")zoneOverride=null;offset=data.clock-Date.now()/1000;home=data;selected=idx(home.active);render();if(recap)$('adventure').scrollIntoView({block:'start'});if(op==='strike')$('adventure').querySelector('.wild')?.classList.add('heavy');
  msg.textContent=data.gain?'':op==='strike'?'Trafienie! −2 s':op==='start'?'Wyprawa rozpoczęta.':op==='hatch'?'Nowy pupil w kolekcji!':'Zestaw zapisany.'
  }catch(e){msg.textContent=({limit:'Dzienny limit 40 wypraw – wróć jutro.',power:'Zbyt niska moc.',locked:'Brakuje wymaganych osiągnięć.',wait:'Sprawdź czas wyprawy.'})[e.message]||'Odśwież stronę i sprawdź stan konta.'}

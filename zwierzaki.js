@@ -127,6 +127,7 @@ window.showCompanion=async(sb,id)=>{
  if(!r){panel.textContent='Brak aktywnego pupila';return}
  const i=idx(r.active);if(i<0)return;
  panel.innerHTML=dressed(i,r.pet.xp,r.gear)+'<div><small>AKTYWNY PUPIL · '+ranks[rank(i)]+'</small><h3>'+safe(r.pet.name)+' · Poz. '+level(r.pet.xp)+'</h3>'+stats(r.pet.xp,r.gear,r.forge)+'<small>'+r.pet.xp+' XP · Wyprawy: '+(r.wins||0)+'</small></div>'
+ window.ZP_ACH?.mount(panel.querySelector(':scope>div')||panel,r.ach);
  if(location.pathname.endsWith('widz.html')&&(await sb.auth.getSession()).data.session?.user.id!==id){
  const challenge=document.createElement('button');challenge.className='btn btn-primary';challenge.textContent='Wyzwij pupila · 1 vs 1';panel.append(challenge);
  challenge.onclick=async()=>{challenge.disabled=true;const {error}=await sb.rpc('pet_duel',{cmd:'invite',ref:id});challenge.textContent=error?({limit:'Zaproszenie już wysłane lub limit wyzwań',pets:'Najpierw adoptuj pupila'}[error.message]||'Zaloguj się i spróbuj ponownie'):'Wysłano · ważne 24 h'}

@@ -12,6 +12,8 @@
     if (window.obsstudio || /(^|[?&])obs(=|&|$)/.test(location.search.slice(1))) return;
     // osadzone w grze Zawlox Pets (sklep/ekwipunek w panelu) – bez drugiego menu strony
     if (window.self !== window.top && /(^|[?&])pets=/.test(location.search.slice(1))) return;
+    // przycisk „Odśwież”, gdy na serwerze jest nowsza wersja strony (wersja.js + wersja.json)
+    (function () { var w = document.createElement('script'); w.src = 'wersja.js?v=1'; w.defer = true; document.head.appendChild(w); })();
     var cfg = window.ZAWLOX_CONFIG || {};
     var root = document.documentElement;
     var REF = (cfg.supabaseUrl || '').replace(/^https:\/\//, '').split('.')[0];

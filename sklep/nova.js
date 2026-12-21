@@ -137,6 +137,10 @@ body:has(.case-view[open]){overflow:hidden}
 .case-view .nv-tools{position:sticky;z-index:5;top:0;padding:10px 18px;background:#101425f7;margin:0;border-bottom:1px solid #ffffff1a;justify-content:flex-end}
 .case-view .nv-tools strong{margin-right:auto;font-size:19px}
 .case-view .nv{border:none;margin:0;border-radius:0;padding-top:12px;background:radial-gradient(ellipse 75% 340px at 25% 0,color-mix(in srgb,var(--tone) 28%,transparent),transparent),#101220}
+.case-view .nv-auto{border-color:var(--tone);color:var(--tone);white-space:normal}
+.case-view .nv-tools .nv-stop{margin-right:auto;background:#ffb4a9;color:#241112;font-weight:800;min-height:42px}
+.case-view .in-series strong,.case-view .in-series button:last-child{display:none}
+.case-view .nv-tally:not(:empty){font-weight:700;color:var(--tone);padding:6px 0}
 .case-view .nv-price,.case-view summary,.nv-cards .nv>details,.nv-cards .nv-result{display:none}
 .case-view .nv-box{max-width:275px;filter:drop-shadow(0 10px 24px color-mix(in srgb,var(--tone) 28%,transparent))}
 .case-view .nv-top small,.case-view h3{color:var(--tone)}
@@ -273,16 +277,53 @@ function shop(api){
  const sound=tools.querySelector('button');
  dialog.append(bar);document.body.append(dialog);
  let launch,previewMode=false;
+let seriesRun=null;
+ const tally=element('div','nv-tally');tally.setAttribute('role','status');info.after(tally);
+ const stopBtn=button('Zatrzymaj serię',stopSeries,'nv-stop');
+ function stopSeries(){
+ if(!seriesRun)return;
+ seriesRun.stop=true;stopBtn.disabled=true;stopBtn.textContent='Zatrzymuję…';
+ }
+ function watchPage(){if(document.hidden)stopSeries()}
+ async function runSeries(limit){
+ if(seriesRun||busy||pending||previewMode||!dialog.open||!account||document.hidden||!Number.isSafeInteger(limit)||limit<1)return;
+ const run={uid:account,stop:false,done:0,spent:0};
+ seriesRun=run;result.inert=true;stopBtn.disabled=false;stopBtn.textContent='Zatrzymaj serię';bar.prepend(stopBtn);bar.classList.add('in-series');
+ document.addEventListener('visibilitychange',watchPage);window.addEventListener('pagehide',stopSeries);
+ let reason='Seria zakończona';
+ try{
+ while(run.done<limit&&!run.stop&&dialog.open&&!document.hidden&&run.uid===api.uid()&&account===run.uid){
+ const before=api.me();
+ if(!before||before.uid!==run.uid||!(before.balance>=pack[2])||pending||!pool().length)break;
+ stopBtn.textContent='Zatrzymaj · '+(run.done+1)+' / '+limit;
+ tally.textContent='Automatyczne otwieranie · '+(run.done+1)+' / '+limit+' · '+pack[2]+' ZC za sztukę';
+ const ok=await open(false,run);
+ if(!ok||pending||run.uid!==api.uid()){reason='Seria przerwana';break}
+ const after=api.me();
+ if(!after||after===before||after.uid!==run.uid||!Number.isFinite(after.balance)){reason='Seria przerwana · sprawdź saldo';break}
+ if(run.done>=limit||after.balance<pack[2]||run.stop)break;
+ tally.textContent='Otwarto '+run.done+' / '+limit+' · Pozostało '+after.balance+' ZC';
+ await new Promise(resolve=>setTimeout(resolve,1100))
+ }
+ }catch{reason='Seria przerwana · sprawdź saldo'}
+ finally{
+ document.removeEventListener('visibilitychange',watchPage);window.removeEventListener('pagehide',stopSeries);
+ result.inert=false;stopBtn.remove();bar.classList.remove('in-series');seriesRun=null;
+ tally.textContent=run.uid===api.uid()?(run.stop?'Zatrzymano':reason)+' · Otwarto: '+run.done+' · Wydano: '+run.spent+' ZC':'';
+ refresh()
+ }
+ }
+
  function show(demo,src){
  if(dialog.open||busy)return;
- launch=src;previewMode=demo;
+ launch=src;previewMode=demo;tally.textContent='';
  result.replaceChildren();filter='all';
  holder.style.height=root.offsetHeight+'px';root.replaceWith(holder);
  bar.replaceChildren(element('strong','',demo?'Podgląd bez opłat':'Zawartość skrzynki'),sound,exit);
  dialog.append(root);q('details').open=true;dialog.showModal();refresh();dialog.scrollTop=0;exit.focus({preventScroll:true})
  }
- dialog.oncancel=e=>{e.preventDefault();if(!busy)closeView()};
- function closeView(){dialog.close();tools.append(sound);q('details').open=false;holder.replaceWith(root);refresh();actions.querySelectorAll('button')[launch]?.focus({preventScroll:true})};
+ dialog.oncancel=e=>{e.preventDefault();if(seriesRun)stopSeries();else if(!busy)closeView()};
+ function closeView(){if(seriesRun){stopSeries();return}dialog.close();tools.append(sound);q('details').open=false;holder.replaceWith(root);refresh();actions.querySelectorAll('button')[launch]?.focus({preventScroll:true})};
  let previousGallery;
  function gallery(){
  if(!dialog.open)return;
@@ -300,7 +341,7 @@ function shop(api){
  if(busy)return;
  const m=api.me(),a=pool(),w=weights(a),sum=w.reduce((x,y)=>x+y,0),price=pack[2];
  if(account!==api.uid()){
- account=api.uid();pending=null;armed=false;result.replaceChildren();
+ stopSeries();tally.textContent='';account=api.uid();pending=null;armed=false;result.replaceChildren();
  try{if(account){
  const legacy='nova:'+account;
  if((sessionStorage.getItem('box:'+account)||'nova')===pack[0]&&sessionStorage.getItem(legacy)){
@@ -312,9 +353,16 @@ function shop(api){
  const count=gear?'': ' · '+stock.filter(x=>owned().has(x.id)).length+'/'+stock.length;
  info.textContent=m?'Saldo: '+m.balance+' ZC'+count+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' ZC':''):'Zaloguj się przez Discord poniżej, aby kupić.';
  if(dialog.open){
+ if(seriesRun){exit.disabled=true;return}
+ exit.disabled=false;
  if(!previewMode&&m){
  const buy=button(pending?'Ponów zakup':'Otwórz · '+price+' ZC',()=>open(false),'nv-buy');
- buy.disabled=!pending&&(!a.length||m.balance<price);actions.append(buy)
+ buy.disabled=!pending&&(!a.length||m.balance<price);actions.append(buy);
+ const limit=Math.floor(m.balance/price);
+ if(!pending&&limit>0&&a.length){
+ const auto=button('Otwieraj do końca · '+limit+' × '+price+' = '+(limit*price)+' ZC',()=>runSeries(limit),'nv-auto');
+ actions.append(auto)
+ }
  }
  actions.append(button(previewMode?'Otwórz na próbę · 0 ZC':'Próba bez opłat',()=>open(true),previewMode?'nv-buy':''));
  }else{
@@ -324,8 +372,9 @@ function shop(api){
  q('.nv-odds').replaceChildren(...w.map((n,g)=>{const label=element('small','',grades[g]+' '+(sum?n*100/sum:0).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%');label.style.color=(gear?pet.inks:inks)[g];return label}).filter((_,i)=>w[i]));
  gallery();
  }
- async function open(demo){
- if(busy||!dialog.open)return;
+ async function open(demo,run=null){
+ if(busy||!dialog.open||seriesRun!==run)return;
+ if(!run)tally.textContent='';
  exit.disabled=true;dialog.scrollTop=0;unlock();const a=pool(),list=a.length?a:stock;
  busy=true;armed=false;actions.querySelectorAll('button').forEach(b=>b.disabled=true);
  result.textContent=demo?'Podgląd bez opłat':'Sprawdzam zakup…';
@@ -339,6 +388,7 @@ function shop(api){
  if(error){if(error.code==='P0001'||error.code===1)pending=null;throw error}
  x=gear?stock.find(v=>v.n===data.loot):byId.get(data.id);paid=gear?pack[2]:data.paid;if(gear)dataBag=data.game.bag[data.loot];pending=null;
  if(account!==api.uid()||!x)throw Error('unknown');
+ if(run){run.done++;run.spent+=Number(paid);if(Number(paid)!==pack[2])stopSeries()}
  }
  tone(175,46,.31,.11);tone(730,210,.08,.07,.07);root.classList.add('nv-running');roll.hidden=false;
  const win=20, cards=Array.from({length:win+5},(_,i)=>cell(i===win?x:example(list),api.name()));
@@ -368,8 +418,9 @@ function shop(api){
  if(sell)result.append(sell);
  }
  }
+ return true;
  }catch(e){result.textContent=e.message==='starter'?'Najpierw adoptuj pupila w zakładce Zwierzaki.':e.message?.includes('funds')?'Za mało Z Coins.':e.message?.includes('empty_pool')?'Brak dostępnych nagród':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
- finally{if(!pending)try{sessionStorage.removeItem(storageKey())}catch{}exit.disabled=false;busy=false;root.classList.remove('nv-running');roll.hidden=true;strip.replaceChildren();refresh();result.scrollIntoView({block:"nearest"})}
+ finally{if(!pending)try{sessionStorage.removeItem(storageKey())}catch{}exit.disabled=!!seriesRun;busy=false;root.classList.remove('nv-running');roll.hidden=true;strip.replaceChildren();if(!seriesRun)refresh();result.scrollIntoView({block:"nearest"})}
  }
  refresh();return refresh;
  }

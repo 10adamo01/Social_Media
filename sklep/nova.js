@@ -1,5 +1,5 @@
 (()=>{'use strict';
-if(window.obsstudio||window.self!==window.top||new URLSearchParams(location.search).has('obs'))return;
+if(window.obsstudio||(self!==top&&!(()=>{try{return parent===top&&parent.location.pathname==='/zawlox-pets.html'&&frameElement?.id==='storeFrame'}catch{return false}})())||new URLSearchParams(location.search).has('obs'))return;
 const W=window.ZawloxWyglad;
 if(!W)return;
 const series = [

@@ -164,7 +164,15 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 @keyframes hopPet{50%{transform:translateY(-17px) rotate(4deg)}}
 }
 .zpop{position:absolute;right:13%;top:9%;font-size:45px;color:#ffbe83;animation:petPop 1.6s both}
-@keyframes petPop{to{opacity:0;transform:translateY(-28px)}}</style></head>
+@keyframes petPop{to{opacity:0;transform:translateY(-28px)}}</style><style>
+#skrzynki{scroll-margin:100px;margin:36px 0}#zb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin-top:18px}
+.zbox{background:radial-gradient(ellipse at top,color-mix(in srgb,var(--glow) 18%,transparent),transparent 60%),#101322;border:1px solid #ffffff24;border-radius:22px;padding:20px;text-align:center}
+.zbox>svg{width:55%;color:var(--glow);filter:drop-shadow(0 6px 12px color-mix(in srgb,var(--glow) 30%,transparent))}
+.zbox h3{font-size:23px;margin:8px;color:var(--glow)}.zbox button{width:100%;margin-top:16px}
+.zloot{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ffffff14;font-size:14px}.zloot svg{width:54px}.zloot b{margin-left:auto}
+#zbmsg:not(:empty){padding:12px;background:#171c31;border-radius:18px}#zbmsg svg{width:105px}
+@media(prefers-reduced-motion:no-preference){.opening .lid{animation:liftBox .8s both}.zmagic{animation:shinePet 2s infinite alternate}#zbmsg svg{animation:liftBox .45s reverse}@keyframes liftBox{to{transform:translateY(-28px);opacity:0}}@keyframes shinePet{to{opacity:.55;transform:translateY(-6px)}}}
+</style></head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
         <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>
@@ -181,9 +189,9 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
         <div class="title-row"><div><p class="kicker">Zawlox Pets</p><h1>Zwierzaki</h1></div><p class="rules">Wybierz kota, psa lub królika. Od pierwszej adopcji każdy nowy AP daje aktywnemu pupilowi 1 XP.</p></div>
 <section id="zoo"><section id="petHero" tabindex="-1" aria-label="Wybrany zwierzak"></section><p role="status" id="petStatus">Ładowanie kolekcji…</p>
-<div class="zrow"><h2>Kolekcja</h2><strong id="zcount"></strong><button id="zmine" hidden>Tylko moje</button></div>
+<div class="zrow"><a class="back" href="#skrzynki">Skrzynki pupili ↓</a><h2>Kolekcja</h2><strong id="zcount"></strong><button id="zmine" hidden>Tylko moje</button></div>
 <div id="petGrid"></div>
-<details><summary>Jak zdobywać XP i rozwijać zwierzaki?</summary><p>XP za aktywność aktualizuje się po otwarciu strony i przy każdej akcji. Raz dziennie możesz nakarmić pupila i pobawić się z nim. Każda czynność daje 15 XP. Limit jest wspólny dla konta i odnawia się o północy czasu polskiego.</p><p>Co 100 XP pupil zdobywa poziom. Na poziomach 10, 25 i 50 otrzymuje kolejno medal, koronę i złotą koronę. Suma XP całej kolekcji otwiera kolejne adopcje. Zachowujesz wszystkie AP, Z Coins i XP.</p></details></section></main>
+<details><summary>Jak zdobywać XP i rozwijać zwierzaki?</summary><p>XP za aktywność aktualizuje się po otwarciu strony i przy każdej akcji. Raz dziennie możesz nakarmić pupila i pobawić się z nim. Każda czynność daje 15 XP. Limit jest wspólny dla konta i odnawia się o północy czasu polskiego.</p><p>Co 100 XP pupil zdobywa poziom. Na poziomach 10, 25 i 50 otrzymuje kolejno medal, koronę i złotą koronę. Suma XP całej kolekcji otwiera kolejne adopcje. Zachowujesz wszystkie AP, Z Coins i XP.</p></details><section id="skrzynki"><h2>Skrzynki pupili</h2><p id="zbinfo"></p><div id="zbmsg" role="status" class="zrow"></div><div id="zb"></div></section></section></main>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -194,5 +202,5 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     <script src="aplikacja.js?v=apzc01"></script>
     <script src="punkty.js?v=season01"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="zwierzaki.js?v=1"></script></body>
+    <script src="zwierzaki.js?v=boxes2"></script></body>
 </html>

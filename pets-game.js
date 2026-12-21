@@ -287,7 +287,7 @@ const cave=underworld===k;
  const lane=[5,11,17].includes(y)||[5,13,21].includes(x);
  const river=x===6||x===20;
  const wall=(!cave&&y===9&&[9,13,17].some(n=>Math.abs(n-x)<=1))||(x===13&&y===(cave?2:4));
- const solid=edge||wall||(river&&![5,11,17].includes(y))||(!river&&!lane&&!plaza&&x%2===0&&rand()<(cave?.84:.68));
+ const solid=edge||wall||(river&&![5,11,17].includes(y))||(!river&&!lane&&!plaza&&!(x===12&&y<=3)&&x%2===0&&rand()<(cave?.84:.68));
  if(solid)blocked.add(p);
  else if(x%2&&y%2&&!plaza&&dist(base,p)>2&&places.every(s=>dist(s.p,p)>2))spots.push(p);
  if(lane||plaza){

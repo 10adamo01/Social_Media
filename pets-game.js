@@ -384,7 +384,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const v=vitals.get(statusKey);v.hp=Math.min(max,v.hp);v.mp=Math.min(mpMax,v.mp);
  const icon=el('div','','avatar9');icon.innerHTML=dressed(idx(home.active||'cat'),pet?.xp||0,gear);
  const info=el('div'),health=el('div','','meter9'),mana=el('div','','meter9 blue9');
- info.append(el('strong',(pet?.name||'Karmel')+' · Poz. '+lv),health,mana,el('small',guest?'Trening • bez nagród':(pet.xp%100)+' / 100 XP  ·  '+home.balance+' ZC'));hud.append(icon,info);
+ info.append(el('strong',guest?'Trening · bez pupila':(pet?.name||'Karmel')+' · Poz. '+lv),health,mana,el('small',guest?'Trening • bez nagród':(pet.xp%100)+' / 100 XP  ·  '+home.balance+' ZC'));hud.append(icon,info);
  const fold=btn('Dziennik',()=>{if(fighting)return;fold.textContent=document.body.classList.toggle('reading9')?'Wróć na mapę':'Dziennik';queue=[];direction=0;window.scrollTo(0,0)},'fold9');
  const fs=btn('⛶',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{log.textContent='Tryb pełnoekranowy jest niedostępny w tej przeglądarce.'}},'fs9');fs.title='Pełny ekran';fs.hidden=!document.fullscreenEnabled;
  const compass=el('div','','compass9');mini.width=162;mini.height=126;compass.append(mini,el('b',region));
@@ -601,7 +601,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  town.on('presence',{event:'sync'},sync).subscribe(st=>{if(st==='SUBSCRIBED'){lastP=-1;share()}});
  shareTimer=setInterval(share,700);
  }catch(e){town=null}}
- tick();camera();const loop=setInterval(tick,65);
+ tick();camera();const loop=setInterval(tick,65);if(ready&&!home.active&&!cave)setTimeout(()=>starter(false),450);
  endBattle=()=>{dead=true;clearInterval(shareTimer);if(town){try{sb.removeChannel(town)}catch{}town=null}document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
 }
 function campaign(a,g,gear){
@@ -782,20 +782,51 @@ async function quest(op,choice=0,target=''){
  }catch(e){msg.textContent=({limit:'Dzienny limit 40 wypraw – wróć jutro.',power:'Zbyt niska moc.',locked:'Brakuje wymaganych osiągnięć.',wait:'Sprawdź czas wyprawy.'})[e.message]||'Odśwież stronę i sprawdź stan konta.'}
  finally{busy=root.inert=false}
 }
+let eqFilter=-1;
+function emptyCard(ico,title,text,cta,run){const c=el('div','','empty13');c.append(el('span',ico,'eico13'),el('h3',title),el('p',text));if(cta)c.append(btn(cta,run,'primary'));return c}
+function drawEq(bag,g,gear){
+ const pet=home.pets[home.active]||{xp:0},i=idx(home.active),lv=level(pet.xp||0);
+ const sum=k=>gear[k]!=null?value(gear[k]):0,power=50+(lv-1)*90+slots.reduce((t,_,k)=>t+sum(k)*12,0);
+ const top=el('div','','eqtop13');top.append(el('strong','Moc '+power,'pow13'),el('span','◆ '+(g.ore||0)+' rudy','ore13'),el('small','Kowal w osadzie ulepsza sprzęt do +15','hint13'));bag.append(top);
+ const doll=el('div','','doll13'),mid=el('div','','dollpet13');mid.innerHTML=dressed(i<0?0:i,pet.xp||0,gear);mid.append(el('b',(pet.name||'Pupil')+' · Poz. '+lv));
+ const tile=k=>{const n=gear[k],t=el('div','','slot13'+(n!=null?' on':'')+(eqFilter===k?' sel':''));t.style.setProperty('--q',n!=null?inks[tier(n)]:'#ffffff2e');
+ const pick=btn('',()=>{eqFilter=eqFilter===k?-1:k;bag.replaceChildren();drawEq(bag,g,gear)},'pick13');pick.title='Pokaż przedmioty: '+slots[k];
+ if(n!=null)pick.append(gearIcon(n,54));else pick.append(el('span',icons[k],'ico13'));
+ pick.append(el('b',slots[k]),el('small',n!=null?'+'+value(n)+' '+labels[k]+(bonus(n)?' · kuźnia +'+bonus(n):''):'pusty slot'));t.append(pick);
+ if(n!=null)t.append(btn('Zdejmij',()=>quest('remove',k),'off13'));return t};
+ const L=el('div','','col13'),Rr=el('div','','col13');[0,2,4].forEach(k=>L.append(tile(k)));[1,3,5].forEach(k=>Rr.append(tile(k)));
+ doll.append(L,mid,Rr);bag.append(doll);
+ const st=el('div','','stats13');labels.forEach((l,k)=>{const c=el('span','','stat13'+(sum(k)?' up':''));c.append(el('small',l),el('b','+'+sum(k)));st.append(c)});bag.append(st);
+ const tabs=el('div','','tabs13');[[-1,'Wszystko','🎒'],...slots.map((s,k)=>[k,s,icons[k]])].forEach(([k,n,ic])=>{const b=btn(ic+' '+n,()=>{eqFilter=k;bag.replaceChildren();drawEq(bag,g,gear)},'tab13');b.setAttribute('aria-pressed',String(eqFilter===k));tabs.append(b)});bag.append(tabs);
+ const items=Object.entries(g.bag||{}).map(([id,c])=>[+id,c]).filter(([id,c])=>c>0&&(eqFilter<0||slot(id)===eqFilter)).sort((x,y)=>tier(y[0])-tier(x[0])||value(y[0])-value(x[0]));
+ if(!items.length){bag.append(emptyCard('🎒',eqFilter<0?'Plecak jest pusty':'Brak: '+slots[eqFilter],'Sprzęt zdobywasz na polowaniach (20% szans po walce) i w skrzynkach wyposażenia.','Otwórz skrzynki',()=>openPanel('skrzynki')));return}
+ const grid=el('div','','inv13');items.forEach(([id,c])=>{const on=gear[slot(id)]===id,b=btn('',()=>{if(!on)quest('equip',id)},'item13'+(on?' on':''));b.style.setProperty('--q',inks[tier(id)]);b.append(gearIcon(id,64),el('small',ranks[tier(id)]),el('b',item(id).split(' · ')[0]),el('span','+'+value(id)+' '+labels[slot(id)]+(bonus(id)?' [+'+bonus(id)+']':'')));if(c>1)b.append(el('i','×'+c,'cnt13'));if(on)b.append(el('i','Założony','eqd13'));b.disabled=on;b.title=on?'Założony':'Załóż';grid.append(b)});bag.append(grid)
+}
+let starterSeen=false;
+function starter(force){
+ if(!ready||home.active||(!force&&starterSeen)||document.querySelector('dialog.starter13'))return;starterSeen=true;
+ const d=el('dialog','','starter13');document.body.append(d);d.addEventListener('close',()=>d.remove());
+ d.append(el('small','Witaj w Zawlox Pets','kick13'),el('h2','Wybierz swojego pierwszego pupila'),el('p','Pierwszy pupil jest za darmo. Kolejne odblokujesz, zdobywając XP, a rzadsze wyklujesz z fragmentów z wypraw.','lead13'));
+ const row=el('div','','starters13'),name=document.createElement('input'),note=el('p','','note13');let pick=0;
+ name.maxLength=18;name.className='name13';name.setAttribute('aria-label','Imię pupila');note.setAttribute('role','status');
+ const go=btn('Adoptuj',async()=>{const nm=name.value.trim();if(nm.length<2){note.textContent='Imię musi mieć od 2 do 18 znaków.';return}
+ go.disabled=true;note.textContent='Adoptuję…';const {error}=await sb.rpc('pet_home',{action:'adopt',species:species[pick][0],pet_name:nm});
+ if(error){go.disabled=false;note.textContent=({bad_name:'Imię musi mieć od 2 do 18 znaków.',locked:'Masz już pupila – odśwież stronę.'})[error.message]||'Nie udało się adoptować. Spróbuj ponownie.';return}
+ d.close();await init()},'primary go13');
+ const cards=[0,1,2].map(i=>{const b=btn('',()=>{pick=i;cards.forEach((c,j)=>c.setAttribute('aria-pressed',String(j===i)));name.value=species[i][2];go.textContent='Adoptuj: '+species[i][2]+' ('+species[i][1].toLowerCase()+')'},'card13');b.insertAdjacentHTML('beforeend',art(i,0));b.append(el('strong',species[i][1]),el('small',species[i][5]));return b});
+ row.append(...cards);d.append(row);
+ if(user){const f=el('div','','form13');f.append(el('label','Imię pupila','lab13'),name,go);d.append(f,note)}
+ else d.append(el('p','Zaloguj się przez Discord, żeby adoptować pupila i zbierać nagrody.','lead13'),btn('Zaloguj przez Discord',async()=>{const r=await sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname}});if(r.error)note.textContent='Logowanie nie powiodło się.'},'primary go13'),note);
+ d.append(btn(user?'Później':'Zagraj trening bez nagród',()=>d.close(),'later13'));
+ cards[0].click();d.showModal();if(user)setTimeout(()=>name.focus(),50)
+}
 function panels(){
  endBattle();
  clearInterval(timer);
  const g=home.game||{},gear=g.gear||{},trip=g.trip,a=$('adventure'),bag=$('bag');
  bag.replaceChildren();a.replaceChildren();
- if(!home.active){bag.textContent='Najpierw wybierz kota, psa lub królika.';campaign(a,g,gear);return}
- bag.append(el('strong','◆ '+(g.ore||0)+' rudy · Kowal w osadzie ulepsza sprzęt do +15.','ore11'));
- slots.forEach((s,k)=>{
- const c=el('article'),n=gear[k];c.append(el('strong',icons[k]+' '+s));
- if(n!=null)c.append(btn('Zdejmij · +'+value(n),()=>quest('remove',k)));
- Object.entries(g.bag||{}).filter(([id])=>slot(+id)===k).sort(([x],[y])=>y-x).forEach(([id,count])=>{
- const b=btn(label(+id)+' ×'+count+(+id===n?' ✓':''),()=>quest('equip',+id));b.prepend(gearIcon(+id,58));b.style.borderColor=inks[tier(+id)];b.disabled=+id===n;c.append(b)
- });bag.append(c)
- });
+ if(!home.active){bag.append(emptyCard('🐾','Najpierw adoptuj pupila','Sprzęt zakładasz na aktywnego pupila. Pierwszy pupil jest za darmo – wybierz kota, psa albo królika.','Wybierz pupila',()=>{drawer.close();starter(true)}));campaign(a,g,gear);return}
+ drawEq(bag,g,gear);
  if(trip){playBattle(a,trip);return}
  campaign(a,g,gear)
 }

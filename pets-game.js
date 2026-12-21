@@ -383,7 +383,7 @@ function process(p){
  }}
 if(s===0){info.textContent='Dotknij ryby, potem reguluj napięcie. Cel • 4 połowy.';key('Przytrzymaj • zwijaj',null,true);key('Zwolnij haczyk',()=>fish=-1)}
 if(s===1){info.textContent='Kop w dół lub w bok. Żyły i komory dają więcej punktów.';block=Array.from({length:5},fillRow);block[0][3]=-1}
-if(s===2){tree();info.textContent='Rąb po stronie bez gałęzi, gdy znacznik jest w zielonym polu.';['Lewa','Prawa'].forEach((a,i)=>key(a,()=>{if(points>=100)return;if(i!==seq[0]&&Math.abs(x-50)<=18){win(10);seq.shift();seq.push(rand(2))}else fail()}))}
+let lastChop=-1;if(s===2){tree();info.textContent='Uderz raz na każde przejście przez zielone pole, po stronie bez gałęzi.';['Lewa','Prawa'].forEach((a,i)=>key(a,()=>{const swing=Math.round(t*3.3/Math.PI);if(points>=100||lastChop===swing)return;if(i!==seq[0]&&Math.abs(x-50)<=18){lastChop=swing;win(10);info.textContent=points===100?'Drzewo ścięte!':(points/10)+' / 10 uderzeń • wybierz stronę bez gałęzi';seq.shift();seq.push(rand(2))}else fail()}))}
 if(s===3){roots();info.textContent='Znajdź parę z wzorem. Przytrzymaj roślinę i puść w zielonym polu.'}
 const glyph=['🌿','🌷','🌾','🍀','🌻'],fy=i=>40+i*36,fx=i=>196+146*Math.sin(t*(.54+i*.08)+i*4.2);
 stage.onpointerdown=e=>{
@@ -401,7 +401,7 @@ stage.onpointerup=()=>{if(s===3&&picked>=0){if(pressure>48&&pressure<84){win(20)
 function run(now){
  if(closed||!stage.isConnected)return;
  t=(now-start)/1000;let dt=Math.min(.06,(now-last)/1000);last=now;
- if(t>=32){closed=true;finish(points>0?Math.max(1,Math.round(points)-miss*2):0,band);return}
+ if(t>=32||(s===2&&points>=100&&t>=flash+.5)){closed=true;finish(points>0?Math.max(1,Math.round(points)-miss*2):0,band);return}
  if(s>=4&&phase!==Math.floor(t/8)){phase=Math.floor(t/8);process(phase)}
  x=50+48*Math.sin(t*(s===2?3.3:2.55));
  const bg=c.createLinearGradient(0,0,0,220);bg.addColorStop(0,['#2999ac','#423956','#3c785d','#47855a','#5c3675','#8e4533','#673540'][s]);bg.addColorStop(1,'#0a1427');box(0,0,400,220,bg);
@@ -885,7 +885,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  const i=selected17=prof17(n);
  function begin(data){
  const main=shell(true),body=node('session17');main.append(body);
- body.style.setProperty('--tone17',tints[i]);body.append(el('small',products17[n]+'   •   32 SEKUNDY'),el('p',methods[i]));
+ body.style.setProperty('--tone17',tints[i]);body.append(el('small',products17[n]+(n===2?'   •   DO 32 SEKUND':'   •   32 SEKUNDY')),el('p',methods[i]));
  const seq=generation17;
  stop16=play17(body,n,guest17?4:tool(n),state().depth||0,sound,(p,band)=>{
  if(seq!==generation17||!talk.open)return;
@@ -912,7 +912,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  if(n===1)b.append(el('p','Głębokość '+(state().depth||0)+' m • nowe złoża od 20, 50, 100, 200 i 400 m.'));
  if(n<4){
  const site=places.find(p=>p.type==='work'&&p.skill===n),near=site&&dist(pos,site.p)<=1;
- b.append(button(guest17?'Trening bez nagród':near?'Rozpocznij • 32 s':site?'Prowadź na miejsce':'Wróć na powierzchnię',()=>{if(guest17||near)play(n);else{talk.close();route(site.p);arrival=site}},!guest17&&!site))
+ b.append(button(guest17?'Trening bez nagród':near?(n===2?'Rozpocznij • do 32 s':'Rozpocznij • 32 s'):site?'Prowadź na miejsce':'Wróć na powierzchnię',()=>{if(guest17||near)play(n);else{talk.close();route(site.p);arrival=site}},!guest17&&!site))
  }else b.append(button(guest17?'Trening bez nagród':'Wybierz recepturę',()=>guest17?play(n):jump(2)));
  b.append(btn('Wszystkie profesje',()=>jump(0)))
  }

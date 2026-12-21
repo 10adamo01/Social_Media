@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Zwierzaki | Zawlox</title>
     <meta name="description" content="Zawlox Pets – adoptuj pupila i rozwijaj go za aktywność.">
     <meta name="theme-color" content="#0e0e10">
@@ -495,7 +495,7 @@ dialog.duel14d .vs14{font-size:26px;color:#ff7a59}
 #zoo .live14.on{background:linear-gradient(90deg,#e0245e,#9b1b8f);color:#fff;animation:live14 1.6s ease-in-out infinite}
 #zoo .live14[hidden]{display:none}
 @keyframes live14{50%{box-shadow:0 0 16px #ff3d7f}}
-#zoo .wildmap.night14::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(circle at var(--px,50%) var(--py,50%),transparent 0 120px,#030b1f99 260px,#020818d0 520px)}
+#zoo .wildmap .dark14{display:none;position:absolute;left:0;top:0;width:3000px;height:3000px;margin:-1500px 0 0 -1500px;pointer-events:none;z-index:4;will-change:transform;background:radial-gradient(circle at center,transparent 0 120px,#030b1f99 260px,#020818d0 520px,#020818d0 100%)}#zoo .wildmap.night14 .dark14{display:block}
 #zoo .wildmap.night14 .monster svg{filter:hue-rotate(190deg) saturate(1.4) drop-shadow(0 0 6px #8fb4ff)}
 #zoo .sprite.gold14 svg{width:80%;height:80%;filter:drop-shadow(0 0 12px #ffd34d);animation:gold14 1s ease-in-out infinite}
 #zoo .sprite.gold14{z-index:7}
@@ -527,6 +527,100 @@ dialog.trade14d .tgrid14>button.tnone14{width:auto!important;padding:0 12px!impo
 
 #zoo .dock9 .pskill14{background:linear-gradient(180deg,#5a3d0e,#2a1d08)!important;border-color:#ffd36a88!important}
 @media(max-width:760px){#zoo .dock9{grid-template-rows:54px 54px 54px}#zoo .dock9 .pskill14{grid-area:3/3!important;justify-self:center}}
+
+/* ===== v6: układ na telefon (pionowo i poziomo) – sterowanie pod kciukami, zbędne rzeczy w menu ☰ ===== */
+#zoo .screen9>.menu14{display:none}
+@media (max-width:760px) and (orientation:portrait),(max-height:520px) and (orientation:landscape){
+ body:has(.screen9):not(.reading9) #zoo .screen9>:is(.fold9,.fs9,.home9,.mute14,.emo14,.help14){display:none!important}
+ body:has(.screen9):not(.reading9) #zoo .screen9.menuopen>:is(.fold9,.home9,.mute14,.emo14,.help14){display:flex!important}
+ body:has(.screen9):not(.reading9) #zoo .screen9.menuopen>.fs9:not([hidden]){display:flex!important}
+ #zoo .screen9>.menu14{display:grid;place-items:center;position:fixed;z-index:36;width:44px;height:40px;min-height:0;padding:0;border-radius:12px;font-size:20px;color:#fff;background:linear-gradient(135deg,#14304cf0,#0a1a2ef2);border:1px solid #8fe9dd40}
+ #zoo .screen9.menuopen>.menu14{background:#7af2dc;color:#062019}
+ #zoo .screen9.menuopen>:is(.fold9,.fs9,.home9,.mute14,.emo14,.help14){position:fixed!important;z-index:36;left:auto!important;width:176px!important;height:42px!important;min-height:0!important;padding:0 14px!important;justify-content:flex-start;align-items:center;gap:8px;border-radius:12px!important;font-size:14px!important;font-weight:800;background:#0b1a2df5!important;border:1px solid #8fe9dd55!important;color:#fff;box-shadow:0 8px 20px #0009}
+ #zoo .screen9.menuopen>.mute14::after{content:'Dźwięk'}#zoo .screen9.menuopen>.emo14::after{content:'Emotki'}#zoo .screen9.menuopen>.help14::after{content:'Samouczek'}#zoo .screen9.menuopen>.fs9::after{content:'Pełny ekran'}
+ #zoo .quest9{cursor:pointer;overflow:hidden}
+ #zoo .quest9:not(.qopen)>strong,#zoo .quest9:not(.qopen) .radar{display:none}
+ #zoo .quest9:not(.qopen) .goal14{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #zoo .quest9 .goal14::before{content:'📜 '}
+ #zoo .quest9 .live14{display:inline-block;margin:4px 0 0;padding:2px 8px;font-size:10px;white-space:nowrap}
+ #zoo .quest9:not(.qopen) .live14{margin:0 0 0 6px;vertical-align:middle}
+ #zoo .quest9:not(.qopen){display:flex;align-items:center;min-height:0}
+ #zoo .hud9 .avatar9{width:42px!important;height:42px!important}#zoo .hud9 .avatar9 svg{width:38px!important;height:38px!important}
+ #zoo .hudinfo14 strong{font-size:13px!important}
+ #zoo .compass9>b,#zoo .compass9 .legend14{display:none!important}#zoo .compass9.big>b{display:block!important}#zoo .compass9.big .legend14{display:flex!important}
+ /* prawa ręka: atak + umiejętności w łuku */
+ #zoo .dock9{position:fixed!important;left:auto!important;top:auto!important;transform:none!important;display:block!important;width:200px!important;height:200px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;pointer-events:none;z-index:32}
+ #zoo .dock9>*{position:absolute!important;pointer-events:auto;margin:0!important;grid-area:auto!important}
+ #zoo .dock9 .primary{right:0;bottom:0;left:auto;top:auto;width:96px!important;height:96px!important;border-radius:50%!important;padding:8px!important;font-size:12px!important;line-height:1.15;white-space:normal;box-shadow:0 8px 22px #000a,0 0 0 3px #7af2dc55}
+ #zoo .dock9 .skill9{width:58px!important;height:58px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;align-content:center;background:radial-gradient(circle at 50% 35%,#24476b,#0f2236)!important;box-shadow:0 6px 14px #000a}
+ #zoo .dock9 .skill9 b{font-size:19px}#zoo .dock9 .skill9 span{display:none}#zoo .dock9 .skill9 small{font-size:9px}
+ #zoo .dock9 .skill9[data-k="0"]{right:117px;bottom:2px}
+ #zoo .dock9 .skill9[data-k="1"]{right:109px;bottom:63px}
+ #zoo .dock9 .skill9[data-k="2"]{right:66px;bottom:107px}
+ #zoo .dock9 .skill9[data-k="3"]{right:5px;bottom:118px}
+ #zoo .dock9 .pskill14{right:136px;bottom:136px;background:radial-gradient(circle at 50% 35%,#6b4a12,#2a1d08)!important}
+ /* lewa ręka: większy joystick, odsunięty od krawędzi */
+ #zoo .stick9{display:grid!important;position:fixed!important;z-index:32;width:150px!important;height:150px!important;border-width:3px}
+ #zoo .stick9 i{width:62px;height:62px}
+ #zoo .target9{left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:70vw!important}
+}
+@media (max-width:760px) and (orientation:portrait){
+ #zoo .hud9{top:calc(6px + env(safe-area-inset-top))!important;left:6px!important;right:6px!important;padding:5px 10px 5px 5px!important}
+ #zoo .compass9{top:calc(78px + env(safe-area-inset-top))!important;right:6px!important;padding:4px!important}
+ #zoo .compass9 .mini9{width:84px!important}
+ #zoo .compass9.big{top:50%!important}
+ #zoo .compass9.big .mini9{width:min(88vw,460px)!important}
+ #zoo .quest9{transform:none!important;min-width:0!important;max-width:none!important;top:calc(78px + env(safe-area-inset-top))!important;left:6px!important;right:108px!important;padding:8px 10px!important;border-radius:14px!important}
+ #zoo .screen9>.menu14{top:calc(78px + 98px + env(safe-area-inset-top));right:6px}
+ #zoo .screen9.menuopen>:is(.fold9,.fs9,.home9,.mute14,.emo14,.help14){right:6px!important}
+ #zoo .screen9.menuopen>.fold9{top:calc(218px + env(safe-area-inset-top))!important}
+ #zoo .screen9.menuopen>.home9{top:calc(266px + env(safe-area-inset-top))!important}
+ #zoo .screen9.menuopen>.mute14{top:calc(314px + env(safe-area-inset-top))!important}
+ #zoo .screen9.menuopen>.emo14{top:calc(362px + env(safe-area-inset-top))!important}
+ #zoo .screen9.menuopen>.help14{top:calc(410px + env(safe-area-inset-top))!important}
+ #zoo .screen9.menuopen>.fs9{top:calc(458px + env(safe-area-inset-top))!important}
+ #zoo .emobox14{top:calc(218px + env(safe-area-inset-top))!important;left:auto!important;right:6px;flex-wrap:wrap;width:150px}
+ #zoo .target9{top:calc(124px + env(safe-area-inset-top))!important;left:6px!important;right:108px!important;transform:none!important;max-width:none!important}
+ #zoo .raid14{top:calc(124px + env(safe-area-inset-top))!important;right:108px!important}
+ #zoo .dock9{right:14px!important;bottom:calc(70px + env(safe-area-inset-bottom))!important}
+ #zoo .stick9{left:24px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;width:140px!important;height:140px!important}
+ body:has(.screen9):not(.reading9) #petTabs{bottom:calc(6px + env(safe-area-inset-bottom))!important}
+ body:has(.screen9):not(.reading9) #petTabs button{min-height:38px!important}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #zoo .hud9{top:calc(6px + env(safe-area-inset-top))!important;left:calc(6px + env(safe-area-inset-left))!important;right:auto!important;width:250px!important;padding:4px 10px 4px 4px!important}
+ #zoo .hud9 .meter9{height:11px!important;line-height:11px!important;font-size:8px!important;margin:1px 0!important}
+ #zoo .compass9{display:block!important;top:6px!important;right:calc(6px + env(safe-area-inset-right))!important;padding:4px!important}
+ #zoo .compass9 .mini9{width:78px!important}
+ #zoo .compass9.big{top:50%!important;right:auto!important}#zoo .compass9.big .mini9{width:min(80vh,360px)!important}
+ #zoo .quest9{display:flex!important;transform:none!important;min-width:0!important;max-width:none!important;top:6px!important;left:calc(268px + env(safe-area-inset-left))!important;right:calc(150px + env(safe-area-inset-right))!important;padding:7px 10px!important;border-radius:14px!important;max-height:60vh}
+ #zoo .quest9.qopen{display:block!important}
+ #zoo .screen9>.menu14{top:6px;right:calc(98px + env(safe-area-inset-right))}
+ #zoo .screen9.menuopen>:is(.fold9,.fs9,.home9,.mute14,.emo14,.help14){right:calc(98px + env(safe-area-inset-right))!important;height:38px!important}
+ #zoo .screen9.menuopen>.fold9{top:52px!important}#zoo .screen9.menuopen>.home9{top:94px!important}#zoo .screen9.menuopen>.mute14{top:136px!important}
+ #zoo .screen9.menuopen>.emo14{top:178px!important}#zoo .screen9.menuopen>.help14{top:220px!important}#zoo .screen9.menuopen>.fs9{top:262px!important}
+ #zoo .emobox14{top:52px!important;left:auto!important;right:calc(98px + env(safe-area-inset-right));flex-wrap:wrap;width:150px}
+ #zoo .target9{top:60px!important;bottom:auto!important}
+ #zoo .raid14{top:60px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:300px!important}
+ #zoo .dock9{right:calc(18px + env(safe-area-inset-right))!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
+ #zoo .stick9{left:calc(40px + env(safe-area-inset-left))!important;bottom:calc(22px + env(safe-area-inset-bottom))!important;width:136px!important;height:136px!important}
+ body:has(.screen9):not(.reading9) #petTabs{display:flex!important;top:auto!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:min(380px,44vw)!important;padding:3px!important;gap:3px!important}
+ body:has(.screen9):not(.reading9) #petTabs button{font-size:11px!important;min-height:32px!important;padding:4px 2px!important}
+}
+@media (max-height:520px) and (orientation:landscape) and (max-width:700px){#zoo .dock9{transform:scale(.85)!important;transform-origin:100% 100%}#zoo .stick9{width:120px!important;height:120px!important;left:calc(28px + env(safe-area-inset-left))!important}}
+#zoo .quest9.qopen~.target9{top:calc(200px + env(safe-area-inset-top))!important}@media (max-height:520px) and (orientation:landscape){#zoo .quest9.qopen~.target9{top:150px!important}}
+
+/* dymek nagrody ze skrzyni (nie blokuje gry) + okienka mieszczą się na ekranie */
+#zoo .screen9>.loot14t{position:fixed;z-index:45;left:50%;bottom:calc(290px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;align-items:center;max-width:min(92vw,360px);padding:10px 14px;border-radius:16px;border:2px solid var(--q);background:linear-gradient(135deg,#0e2236f5,#0a1a2ef5);color:#fff;text-align:left;box-shadow:0 0 18px color-mix(in srgb,var(--q) 50%,transparent),0 10px 26px #000a;animation:loot14t 5.2s ease both}
+#zoo .loot14t small{display:block;color:#ffdc91;font-size:11px}#zoo .loot14t b{display:block;color:var(--q);font-size:12px;text-transform:uppercase}#zoo .loot14t p{margin:2px 0 0;font-size:13px;font-weight:700}
+@keyframes loot14t{0%{opacity:0;transform:translate(-50%,16px) scale(.9)}8%{opacity:1;transform:translate(-50%,0)}88%{opacity:1}100%{opacity:0}}
+@media (min-width:761px) and (min-height:521px){#zoo .screen9>.loot14t{bottom:120px}}
+@media (max-height:520px) and (orientation:landscape){#zoo .screen9>.loot14t{bottom:auto;top:60px}}
+#zoo dialog.talk10{max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+
+/* wydajność: mapa jako osobna warstwa GPU, bez rozmycia tła na telefonach */
+#zoo .wildmap .terrain{will-change:transform;contain:layout style}
+@media (max-width:760px),(max-height:520px) and (orientation:landscape),(pointer:coarse){#zoo *,#zoo *::before,#zoo *::after,body:has(.screen9) #petTabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 </style>
 </head>
 <body>
@@ -540,5 +634,5 @@ dialog.trade14d .tgrid14>button.tnone14{width:auto!important;padding:0 12px!impo
     <main><div class="mast">ZAWLOX PETS <a href="./">Wróć do Zawlox ↗</a></div><section id="zoo"><div id="petTabs"><button data-tab="kolekcja">Pupil</button><button data-tab="sprzet">Sprzęt</button><button data-tab="skrzynki">Skrzynki</button><button data-tab="swiaty">Światy</button><button data-tab="pojedynki">Arena</button></div><p role="status" id="petStatus">Wczytywanie…</p><section id="przygoda"><div id="adventure"></div><details><summary>Sterowanie i nagrody</summary><p>Kliknij imię mieszkańca lub nazwę miejsca, aby dojść do celu. Turkusowe punkty na minimapie to mieszkańcy i relikty, a fioletowe to przejścia. W walce użyj 1–4 lub dotknij zdolności. Cięcie zadaje dodatkowe obrażenia, bariera osłabia ciosy, unik chroni przez chwilę, leczenie przywraca 38% HP. Po porażce wracasz do obozu. Dotknij ziemi albo użyj WASD lub strzałek. Przy potworze wybierz atak. Każde nagradzane polowanie daje 20% szansy na sprzęt. Co trzecie daje 1 rudę. W kolejnych parach krain rośnie minimalna rzadkość łupu. Kowal ulepsza sprzęt do +15 i odzyskuje rudę z duplikatów. Potwory dają 8–29 ZC (wyższy świat = więcej), czasem wypada sakiewka ×3. Polowania dają do 600 ZC i 3000 XP dziennie. Na mapie każdego świata codziennie pojawiają się 4 skrzynie z wyposażeniem pupila (najczęściej drewniane, rzadko kosmiczne) – możesz otworzyć 6 dziennie. Boss pojawia się z bliska. Cel fragmentów ustawisz w dzienniku. Atak i szybkość skracają czas wyprawy. Obrona i zdrowie zwiększają XP, a szczęście i krytyk dają szansę na podwójne fragmenty. Trafiaj w jasne pole klawiszami A, S, D lub dotknięciem toru. Udana kontra skraca wyprawę o 2 sekundy, po czym odnawia się przez 3 sekundy. Wyprawa trwa również w tle. Punkty za refleks są lokalnym wynikiem gry. Po powrocie odbierz nagrodę tutaj.</p></details></section><dialog id="drawer"><div class="drawerTop"><strong id="drawerTitle"></strong><button id="closeGamePanel">Mapa ×</button></div><iframe hidden title="Sklep i ekwipunek" id="storeFrame"></iframe><section id="petHero" tabindex="-1"></section><section id="kolekcja"><div class="zrow"><h2>Kolekcja</h2><strong id="zcount"></strong><button id="zmine" hidden>Tylko moje</button></div>
 <div id="petGrid"></div>
 <details><summary>Jak zdobywać XP i rozwijać zwierzaki?</summary><p>XP za aktywność aktualizuje się po otwarciu strony i przy każdej akcji. Raz dziennie możesz nakarmić pupila i pobawić się z nim. Każda czynność daje 15 XP. Limit jest wspólny dla konta i odnawia się o północy czasu polskiego.</p><p>Co 100 XP pupil zdobywa poziom. Na poziomach 10, 25 i 50 otrzymuje kolejno medal, koronę i złotą koronę. Maksymalny poziom to 100. Polowania i wyprawy dają razem maksymalnie 3000 XP dziennie, a nagradzanych wypraw jest do 40 dziennie. Gospoda codziennie daje 3 zlecenia z nagrodami. XP kolekcji odblokowuje podstawowe adopcje. Kolejne gatunki wyklujesz z fragmentów. Zachowujesz wszystkie AP, Z Coins i XP.</p></details></section><section id="swiaty" hidden><h2>Światy</h2><p>Podróżuj między odblokowanymi światami. Na początku dostępny jest tylko pierwszy – każdy kolejny otwiera się po pokonaniu bossa poprzedniego świata.</p><div id="worldList" class="worlds14"></div></section><section id="pojedynki" hidden><h2>Arena pupili</h2><p>Otwórz profil widza w <a href="ranking.html">rankingu</a> i wyślij wyzwanie. Zaproszenie wygasa po 24 h. Szansa na zwycięstwo jest proporcjonalna do mocy w chwili akceptacji. Bez stawek i zmian AP.</p><button id="refreshDuels">Odśwież</button><div id="duelList"></div><div id="tradeBox" class="box14"></div><div id="guildBox" class="box14"></div><div id="petRank"><h3>Ranking pupili</h3><div class="rkTabs"><button type="button" data-rk="xp" aria-pressed="true">XP</button><button type="button" data-rk="wins" aria-pressed="false">Wygrane</button><button type="button" data-rk="kolekcja" aria-pressed="false">Kolekcja</button><button type="button" data-rk="rajd" aria-pressed="false">Rajd</button><button type="button" data-rk="odznaki" aria-pressed="false">Odznaki</button><button type="button" data-rk="druzyny" aria-pressed="false">Drużyny</button></div><ol></ol></div></section><section id="sprzet" hidden><h2>Wyposażenie</h2><p>Wybierz przedmiot, aby go założyć. Zestaw przechodzi na aktywnego pupila.</p><div class="pzgrid" id="bag"></div></section></dialog></section></main><script src="config.js?v=20261108a"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="osiagniecia.js?v=1"></script><script src="pets-game.js?v=v5"></script></body>
+    <script src="osiagniecia.js?v=1"></script><script src="pets-game.js?v=v6"></script></body>
 </html>

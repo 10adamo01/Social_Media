@@ -16,13 +16,15 @@ const species=[
 ['avo','Awokado Zawloxa','Avo','#a7d95b',6500,'Z półki obok komputera prosto do Twojej kolekcji.']
 ];
 const boxes=['Leśny gaj','Lodowa grań','Mgławica'],prices=[150,350,650],tones=['#77ebaa','#83dfff','#e297ff'],extras=[["mech","Leśny kot",0,"#83de96"],["paproc","Lis paproci",3,"#40b997"],["gaj","Strażnik gaju",6,"#aadb45"],["szron","Śnieżny królik",2,"#acddff"],["zefir","Wilk polarny",9,"#689dfb"],["zorza","Feniks zorzy",7,"#77f9ed"],["pyl","Gwiezdny duszek",8,"#da9cff"],["kometa","Smok komety",6,"#9659ff"],["kosmos","Kosmiczny lis",3,"#ff77bf"]];
-extras.forEach(([id,name,base,c],k)=>species.push([id,name,name,c,Infinity,'Wyłącznie ze skrzynki „'+boxes[Math.floor(k/3)]+'”.']));
-const ranks=['Podstawowy','Rzadki','Epicki','Legendarny','Mityczny'],inks=['#c5d5e0','#79beff','#c999ff','#ffc260','#ff7887'];
-const rank=i=>i>=12?Math.min(4,1+Math.floor((i-12)/3)+i%3):i<3?0:i<6?1:i<9?2:i<11?3:4;
-const level=x=>Math.min(50,1+Math.floor(x/100)),evo=x=>[10,25,50].filter(t=>t<=level(x)).length;
+extras.forEach(([id,name,base,c],k)=>species.push([id,name,name,c,Infinity,'Zbieraj fragmenty na wyprawach.']));
+extras.push(['ember','Lis żaru',3,'#ec633d'],['mokka','Miś kawowy',4,'#c38958'],['luna','Księżycowy królik',2,'#ad8edf'],['jade','Jadeitowy pies',1,'#52dabc'],['onyx','Wilk onyksu',9,'#505478'],['storm','Smok burzy',6,'#4289df'],['sun','Słoneczny feniks',7,'#ffc450'],['void','Widmo otchłani',8,'#7437ab'],['time','Smok czasu',10,'#45eacc'],['prism','Lis pryzmatu',3,'#fa52c5']);
+extras.slice(9).forEach(([id,n,b,c])=>species.push([id,n,n,c]));
+const order=[0,1,2,3,4,5,12,13,15,21,22,23,24,6,8,16,17,25,7,9,14,18,26,10,19,20,27,28,29,30,11],grade=n=>n<7?0:n<13?1:n<18?2:n<23?3:n<27?4:n<30?5:6;
+const ranks=['Podstawowy','Niepospolity','Rzadki','Epicki','Legendarny','Mityczny','Nie do zdobycia'],inks=['#c5d5e0','#76eba9','#79beff','#c999ff','#ff7887','#ffd064','#8ffffe'];
+const rank=i=>grade(order.indexOf(i)),level=x=>Math.min(100,1+Math.floor(x/100)),evo=x=>[10,25,50].filter(t=>t<=level(x)).length;
 function art(i,x=0,skin=null){
  if(i>=12){
- const k=i-12,t=Math.floor(k/3),c=tones[t],shape=['M0 10Q-21 -6 8 -19Q17 5 0 10ZM0 10L5 -8','M0 -16L11 0 0 16 -11 0ZM0 -16V16M-11 0H11','M0 -17L5 -5 17 0 5 5 0 17 -5 5 -17 0 -5 -5Z'][t];
+ const k=i-12,t=Math.floor(k/3)%3,c=tones[t],shape=['M0 10Q-21 -6 8 -19Q17 5 0 10ZM0 10L5 -8','M0 -16L11 0 0 16 -11 0ZM0 -16V16M-11 0H11','M0 -17L5 -5 17 0 5 5 0 17 -5 5 -17 0 -5 -5Z'][t];
  return art(extras[k][2],x,i).replace('</svg>', '<g class="zmagic" fill="'+c+'">'+[[24,55],[193,79],[183,174]].map(([a,b],n)=>'<path transform="translate('+a+' '+b+') scale('+(1-n*.21)+')" d="'+shape+'"/>').join('')+'</g></svg>')
  }
  const [id,, ,fur]=species[skin??i],ink='#11192a',cream='#fff0ce',pink='#fb938d',hi=inks[rank(i)],dark='#26334a',a=evo(x);
@@ -62,20 +64,60 @@ function art(i,x=0,skin=null){
  return '<svg viewBox="0 0 220 213" aria-hidden="true" stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+o(110,196,74,9,'#06092280',0)+g(g(tail,'ztail')+pair(g(wings,'zwing'))+body+feet+g((i===1?'':pair(g(ears,'zear')))+crest+head+(i===1?pair(g(ears,'zear')):'')+face+detail+g(eyes,'zeyes')+smile+crown,'zhead')+badge+pair(path('M66 144Q48 146 55 167Q67 178 79 160Z',i===4?dark:fur)+path('M58 157l6 -6M62 162l7 -7',cream,1)),'zbody')+pair(g(path('M24 64L28 76 39 80 28 83 24 94 21 83 10 80 21 76Z',a===3?'#fff':hi,1.6),'zstar'))+'</svg>';
 }
 
+
+const slots=['Miecz','Tarcza','Zbroja','Buty','Medalion','Pierścień'],icons=['⚔️','🛡️','🦺','🥾','📿','💍'],labels=['Atak','Obrona','Zdrowie','Szybkość','Szczęście','Krytyk'],tier=n=>Math.floor(n/30),slot=n=>Math.floor(n%30/5),val=n=>n==null?0:[1,6,13,26,46,76][tier(n)]+n%5*[1,1,3,4,7,11][tier(n)],item=n=>icons[slot(n)]+' '+slots[slot(n)]+' '+['mgły','żaru','nocy','burzy','świtu'][n%5]+' · +'+val(n)+' '+labels[slot(n)],idx=id=>species.findIndex(a=>a[0]===id);
+function dressed(i,x,g={}){
+ return art(i,x).replace('</svg>',slots.map((_,k)=>g[k]==null?'':'<text x="'+[30,178,110,110,110,58][k]+'" y="'+[161,160,182,205,158,179][k]+'" font-size="'+[39,38,33,22,18,16][k]+'" stroke="none" text-anchor="middle" style="filter:drop-shadow(0 0 4px '+inks[tier(g[k])]+')">'+icons[k]+'</text>').join('')+'</svg>')
+}
+function stats(x,g={}){
+ const v=slots.map((_,k)=>val(g[k])),l=level(x);
+ return '<div class="pzstats"><b>Moc '+(50+(l-1)*90+v.reduce((a,b)=>a+b)*12)+'</b>'+v.map((a,k)=>'<span>'+labels[k]+' +'+a+'</span>').join('')+'</div>'
+}
+function safe(s){const a=document.createElement('span');a.textContent=s;return a.innerHTML}
+window.showCompanion=async(sb,id)=>{
+ const panel=document.querySelector('#petPanel');if(!panel||!id)return;panel.dataset.uid=id;panel.replaceChildren();
+ const {data:r}=await sb.rpc('pet_card',{owner_id:id});if(panel.dataset.uid!==id)return;
+ if(!r){panel.textContent='Brak aktywnego pupila';return}
+ const i=idx(r.active);if(i<0)return;
+ panel.innerHTML=dressed(i,r.pet.xp,r.gear)+'<div><small>AKTYWNY PUPIL · '+ranks[rank(i)]+'</small><h3>'+safe(r.pet.name)+' · Poz. '+level(r.pet.xp)+'</h3>'+stats(r.pet.xp,r.gear)+'<small>'+r.pet.xp+' XP · Wyprawy: '+(r.wins||0)+'</small></div>'
+};
+const shelf=document.querySelector('#nova');
+if(shelf){
+ const box=document.createElement('div');box.className='pzshop';shelf.append(box);
+ box.innerHTML='<h2>Wyposażenie pupila</h2><p>Każdy przedmiot ma jedną z 6 statystyk. W obrębie rzadkości wszystkie 30 wariantów ma równe szanse. Powtórki zostają w ekwipunku.</p><div class="pzgrid"></div>';
+ let pending,buying=false;
+ ['Drewniana','Starożytna','Smoczy skarbiec','Kosmiczna'].forEach((name,k)=>{
+ const c=document.createElement('article'),price=[100,300,750,1500][k];c.style.setProperty('--tone',inks[k+2]);
+ c.innerHTML='<svg viewBox="0 0 180 106" stroke="currentColor" fill="#141728" stroke-width="3"><path d="M25 42H155V94H25Z"/><path fill="currentColor" opacity=".22" d="M31 49H149V88H31Z"/><path d="M19 48V32Q19 11 42 11H138Q161 11 161 32V48ZM45 13V90M135 13V90"/><circle cx="90" cy="48" r="23"/><text x="90" y="58" font-size="29" text-anchor="middle" fill="currentColor" stroke="none">'+['♧','◇','♨','✦'][k]+'</text></svg><h3>'+name+'</h3>'+[60,30,10].map((p,t)=>'<p style="color:'+inks[k+t]+'">'+ranks[k+t]+' · '+p+'%</p>').join('')+'<button>Otwórz · '+price+' ZC</button><div role="status"></div><details><summary>90 przedmiotów</summary>'+Array.from({length:90},(_,j)=>'<p style="color:'+inks[tier(k*30+j)]+'">'+item(k*30+j)+'</p>').join('')+'</details>';
+ box.querySelector('.pzgrid').append(c);const out=c.querySelector('[role=status]');
+ c.querySelector('button').onclick=async()=>{
+ if(buying||!confirm('Otworzyć skrzynkę „'+name+'” za '+price+' ZC?'))return;
+ buying=true;out.textContent='Losowanie…';c.classList.add('rolling');
+ try{
+ pending??={k,t:crypto.randomUUID()};if(pending.k!==k){out.textContent='Najpierw ponów poprzedni zakup.';return}
+ window.Nova?.unlock();
+ const [{data,error}]=await Promise.all([window.buyPetGear(k,pending.t),new Promise(r=>setTimeout(r,850))]);
+ if(error)throw error;pending=null;out.innerHTML='<p style="color:'+inks[tier(data.loot)]+'">'+item(data.loot)+'</p><a href="zwierzaki.html#sprzet">Załóż w ekwipunku →</a>';window.Nova?.reveal(tier(data.loot));
+ }catch(e){if(e.code)pending=null;out.textContent=({starter:'Najpierw adoptuj pupila.',funds:'Za mało Z Coins.',login:'Zaloguj się.'})[e.message]||'Sprawdź połączenie i ponów zakup.'}
+ finally{buying=false;c.classList.remove('rolling')}
+ }
+ });return
+}
+if(!document.getElementById('zoo'))return;
 const $=id=>document.getElementById(id),root=$('zoo'),hero=$('petHero'),grid=$('petGrid'),msg=$('petStatus');
 const cfg=window.ZAWLOX_CONFIG,sb=cfg&&window.supabase?.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 let user=null,home={pets:{},total:0},selected=0,busy=false,ready=false,filter='all';
-const threshold=i=>Math.max(species[i][4],Object.keys(home.pets).length?100:0);
+const threshold=i=>i>=11?Infinity:Math.max(species[i][4],home.active?100:0),need=i=>[10,25,50,100,200,500][rank(i)],bits=i=>home.game?.bits?.[species[i][0]]||0;
 function el(tag,txt='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
 function btn(txt,run,cls=''){let b=el('button',txt,cls);b.type='button';b.onclick=run;return b}
 function render(){
  const i=selected,[id,title,suggest,,gate,story]=species[i],pet=home.pets[id],active=id===home.active,x=pet?.xp||0,l=level(x),missing=threshold(i)-home.total;
  const scene=el('div','','zscene'),info=el('div','','zinfo');
- hero.style.setProperty('--tone',inks[rank(i)]);scene.innerHTML=art(i,x);
- info.append(el('small',ranks[rank(i)]+' / '+title+(active?' · Aktywny':'')),el('h2',pet?.name||title),el('p',story));
+ hero.style.setProperty('--tone',inks[rank(i)]);scene.innerHTML=dressed(i,x,active?home.game?.gear:{});if(active)info.innerHTML=stats(x,home.game?.gear);
+ info.append(el('small',ranks[rank(i)]+' / '+title+(active?' · Aktywny':'')),el('h2',pet?.name||title),el('p',story||'Zbieraj fragmenty na wyprawach.'));
  if(pet){
-  const prog=el('progress');prog.max=100;prog.value=l===50?100:x%100;prog.setAttribute('aria-label','Postęp poziomu');
-  info.append(el('strong','Poziom '+l+' · '+(l===50?'Pełna ewolucja':x%100+' / 100 XP')),prog,el('p','Ewolucja '+evo(x)+' z 3 · '+x+' XP'));
+  const prog=el('progress');prog.max=100;prog.value=l===100?100:x%100;prog.setAttribute('aria-label','Postęp poziomu');
+  info.append(el('strong','Poziom '+l+' · '+(l===100?'Pełna ewolucja':x%100+' / 100 XP')),prog,el('p','Ewolucja '+evo(x)+' z 3 · '+x+' XP'));
  }
  const row=el('div','','zrow');
  function form(rename){
@@ -93,53 +135,56 @@ function render(){
  }else if(pet)row.append(btn('Ustaw jako aktywnego',()=>act('switch'),'primary'));
  else if(missing<=0)row.append(form(false));
  if(!active)info.append(row);
- if(!pet)info.append(el('p',i>=12?'Zobacz skrzynki poniżej.':missing>0?'Do odblokowania brakuje '+missing+' XP kolekcji.':gate===0&&!home.active?'Pierwszy wybór jest darmowy. Pozostałe dwa odblokujesz po 100 XP.':'Możesz już dodać tego pupila do kolekcji.'));
+ if(!pet&&home.active&&(i===11||bits(i)>=need(i)))info.append(btn(i===11?'Sprawdź wymagania':'Wykluj pupila',()=>quest('hatch',0,id),'primary'));
+ if(!pet)info.append(el('p',i===11?'30 pupili · 5 na poziomie 100 · 500 wypraw · 8 krain · 6 założonych mitycznych przedmiotów · 100 dni w zakładce Zwierzaki.':i>=12?bits(i)+' / '+need(i)+' fragmentów z wypraw':missing>0?'Do odblokowania brakuje '+missing+' XP kolekcji.':gate===0&&!home.active?'Pierwszy wybór jest darmowy. Pozostałe dwa odblokujesz po 100 XP.':'Możesz już dodać tego pupila do kolekcji.'));
  hero.replaceChildren(scene,info);
- $('zcount').textContent=Object.keys(home.pets).length+' / 21 · '+home.total+' XP kolekcji';
+ $('zcount').textContent=Object.keys(home.pets).length+' / 31 · '+home.total+' XP kolekcji';
  $('zmine').hidden=!home.active;
  $('zmine').setAttribute('aria-pressed',String(filter==='mine'));
  grid.replaceChildren();
- species.forEach(([key,label],j)=>{
+ order.forEach(j=>{const [key,label]=species[j];
   const mine=home.pets[key];if(filter==='mine'&&!mine)return;
   const b=btn('',()=>{selected=j;msg.textContent='';render();hero.scrollIntoView({block:'nearest'});hero.focus({preventScroll:true})},'zcard');
   b.style.setProperty('--tone',inks[rank(j)]);b.setAttribute('aria-pressed',String(i===j));b.innerHTML=art(j,mine?.xp);
-  b.append(el('small',ranks[rank(j)]),el('strong',mine?.name||label),el('span',mine?(key===home.active?'Aktywny · ':'')+'Poz. '+level(mine.xp):j>=12?boxes[Math.floor((j-12)/3)]:threshold(j)<=home.total?'Dostępny':threshold(j)+' XP'));grid.append(b)
- });drawBoxes();
+  b.append(el('small',ranks[rank(j)]),el('strong',mine?.name||label),el('span',mine?(key===home.active?'Aktywny · ':'')+'Poz. '+level(mine.xp):j===11?'Sekret':j>=12?bits(j)+' / '+need(j)+' frag.':threshold(j)<=home.total?'Dostępny':threshold(j)+' XP'));grid.append(b)
+ });panels();
 }
-let retry=null;
-function drawBoxes(){
- const list=$('zb');list.replaceChildren();
- $('zbinfo').textContent=home.active?'Saldo: '+home.balance+' ZC · Powtórka daje XP wylosowanemu pupilowi.':'Najpierw zaloguj się i adoptuj pierwszego pupila za darmo.';
- boxes.forEach((name,k)=>{
- const card=el('article','','zbox');card.style.setProperty('--glow',tones[k]);
- card.innerHTML='<svg viewBox="0 0 180 112" aria-hidden="true" fill="#121732" stroke="currentColor" stroke-width="3"><ellipse cx="90" cy="99" rx="72" ry="7" stroke="none" fill="#050713"/><path d="M27 44H153V93H27Z"/><path fill="currentColor" opacity=".3" d="M29 51H151V87H29Z"/><g class="lid"><path d="M22 48V29Q22 12 41 12H139Q158 12 158 29V48Z"/><path d="M45 13V46M135 13V46M44 69H65M115 69H136"/><circle cx="90" cy="48" r="23"/><text x="90" y="58" font-size="29" text-anchor="middle" fill="currentColor" stroke="none">'+['♧','❄','✦'][k]+'</text></g></svg>';
- card.append(el('h3',name),el('p','Powtórka +'+prices[k]/2+' XP'));
- for(let n=0;n<3;n++){
- const i=12+k*3+n,pet=home.pets[species[i][0]],line=el('div','','zloot');
- line.innerHTML=art(i);line.style.color=inks[rank(i)];line.append(el('span',species[i][1]+(pet?' ✓':'')),el('b',[60,30,10][n]+'%'));card.append(line)
- }
- const buy=btn(retry?.k===k?'Sprawdź zakup':'Otwórz · '+prices[k]+' ZC',()=>{
- if(retry)return openBox(k,card);
- buy.textContent='Potwierdź · '+prices[k]+' ZC';buy.onclick=()=>openBox(k,card);
- buy.onblur=()=>{if(!busy){buy.textContent="Otwórz · "+prices[k]+" ZC";buy.onclick=arm}}
- },'primary');
- const arm=buy.onclick;buy.disabled=!home.active||(retry?retry.k!==k:home.balance<prices[k]);card.append(buy);list.append(card)
- })
-}
-async function openBox(k,card){
- if(busy||!user)return;
- busy=true;root.inert=true;card.classList.add('opening');const notice=$('zbmsg');notice.textContent='Otwieranie…';
+
+let timer,offset=0;
+async function quest(op,choice=0,target=''){
+ if(busy)return;busy=root.inert=true;
  try{
- if((await sb.auth.getSession()).data.session?.user.id!==user.id)throw Error('session');
- retry??={k,t:crypto.randomUUID()};
- const [{data,error}]=await Promise.all([sb.rpc('pet_box',{box_no:k+1,ticket_id:retry.t}),new Promise(r=>setTimeout(r,850))]);
- if(error)throw error;
- retry=null;home=data;selected=species.findIndex(a=>a[0]===data.prize);filter='all';render();
- notice.innerHTML=art(selected,home.pets[data.prize].xp);
- notice.append(el('strong',species[selected][1]+(data.bonus?' · Powtórka +'+data.bonus+' XP':' · Nowy pupil!')),btn('Zobacz pupila',()=>hero.scrollIntoView({block:'center'})));
- notice.scrollIntoView({block:'nearest'});
- }catch(e){if(e.code)retry=null;notice.textContent=e.message==='funds'?'Za mało Z Coins.':'Nie udało się potwierdzić zakupu. Spróbuj ponownie.';drawBoxes()}
- finally{busy=false;root.inert=false}
+ const {error,data}=await sb.rpc('pet_quest',{op,choice,target});if(error)throw error;
+ offset=data.clock-Date.now()/1000;home=data;selected=idx(home.active);render();
+ msg.textContent=data.gain?'+'+data.gain+' XP · '+species[idx(data.target)][1]+' · fragmenty +'+data.gift:op==='start'?'Wyprawa rozpoczęta.':op==='hatch'?'Nowy pupil w kolekcji!':'Zestaw zapisany.'
+ }catch(e){msg.textContent=({power:'Zbyt niska moc.',locked:'Brakuje wymaganych osiągnięć.',wait:'Sprawdź czas wyprawy.'})[e.message]||'Odśwież stronę i sprawdź stan konta.'}
+ finally{busy=root.inert=false}
+}
+function panels(){
+ clearInterval(timer);
+ const g=home.game||{},gear=g.gear||{},trip=g.trip,a=$('adventure'),bag=$('bag');
+ bag.replaceChildren();a.replaceChildren();
+ if(!home.active){bag.textContent=a.textContent='Najpierw wybierz kota, psa lub królika.';return}
+ slots.forEach((s,k)=>{
+ const c=el('article'),n=gear[k];c.append(el('strong',icons[k]+' '+s));
+ if(n!=null)c.append(btn('Zdejmij · +'+val(n),()=>quest('remove',k)));
+ Object.entries(g.bag||{}).filter(([id])=>slot(+id)===k).sort(([x],[y])=>y-x).forEach(([id,count])=>{
+ const b=btn(item(+id)+' ×'+count+(+id===n?' ✓':''),()=>quest('equip',+id));b.style.borderColor=inks[tier(+id)];b.disabled=+id===n;c.append(b)
+ });bag.append(c)
+ });
+ const zones=['Zielona polana','Zaczarowany las','Pustynia','Lodowa kraina','Wulkan','Mroczna twierdza','Kosmos','Kraina Awokado'];
+ a.append(el('p','Wyprawy: '+(g.wins||0)+' · Krainy: '+Object.keys(g.boss||{}).length+'/8 · Dni: '+(g.days||0)+'/100'));
+ if(trip){
+ const b=btn('',()=>quest('claim'),'primary'),p=el('progress');p.max=trip.end-trip.start;
+ a.append(el('h3',zones[trip.zone]+' · '+home.pets[trip.pet].name+' → '+species[idx(trip.target)][1]),p,b);
+ function tick(){const t=Math.max(0,trip.end-Math.floor(Date.now()/1000+offset));p.value=p.max-t;b.disabled=t>0;b.textContent=t?'Powrót za '+t+' s':'Odbierz nagrodę'}
+ tick();timer=setInterval(tick,1000);return
+ }
+ const z=el('select'),f=el('select');z.setAttribute('aria-label','Kraina');f.setAttribute('aria-label','Fragmenty');
+ zones.forEach((s,k)=>z.add(new Option(s+' · moc '+[0,150,400,800,1500,3000,6000,10000][k],k)));
+ for(const i of order.slice(0,30))if(!home.pets[species[i][0]])f.add(new Option(species[i][1]+' · '+bits(i)+'/'+need(i),species[i][0]));
+ if(!f.length)f.add(new Option('Trening','cat'));
+ a.append(z,f,btn('Wyślij na wyprawę',()=>quest('start',+z.value,f.value),'primary'))
 }
 async function act(action,pet_name=null){
  if(busy||!user)return;
@@ -148,7 +193,7 @@ async function act(action,pet_name=null){
  try{
   if((await sb.auth.getSession()).data.session?.user.id!==user.id)throw Error('session');
   const {data,error}=await sb.rpc('pet_home',{action,species:speciesId,pet_name});if(error)throw error;
-  home=data;selected=species.findIndex(x=>x[0]===home.active);render();
+  home={...home,...data};selected=species.findIndex(x=>x[0]===home.active);render();
   msg.textContent=({feed:'Smacznego! +15 XP',play:'Udana zabawa! +15 XP',rename:'Imię zapisane.',switch:'Aktywny pupil zmieniony.',adopt:'Pupil dołączył do kolekcji!'})[action];
   if(['play','feed'].includes(action)){
    const stage=hero.querySelector('.zscene');stage.classList.add(action);stage.append(el('b',action==='play'?'★':'♥','zpop'))
@@ -157,16 +202,21 @@ async function act(action,pet_name=null){
  finally{busy=false;root.inert=false}
 }
 async function init(){
- retry=null;$('zbmsg').replaceChildren();ready=false;user=null;home={pets:{},total:0};filter='all';selected=0;
+ ready=false;user=null;home={pets:{},total:0};filter='all';selected=0;
  try{
   const {data,error}=await sb.auth.getSession();if(error)throw error;
   user=data.session?.user;
-  if(user){const r=await sb.rpc('pet_home',{action:'read'});if(r.error)throw r.error;home=r.data;selected=Math.max(0,species.findIndex(x=>x[0]===home.active))}
+  if(user){const r=await sb.rpc('pet_quest');if(r.error)throw r.error;home=r.data;offset=(home.clock||Date.now()/1000)-Date.now()/1000;selected=Math.max(0,species.findIndex(x=>x[0]===home.active))}
   ready=true;msg.textContent=user?'':'Zaloguj się, by wybrać pupila i zapisać postępy.';
  }catch{msg.textContent='Nie udało się połączyć z kontem.'}
  render()
 }
 $('zmine').onclick=()=>{filter=filter==='mine'?'all':'mine';if(filter==='mine')selected=species.findIndex(x=>x[0]===home.active);render()};
 sb?.auth.onAuthStateChange((event,session)=>{if(ready&&!busy&&session?.user.id!==user?.id)setTimeout(init,0)});
-init();
+function tabs(){
+ if(location.hash==='#skrzynki'){history.replaceState(null,'','#kolekcja')}
+ const buttons=[...document.querySelectorAll('#petTabs button')];
+ buttons.forEach(b=>{const on=b.dataset.tab===(['#przygoda','#sprzet'].includes(location.hash)?location.hash.slice(1):'kolekcja');$(b.dataset.tab).hidden=!on;b.setAttribute('aria-pressed',String(on));b.onclick=()=>{location.hash=b.dataset.tab}})
+}
+window.addEventListener('hashchange',tabs);tabs();init();
 })();

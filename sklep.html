@@ -118,7 +118,13 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 }
 </script>
 <script defer src="ruch.js?v=1"></script>
-</head>
+<style>
+#petPanel:not(:empty),.pzgrid article,#adventure,.pzshop{background:radial-gradient(ellipse at top left,#243152,transparent 70%),#101522;border:1px solid #ffffff20;border-radius:20px;margin:16px 0;padding:20px;color:#eff4ff}
+#petPanel:not(:empty){display:flex;align-items:center;gap:14px;flex-wrap:wrap}#petPanel svg{width:100px}#petPanel>div{flex:1;min-width:min(100%,220px)}
+.pzstats,.pzgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.pzstats{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:12px 0;font-size:13px}.pzstats>*{background:#ffffff0b;border-radius:8px;padding:7px}.pzstats b,.pzshop a{color:#7dfadd}
+.pzgrid article{text-align:center;margin:0;padding:16px;min-width:0}.pzgrid svg{color:var(--tone);width:75%}.pzgrid h3{color:var(--tone);font-size:20px}.pzgrid button,#adventure select{width:100%;margin:8px 0;padding:12px;background:#1f3047;color:white;border:1px solid #ffffff35;border-radius:12px;cursor:pointer}.pzshop button{background:var(--tone);color:#101522;font-weight:bold}.pzshop details{max-height:270px;overflow:auto;cursor:pointer}.pzshop p{margin:10px 0;font-size:14px}.pzshop h2{font-size:26px}#adventure progress{width:100%}#petTabs{margin:16px 0}#zoo section{scroll-margin:150px}#petStatus{position:sticky;top:80px;background:#101522;z-index:3}
+@media(prefers-reduced-motion:no-preference){.rolling svg{animation:pzopen .2s alternate infinite}@keyframes pzopen{to{transform:translateY(-8px) rotate(6deg);filter:drop-shadow(0 0 15px var(--tone))}}}
+</style></head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
         <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>
@@ -128,7 +134,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     <div class="bg-grid" aria-hidden="true"></div>
 
     <main>
-        <div class="top" style="flex-wrap:wrap"><a class="back" href="zwierzaki.html#skrzynki">Skrzynki pupili →</a><a class="back" href="ekwipunek.html">Mój ekwipunek →</a>
+        <div class="top" style="flex-wrap:wrap"><a class="back" href="zwierzaki.html#sprzet">Ekwipunek pupila →</a><a class="back" href="ekwipunek.html">Mój ekwipunek →</a>
             <a class="back" href="./"><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg> Wróć do Zawlox</a>
             <a class="back" href="profil.html"><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg> Mój profil</a>
         </div>
@@ -188,6 +194,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     <script src="sklep/wyglad.js?v=hub1"></script>
     <script src="sklep/nova.js?v=paid1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="sklep/konto.js?v=market1"></script>
-<script src="zakladki.js?v=market1"></script></body>
+    <script src="sklep/konto.js?v=rpg1"></script>
+<script src="zakladki.js?v=market1"></script><script src="zwierzaki.js?v=rpg1"></script></body>
 </html>

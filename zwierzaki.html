@@ -172,6 +172,12 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 .zloot{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ffffff14;font-size:14px}.zloot svg{width:54px}.zloot b{margin-left:auto}
 #zbmsg:not(:empty){padding:12px;background:#171c31;border-radius:18px}#zbmsg svg{width:105px}
 @media(prefers-reduced-motion:no-preference){.opening .lid{animation:liftBox .8s both}.zmagic{animation:shinePet 2s infinite alternate}#zbmsg svg{animation:liftBox .45s reverse}@keyframes liftBox{to{transform:translateY(-28px);opacity:0}}@keyframes shinePet{to{opacity:.55;transform:translateY(-6px)}}}
+</style><style>
+#petPanel:not(:empty),.pzgrid article,#adventure,.pzshop{background:radial-gradient(ellipse at top left,#243152,transparent 70%),#101522;border:1px solid #ffffff20;border-radius:20px;margin:16px 0;padding:20px;color:#eff4ff}
+#petPanel:not(:empty){display:flex;align-items:center;gap:14px;flex-wrap:wrap}#petPanel svg{width:100px}#petPanel>div{flex:1;min-width:min(100%,220px)}
+.pzstats,.pzgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.pzstats{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:12px 0;font-size:13px}.pzstats>*{background:#ffffff0b;border-radius:8px;padding:7px}.pzstats b,.pzshop a{color:#7dfadd}
+.pzgrid article{text-align:center;margin:0;padding:16px;min-width:0}.pzgrid svg{color:var(--tone);width:75%}.pzgrid h3{color:var(--tone);font-size:20px}.pzgrid button,#adventure select{width:100%;margin:8px 0;padding:12px;background:#1f3047;color:white;border:1px solid #ffffff35;border-radius:12px;cursor:pointer}.pzshop button{background:var(--tone);color:#101522;font-weight:bold}.pzshop details{max-height:270px;overflow:auto;cursor:pointer}.pzshop p{margin:10px 0;font-size:14px}.pzshop h2{font-size:26px}#adventure progress{width:100%}#petTabs{margin:16px 0}#zoo section{scroll-margin:150px}#petStatus{position:sticky;top:80px;background:#101522;z-index:3}
+@media(prefers-reduced-motion:no-preference){.rolling svg{animation:pzopen .2s alternate infinite}@keyframes pzopen{to{transform:translateY(-8px) rotate(6deg);filter:drop-shadow(0 0 15px var(--tone))}}}
 </style></head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -189,9 +195,9 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
         <div class="title-row"><div><p class="kicker">Zawlox Pets</p><h1>Zwierzaki</h1></div><p class="rules">Wybierz kota, psa lub królika. Od pierwszej adopcji każdy nowy AP daje aktywnemu pupilowi 1 XP.</p></div>
 <section id="zoo"><section id="petHero" tabindex="-1" aria-label="Wybrany zwierzak"></section><p role="status" id="petStatus">Ładowanie kolekcji…</p>
-<div class="zrow"><a class="back" href="#skrzynki">Skrzynki pupili ↓</a><h2>Kolekcja</h2><strong id="zcount"></strong><button id="zmine" hidden>Tylko moje</button></div>
+<div id="petTabs" class="zrow"><button data-tab="kolekcja">Kolekcja</button><button data-tab="przygoda">Przygoda</button><button data-tab="sprzet">Ekwipunek</button><a class="back" href="sklep.html#nova">Skrzynki →</a></div><section id="kolekcja"><div class="zrow"><h2>Kolekcja</h2><strong id="zcount"></strong><button id="zmine" hidden>Tylko moje</button></div>
 <div id="petGrid"></div>
-<details><summary>Jak zdobywać XP i rozwijać zwierzaki?</summary><p>XP za aktywność aktualizuje się po otwarciu strony i przy każdej akcji. Raz dziennie możesz nakarmić pupila i pobawić się z nim. Każda czynność daje 15 XP. Limit jest wspólny dla konta i odnawia się o północy czasu polskiego.</p><p>Co 100 XP pupil zdobywa poziom. Na poziomach 10, 25 i 50 otrzymuje kolejno medal, koronę i złotą koronę. Suma XP całej kolekcji otwiera kolejne adopcje. Zachowujesz wszystkie AP, Z Coins i XP.</p></details><section id="skrzynki"><h2>Skrzynki pupili</h2><p id="zbinfo"></p><div id="zbmsg" role="status" class="zrow"></div><div id="zb"></div></section></section></main>
+<details><summary>Jak zdobywać XP i rozwijać zwierzaki?</summary><p>XP za aktywność aktualizuje się po otwarciu strony i przy każdej akcji. Raz dziennie możesz nakarmić pupila i pobawić się z nim. Każda czynność daje 15 XP. Limit jest wspólny dla konta i odnawia się o północy czasu polskiego.</p><p>Co 100 XP pupil zdobywa poziom. Na poziomach 10, 25 i 50 otrzymuje kolejno medal, koronę i złotą koronę. Maksymalny poziom to 100. XP kolekcji odblokowuje podstawowe adopcje. Kolejne gatunki wyklujesz z fragmentów. Zachowujesz wszystkie AP, Z Coins i XP.</p></details></section><section id="przygoda" hidden><h2>Wyprawy</h2><p>Wybierz krainę i pupila, którego fragmenty chcesz zdobyć. Atak i szybkość skracają czas wyprawy. Obrona i zdrowie zwiększają XP, a szczęście i krytyk dają szansę na podwójne fragmenty. Po powrocie odbierz nagrodę tutaj.</p><div id="adventure"></div></section><section id="sprzet" hidden><h2>Wyposażenie</h2><p>Wybierz przedmiot, aby go założyć. Zestaw przechodzi na aktywnego pupila.</p><div class="pzgrid" id="bag"></div></section></section></main>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -202,5 +208,5 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     <script src="aplikacja.js?v=apzc01"></script>
     <script src="punkty.js?v=season01"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="zwierzaki.js?v=boxes2"></script></body>
+    <script src="zwierzaki.js?v=rpg1"></script></body>
 </html>

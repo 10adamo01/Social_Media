@@ -243,7 +243,13 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 .vp-edit::backdrop{background:#050619bb}.vp-edit .vp-btn{color:white;border-color:#aaa5;margin:4px 0}.vp-edit select,.vp-edit textarea{display:block;width:100%;box-sizing:border-box}.vp-edit textarea{min-height:84px;cursor:text}.vp-edit h3{margin:14px 0 6px}.vp-edit button{margin-right:8px!important}
 .vp-legend{background:radial-gradient(circle at 90% 50%,#85401b,#221736 70%);color:#fff3bd;border-color:#ffc45a;display:flow-root}.vp-cup{float:right;width:min(23%,122px);color:#ffdc76;filter:drop-shadow(0 0 10px #ffc854)}
 @media(prefers-reduced-motion:no-preference){.vp-section{animation:vpEnter .23s ease-out}.vp-cup{animation:vpFloat 2s infinite alternate ease-in-out}@keyframes vpFloat{to{translate:0 -6px;filter:drop-shadow(0 0 18px #ffa539)}}@keyframes vpEnter{from{opacity:.3;translate:0 7px}}}
-@media(max-width:720px){.vp-nav .vp-btn{flex:1 1 28%;font-size:12px;padding:11px 4px}.vp-tools{gap:6px}.vp-grid{grid-template-columns:1fr}}</style></head>
+@media(max-width:720px){.vp-nav .vp-btn{flex:1 1 28%;font-size:12px;padding:11px 4px}.vp-tools{gap:6px}.vp-grid{grid-template-columns:1fr}}</style><script src="zwierzaki.js?v=rpg1"></script><style>
+#petPanel:not(:empty),.pzgrid article,#adventure,.pzshop{background:radial-gradient(ellipse at top left,#243152,transparent 70%),#101522;border:1px solid #ffffff20;border-radius:20px;margin:16px 0;padding:20px;color:#eff4ff}
+#petPanel:not(:empty){display:flex;align-items:center;gap:14px;flex-wrap:wrap}#petPanel svg{width:100px}#petPanel>div{flex:1;min-width:min(100%,220px)}
+.pzstats,.pzgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.pzstats{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:12px 0;font-size:13px}.pzstats>*{background:#ffffff0b;border-radius:8px;padding:7px}.pzstats b,.pzshop a{color:#7dfadd}
+.pzgrid article{text-align:center;margin:0;padding:16px;min-width:0}.pzgrid svg{color:var(--tone);width:75%}.pzgrid h3{color:var(--tone);font-size:20px}.pzgrid button,#adventure select{width:100%;margin:8px 0;padding:12px;background:#1f3047;color:white;border:1px solid #ffffff35;border-radius:12px;cursor:pointer}.pzshop button{background:var(--tone);color:#101522;font-weight:bold}.pzshop details{max-height:270px;overflow:auto;cursor:pointer}.pzshop p{margin:10px 0;font-size:14px}.pzshop h2{font-size:26px}#adventure progress{width:100%}#petTabs{margin:16px 0}#zoo section{scroll-margin:150px}#petStatus{position:sticky;top:80px;background:#101522;z-index:3}
+@media(prefers-reduced-motion:no-preference){.rolling svg{animation:pzopen .2s alternate infinite}@keyframes pzopen{to{transform:translateY(-8px) rotate(6deg);filter:drop-shadow(0 0 15px var(--tone))}}}
+</style></head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
         <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>
@@ -277,7 +283,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
         <div id="profile" hidden>
             <div id="me-banner" class="me-banner" hidden><span>To Twój publiczny profil – tak widzą Cię inni.</span><span><a href="profil.html">Mój profil</a> · <a href="sklep.html">Sklepik</a></span></div>
 
-            <div class="hud is-silver card">
+            <div id="petPanel"></div><div class="hud is-silver card">
                 <div class="hud-in">
                     <div id="p-av-wrap"></div>
                     <div>
@@ -474,7 +480,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 const a = document.createElement('a'); a.className = 'btn btn-primary'; a.href = 'ranking.html'; a.textContent = 'Przejdź do rankingu';
                 gate('Nie ma takiego widza', 'Ten widz nie ma jeszcze punktów albo link jest nieaktualny.', a); return;
             }
-            render(data);window.showPlayer?.(data,sb);
+            render(data);window.showCompanion?.(sb,id);window.showPlayer?.(data,sb);
         }
 
         if (!sb) gate('Nie udało się połączyć', 'Coś poszło nie tak przy ładowaniu. Sprawdź internet i spróbuj ponownie.', (() => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary'; b.textContent = 'Spróbuj ponownie'; b.onclick = () => location.reload(); return b; })());

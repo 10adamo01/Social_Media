@@ -195,6 +195,7 @@
         }
 
         const inventory=location.pathname.endsWith("/ekwipunek.html");
+        window.buyPetGear=async(choice,token)=>{if(!user)throw {message:'login',code:1};const r=await sb.rpc('pet_quest',{op:'buy',choice,token});if(!r.error)await reload();return r};
         const updateNova=inventory?null:window.Nova?.shop({
             sell:sellButton, uid:()=>user?.id||'', me:()=>me, items:()=>items, name:()=>user?displayName(user):'Zawlox',
             buy:(p_request,p_box)=>p_box==='nova'?sb.rpc('open_nova',{p_request}):sb.rpc('open_relic',{p_request,p_box}),

@@ -22,10 +22,10 @@ extras.slice(9).forEach(([id,n,b,c])=>species.push([id,n,n,c]));
 const order=[0,1,2,3,4,5,12,13,15,21,22,23,24,6,8,16,17,25,7,9,14,18,26,10,19,20,27,28,29,30,11],grade=n=>n<7?0:n<13?1:n<18?2:n<23?3:n<27?4:n<30?5:6;
 const ranks=['Podstawowy','Niepospolity','Rzadki','Epicki','Legendarny','Mityczny','Nie do zdobycia'],inks=['#c5d5e0','#76eba9','#79beff','#c999ff','#ff7887','#ffd064','#8ffffe'];
 const rank=i=>grade(order.indexOf(i)),level=x=>Math.min(100,1+Math.floor(x/100)),evo=x=>[10,25,50].filter(t=>t<=level(x)).length;
-function art(i,x=0,skin=null){
+function art(i,x=0,skin=null,kit={}){
  if(i>=12){
  const k=i-12,t=Math.floor(k/3)%3,c=tones[t],shape=['M0 10Q-21 -6 8 -19Q17 5 0 10ZM0 10L5 -8','M0 -16L11 0 0 16 -11 0ZM0 -16V16M-11 0H11','M0 -17L5 -5 17 0 5 5 0 17 -5 5 -17 0 -5 -5Z'][t];
- return art(extras[k][2],x,i).replace('</svg>', '<g class="zmagic" fill="'+c+'">'+[[24,55],[193,79],[183,174]].map(([a,b],n)=>'<path transform="translate('+a+' '+b+') scale('+(1-n*.21)+')" d="'+shape+'"/>').join('')+'</g></svg>')
+ return art(extras[k][2],x,i,kit).replace('</svg>', '<g class="zmagic" fill="'+c+'">'+[[24,55],[193,79],[183,174]].map(([a,b],n)=>'<path transform="translate('+a+' '+b+') scale('+(1-n*.21)+')" d="'+shape+'"/>').join('')+'</g></svg>')
  }
  const [id,, ,fur]=species[skin??i],ink='#11192a',cream='#fff0ce',pink='#fb938d',hi=inks[rank(i)],dark='#26334a',a=evo(x);
  const path=(d,c='none',w=3)=>'<path d="'+d+'" fill="'+c+'" stroke-width="'+w+'"/>',o=(cx,cy,rx,ry,c,w=3)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" stroke-width="'+w+'"/>',g=(s,cls='')=>'<g class="'+cls+'">'+s+'</g>',pair=s=>s+'<g transform="translate(220 0) scale(-1 1)">'+s+'</g>';
@@ -61,7 +61,17 @@ function art(i,x=0,skin=null){
  if([0,2,3].includes(i))detail+=pair(path('M59 120L31 116M59 126L34 132',ink,2));
  const badge=a?path('M76 150Q110 163 144 150L142 163Q110 177 78 163Z',a===1?'#e76a4e':a===2?'#7ce9ff':'#ffb941')+o(110,166,8,8,'#ffde72',2):'';
  const crown=a>=2?path('M87 54L77 25 97 37 110 14 123 37 143 25 133 54Z',a===3?'#ffc943':'#9febff')+o(110,42,5,5,'#ff6587',1):'';
- return '<svg viewBox="0 0 220 213" aria-hidden="true" stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+o(110,196,74,9,'#06092280',0)+g(g(tail,'ztail')+pair(g(wings,'zwing'))+body+feet+g((i===1?'':pair(g(ears,'zear')))+crest+head+(i===1?pair(g(ears,'zear')):'')+face+detail+g(eyes,'zeyes')+smile+crown,'zhead')+badge+pair(path('M66 144Q48 146 55 167Q67 178 79 160Z',i===4?dark:fur)+path('M58 157l6 -6M62 162l7 -7',cream,1)),'zbody')+pair(g(path('M24 64L28 76 39 80 28 83 24 94 21 83 10 80 21 76Z',a===3?'#fff':hi,1.6),'zstar'))+'</svg>';
+ const paint=k=>['#ad9476','#4bd9a7','#53aff3','#bd82ff','#ff6854','#ffcb43'][tier(kit[k])],gem=k=>['#7deaff','#ff763d','#cb9bff','#99ffec','#fff496'][kit[k]%5];
+ const shine=k=>tier(kit[k])<4?'':'<animate attributeName="opacity" values=".65;1;.65" dur="1.8s" repeatCount="indefinite"/>';
+ const w=i===4?1.09:bird?.91:i===8||i===11?1.16:dragon?1.04:1;
+ const fit=s=>'<g transform="translate(110 0) scale('+w+' 1) translate(-110 0)">'+s+'</g>';
+ const cuirass=kit[2]==null?'':fit(path('M62 145L81 132Q110 151 139 132L158 145 148 178Q110 205 72 178Z',paint(2))+path('M69 150Q110 177 151 150L145 174 110 190 75 174Z','#0a153570',2)+pair(path('M86 147L62 137 48 147 54 160 77 163Z',paint(2),2)+path('M77 170L100 180 94 169Z',gem(2),1))+'<g>'+shine(2)+path('M110 156l11 12-11 13-11-13Z',gem(2),2)+'</g>');
+ const shoes=kit[3]==null?'':pair(path(i===8?'M56 172L100 176 91 188 63 187Z':'M60 177Q81 182 99 174L103 193Q95 204 58 198Q48 194 60 177Z',paint(3),2)+path('M61 181L95 183 94 189 60 187Z',gem(3),1));
+ const chain=kit[4]==null?badge:fit(path('M72 141Q110 177 148 141', 'none',5).replace('stroke-width','stroke="'+paint(4)+'" stroke-width')+'<g>'+shine(4)+path('M110 151L121 161 110 173 99 161Z',paint(4),2)+o(110,161,5,6,gem(4),1)+'</g>');
+ const blade=kit[0]==null?'':'<g transform="translate(62 156) rotate(-32)">'+path('M-3 15V-20H3V15Z','#824c37',2)+path('M-7-17V-63L0-77 7-63V-17Z',paint(0),2)+path('M0-73L5-61 1-22Z','#fff9',0)+path('M-18-21L0-15 18-21 14-10H-14Z',gem(0),2)+'<g>'+shine(0)+path('M-2-29L0-63 2-29Z',gem(0),0)+'</g></g>';
+ const buckler=kit[1]==null?'':'<g transform="translate(164 157) scale(.69)">'+gearArt(kit[1])+'</g>';
+ const band=kit[5]==null?'':o(66,160,8,5,paint(5),1.6)+o(66,158,4,4,gem(5),1);
+ return '<svg viewBox="0 0 220 213" aria-hidden="true" stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+o(110,196,74,9,'#06092280',0)+g(g(tail,'ztail')+pair(g(wings,'zwing'))+body+cuirass+feet+shoes+g((i===1?'':pair(g(ears,'zear')))+crest+head+(i===1?pair(g(ears,'zear')):'')+face+detail+g(eyes,'zeyes')+smile+crown,'zhead')+chain+blade+pair(path('M66 144Q48 146 55 167Q67 178 79 160Z',i===4?dark:fur)+path('M58 157l6 -6M62 162l7 -7',cream,1))+band+buckler,'zbody')+pair(g(path('M24 64L28 76 39 80 28 83 24 94 21 83 10 80 21 76Z',a===3?'#fff':hi,1.6),'zstar'))+'</svg>';
 }
 
 
@@ -114,7 +124,7 @@ function metal(n){return '<g transform="scale('+[.8,.66,.72,.69,.34,.32][slot(n)
 function dressed(i,x=0,g={}){
  g=g||{};const l=phase(x),c=inks[rank(i)],s=.79+.042*l;
  const wing='<path d="M85 148Q12 136 6 46L42 81 30 47 86 103Z" fill="'+c+'" opacity=".8"/>';
- return art(i,x).replace(/(<svg[^>]*>)/,'$1<g transform="translate(110 198) scale('+s+') translate(-110 -198)">'+(l>=3?wing+'<g transform="translate(220 0) scale(-1 1)">'+wing+'</g>':'')+(l>=4?'<circle class="orbit" cx="110" cy="106" r="98" stroke="'+c+'" stroke-dasharray="9 12" fill="none"/>':'')).replace('</svg>',(l>=1?'<path d="M69 144Q110 159 151 144L144 155 139 179 128 155Q94 161 69 151Z" fill="'+c+'"/>':'')+(l===5?'<path fill="gold" d="M71 38L58 5 88 23 110 0 132 23 162 5 149 38Z"/>':'')+[2,3,4,0,1,5].map(k=>g[k]==null?'':'<g transform="translate('+[37,178,110,110,110,65][k]+' '+[140,150,166,191,149,165][k]+') rotate('+(k===0?-25:0)+')">'+metal(g[k])+'</g>').join('')+'</g></svg>')
+ return art(i,x,null,g).replace(/(<svg[^>]*>)/,'$1<g transform="translate(110 198) scale('+s+') translate(-110 -198)">'+(l>=3?wing+'<g transform="translate(220 0) scale(-1 1)">'+wing+'</g>':'')+(l>=4?'<circle class="orbit" cx="110" cy="106" r="98" stroke="'+c+'" stroke-dasharray="9 12" fill="none"/>':'')).replace('</svg>',(l===5?'<path fill="gold" d="M71 38L58 5 88 23 110 0 132 23 162 5 149 38Z"/>':'')+'</g></svg>')
 }
 function stats(x,g={},forge={}){
  const v=slots.map((_,k)=>val(g[k])+(forge?.[g[k]]||0)),l=level(x);

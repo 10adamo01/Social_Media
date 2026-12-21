@@ -98,10 +98,10 @@ window.ZawloxPunkty = (function () {
 
     // jak zdobywać punkty – ta sama tabelka na stronie głównej i w profilu
     var RULES = [
-        ['📺', 'Oglądanie streama na stronie', '+1 AP · +1 ZC / min', 'do 120 dziennie'],
-        ['🎬', 'Oglądanie filmów na stronie', '+1 AP · +1 ZC / min', 'do 40 dziennie'],
-        ['🎮', 'Rozegrana minigierka', '+3 AP · +3 ZC', 'do 10 gier dziennie'],
-        ['🏆', 'Pobity własny rekord', '+10 AP · +10 ZC', 'do 3 dziennie'],
+        ['📺', 'Oglądanie streama na stronie', '+1 AP · +1 ZC / min', 'do 120 AP dziennie · ZC bez limitu'],
+        ['🎬', 'Oglądanie filmów na stronie', '+1 AP · +1 ZC / min', 'do 40 AP dziennie · ZC bez limitu'],
+        ['🎮', 'Rozegrana minigierka', '+3 AP · +3 ZC', 'AP za 10 gier dziennie · ZC za każdą'],
+        ['🏆', 'Pobity własny rekord', '+10 AP · +10 ZC', 'AP za 3 rekordy · ZC za każdy'],
         ['🗳️', 'Głos w ankiecie', '+5 AP · +5 ZC', 'za każdą ankietę'],
         ['📅', 'Codzienna wizyta', '+10–40 AP · +10–40 ZC', 'rośnie z każdym dniem serii'],
         ['🔥', 'Co 7. dzień z rzędu', '+50 AP · +50 ZC', 'bonus za serię'],

@@ -1859,7 +1859,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     })();
     </script>
     <script src="gry-lista.js?v=20261102b"></script>
-    <script src="punkty.js?v=season01"></script>
+    <script src="punkty.js?v=life16"></script>
     <script src="sklep/wyglad.js?v=hub1"></script>
     <script src="sklep/nova.js?v=relic60"></script>
     <!-- Biblioteka Supabase: logowanie Discord + głosowanie -->
@@ -3482,9 +3482,9 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                     const { data, error } = await sb.rpc('watch_tick', { p_kind: watchKind, p_ref: watchRef });
                     if (!error && data) {
                         if (data.capped) { capped[watchKind] = true; renderHeroHint(); }
-                        if (data.awarded > 0) {
+                        if (data.awarded > 0 || data.coins > 0) {
                             showTotal(Number(data.total), true); refreshTotal(false);
-                            if (firstAward) { firstAward = false; showToast(`+${data.awarded} AP i +${data.awarded} ZC za oglądanie – zbieraj dalej!`); }
+                            if (firstAward) { firstAward = false; showToast(`+${data.awarded} AP i +${data.coins ?? data.awarded} ZC za oglądanie – zbieraj dalej!`); }
                         }
                     }
                 } finally { ticking = false; }

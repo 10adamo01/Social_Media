@@ -65,7 +65,7 @@ function art(i,x=0,skin=null){
 }
 
 
-const slots=['Miecz','Tarcza','Zbroja','Buty','Medalion','Pierścień'],icons=['⚔️','🛡️','🦺','🥾','📿','💍'],labels=['Atak','Obrona','Zdrowie','Szybkość','Szczęście','Krytyk'],tier=n=>Math.floor(n/30),slot=n=>Math.floor(n%30/5),val=n=>n==null?0:[1,6,13,26,46,76][tier(n)]+n%5*[1,1,3,4,7,11][tier(n)],item=n=>icons[slot(n)]+' '+slots[slot(n)]+' '+['mgły','żaru','nocy','burzy','świtu'][n%5]+' · +'+val(n)+' '+labels[slot(n)],idx=id=>species.findIndex(a=>a[0]===id);
+const slots=['Miecz','Tarcza','Zbroja','Buty','Medalion','Pierścień'],icons=['⚔️','🛡️','🦺','🥾','📿','💍'],labels=['Atak','Obrona','Zdrowie','Szybkość','Szczęście','Krytyk'],tier=n=>Math.floor(n/30),slot=n=>Math.floor(n%30/5),val=n=>n==null?0:[1,6,13,26,46,76][tier(n)]+n%5*[1,1,3,4,7,11][tier(n)],item=n=>slots[slot(n)]+' '+['mgły','żaru','nocy','burzy','świtu'][n%5]+' · +'+val(n)+' '+labels[slot(n)],idx=id=>species.findIndex(a=>a[0]===id);
 const forms=['Maluch','Dorosły','Rozwinięty','Elitarny','Przebudzony','Ostateczna forma'],phase=x=>Math.floor(level(x)/20);
 const forgeCache=new Map();
 function gearArt(n){
@@ -101,6 +101,15 @@ function gearArt(n){
  if(t===5)a=ring(43,bright,1)+pair(at(-39,12,.7,stone))+a+at(0,-40,.65,star);
  a='<g stroke-linejoin="round" stroke-linecap="round">'+a+'</g>';forgeCache.set(n,a);return a
 }
+const iconSources=new Map();
+function gearIcon(id,size=84){
+ const n=Number(id);
+ if(!iconSources.has(n)){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="-50 -50 100 100">'+gearArt(n)+'</svg>';
+ iconSources.set(n,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))
+ }
+ const icon=new Image(size,size);icon.alt='';icon.src=iconSources.get(n);icon.className='nv-gear nv-tier-'+tier(n);icon.dataset.gearId=n;return icon
+}
 function metal(n){return '<g transform="scale('+[.8,.66,.72,.69,.34,.32][slot(n)]+')">'+gearArt(n)+'</g>'}
 function dressed(i,x=0,g={}){
  g=g||{};const l=phase(x),c=inks[rank(i)],s=.79+.042*l;
@@ -124,9 +133,9 @@ window.showCompanion=async(sb,id)=>{
  }
 };
 if(document.getElementById('shop')){
- window.petLoot={slots,inks,metal:gearArt,stock:k=>Array.from({length:90},(_,i)=>{
+ window.petLoot={slots,inks,icon:gearIcon,metal:gearArt,stock:k=>Array.from({length:90},(_,i)=>{
  const n=k*30+i;
- return {id:'gear:'+n,n,g:tier(n),kind:slot(n),label:'Wyposażenie',name:item(n).slice(item(n).indexOf(' ')+1)}
+ return {id:'gear:'+n,n,g:tier(n),kind:slot(n),label:'Wyposażenie',name:item(n)}
  })};return
 }
 if(!document.getElementById('zoo'))return;
@@ -272,7 +281,7 @@ function panels(){
  const c=el('article'),n=gear[k];c.append(el('strong',icons[k]+' '+s));
  if(n!=null)c.append(btn('Zdejmij · +'+val(n),()=>quest('remove',k)));
  Object.entries(g.bag||{}).filter(([id])=>slot(+id)===k).sort(([x],[y])=>y-x).forEach(([id,count])=>{
- const b=btn(item(+id)+' ×'+count+(+id===n?' ✓':''),()=>quest('equip',+id));b.insertAdjacentHTML('afterbegin','<svg width="58" height="58" viewBox="-50 -50 100 100" aria-hidden="true">'+gearArt(+id)+'</svg>');b.style.borderColor=inks[tier(+id)];b.disabled=+id===n;c.append(b)
+ const b=btn(item(+id)+' ×'+count+(+id===n?' ✓':''),()=>quest('equip',+id));b.prepend(gearIcon(+id,58));b.style.borderColor=inks[tier(+id)];b.disabled=+id===n;c.append(b)
  });bag.append(c)
  });
  const zones=realms;

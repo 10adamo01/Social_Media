@@ -62,15 +62,11 @@ style.textContent=all.map(({id,a,b,g,kind,i})=>{
 document.head.append(style);
 function element(tag,cls,txt){let e=document.createElement(tag);e.className=cls||'';if(txt!=null)e.textContent=txt;return e}
 function button(txt,fn,cls){let b=element('button',cls,txt);b.type='button';b.onclick=fn;return b}
-const gearIcon=new Map();
+
 function cell(x,nick='Zawlox'){
  const c=element('div','nv-cell'),art=element('div','nv-art');
  c.style.setProperty('--ink',inks[x.g]);
- if(x.n!=null&&x.id.startsWith('gear:')){c.style.setProperty('--ink',window.petLoot.inks[x.g]);if(!gearIcon.has(x.n)){
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="-50 -50 100 100">'+window.petLoot.metal(x.n)+'</svg>';
- gearIcon.set(x.n,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))
- }
- const icon=new Image(84,84);icon.alt='';icon.src=gearIcon.get(x.n);icon.className='nv-gear nv-tier-'+x.g;art.append(icon)}
+ if(x.n!=null&&x.id.startsWith('gear:')){c.style.setProperty('--ink',window.petLoot.inks[x.g]);art.append(window.petLoot.icon(x.n))}
  if(x.kind==='frame')art.append(W.frame(element('span','nv-av',Array.from(nick)[0]||'Z'),x.id));
  if(x.kind==='name')art.append(W.color(element('span','',Array.from(nick).slice(0,10).join('')),x.id));
  if(x.kind==='title')art.append(W.title(x.id));
@@ -154,6 +150,10 @@ body:has(.case-view[open]){overflow:hidden}
 .case-view .nv-strip .nv-cell{flex:0 0 160px}
 .case-view .nv-running details{display:none}
 .case-view{scrollbar-gutter:stable;scroll-behavior:auto;overflow-anchor:none;max-width:calc(100% - 12px)}
+.nv-samples{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px auto 16px;max-width:330px}
+.nv-samples span{display:grid;place-items:center;aspect-ratio:1;border-radius:7px;background:linear-gradient(0deg,color-mix(in srgb,var(--ink) 18%,#151628),#101220);border-bottom:2px solid var(--ink)}
+.nv-samples img{width:100%;height:auto;max-width:44px}
+.case-view .nv-samples{display:none}
 .case-view .nv-gear{object-fit:contain;display:block}
 .case-view .nv-grid .nv-cell{content-visibility:auto;contain-intrinsic-size:auto 166px}
 .case-view .nv-grid .nv-tier-3,.case-view .nv-grid .nv-tier-4,.case-view .nv-grid .nv-tier-5,.case-view .nv-result .nv-gear{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--ink) 42%,transparent))}
@@ -248,6 +248,12 @@ function shop(api){
  q('.nv-top small').textContent='PUPILE 0'+(k+1)+' · 90 PRZEDMIOTÓW';
  q('.nv-top p').textContent=['Dębowe deski i mosiężne okucia. Pierwszy zestaw na wyprawę.','Jadeitowe oko strzeże wyposażenia dawnych strażników.','Wśród żaru i łusek kryje się legendarny oręż.','Gwiezdny pył i szansa na mityczne wyposażenie.'][k];
  paintGear(chest,k);
+ const samples=element('div','nv-samples');samples.setAttribute('aria-label','Przykładowe wyposażenie');
+ [0,36,72,18,54,87].forEach(index=>{
+ const x=stock[index],sample=element('span','');sample.title=x.name+' · '+grades[x.g];sample.style.setProperty('--ink',pet.inks[x.g]);
+ const icon=pet.icon(x.n,42);icon.alt=x.name;sample.append(icon);samples.append(sample)
+ });
+ actions.before(samples);
  }else if(i){
  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
  g.innerHTML='<path fill="'+hue+'" opacity=".36" d="M37 99L224 110 259 89V155L209 186 38 171Z"/><path fill="#101426" stroke="'+hue+'" stroke-width="3" d="M67 98L131 70 189 103 181 163 127 191 72 159Z"/><image x="65" y="68" width="126" height="126"/>';

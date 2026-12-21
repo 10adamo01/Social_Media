@@ -235,10 +235,107 @@ function atlas(z,g,zones){
  z.value=areaId;z.onchange=()=>{areaId=+z.value;title.textContent='0'+(areaId+1)+' / 08   ·   '+zones[areaId];scene.replaceChildren(battlefield(areaId,home.active||'cat',g.gear));m.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',String(areaId===k)))};
  z.onchange();return [panel]
 }
-function fight(trip,a){
- const stage=battlefield(trip.zone,trip.pet,trip.kit??home.game.gear);
- const hit=btn('Wspomóż atak',()=>quest('strike'),'primary');a.append(stage,hit);
- return hit
+let endBattle=()=>{};
+function playBattle(a,trip){
+ endBattle();a.replaceChildren();
+ const training=!trip,k=training?areaId:trip.zone,id=training?(home.active||'cat'):trip.pet;
+ const stage=battlefield(k,id,trip?.kit??home.game?.gear),box=el('section','','beat');
+ const sym=['✿','⌁','◆','❄','☄','⚔','✦','●'][k];
+ const head=el('div','','beatHead'),title=el('strong',(training?'Trening · ':'')+realms[k]),time=el('b'),hp=el('progress');
+ hp.max=training?30:Math.max(1,trip.end-trip.start);hp.setAttribute('aria-label','Pozostały czas');
+ const feedback=el('div','Traf w jasne pole','verdict'),pad=el('div','','tracks'),scoreBox=el('div','','scoreBox'),points=el('strong'),chain=el('strong'),record=el('span'),power=el('span'),help=el('p','Dotknij toru lub naciśnij A, S, D, gdy pocisk wejdzie w jasne pole. Czerwone × przepuść. Złote ★ dają podwójne punkty.','beatHelp');
+ stage.classList.add('battle');stage.append(feedback);
+ box.style.setProperty('--beam',colors[k]);head.append(title,time);scoreBox.append(points,chain,record,power);
+ const finish=btn(training?'Jeszcze raz':'Odbierz nagrodę',()=>training?playBattle(a,null):quest('claim'),'primary');
+ const back=btn('Wróć do mapy',()=>panels());
+ const foot=el('div','','beatFoot');foot.append(finish);if(training)foot.append(back);
+ finish.hidden=true;
+ box.append(head,hp,stage,scoreBox,pad,help,foot);a.append(box);
+ const key='zBeat1:'+ (user?.id||'guest')+':'+k+':'+(training?'demo':'live');
+ let best=0;try{best=Number(localStorage.getItem(key))||0}catch{}
+ let score=0,streak=0,peak=0,done=false,dead=false,sending=false,frame=0,last=-1,turn=0,start=performance.now(),next=start+650,shot=null,displayed=-1;
+ const clock=()=>Math.floor(Date.now()/1000+offset);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const lanes=['A','S','D'].map((letter,i)=>{
+ const b=btn('',()=>fire(i),'track');b.setAttribute('aria-label','Tor '+letter);
+ b.innerHTML='<kbd>'+letter+'</kbd><span class="rail"><span class="sweet"></span></span>';b.onpointerdown=e=>{if(e.button===0)fire(i)};b.onclick=e=>{if(!e.detail)fire(i)};pad.append(b);return b
+ });
+ function update(){
+ points.textContent=score+' pkt';chain.textContent='Seria ×'+streak;record.textContent='Rekord '+Math.max(score,best);
+ if(score>best){best=score;try{localStorage.setItem(key,String(score))}catch{}}
+ }
+ function flash(label,good){
+ feedback.textContent=label;feedback.style.color=good?'#9bffe5':'#ffb4ad';
+ if(reduced)return;
+ const target=stage.querySelector(good?'.enemy':'.ally');
+ target.animate([{transform:'none'},{transform:'translateX('+(good?12:-12)+'%) rotate(6deg)',filter:'brightness(2)'},{transform:'none'}],{duration:380});
+ feedback.animate([{transform:'translateY(8px)',opacity:.5},{transform:'none',opacity:1}],{duration:160});
+ if(good){const beam=stage.querySelector('.bolt');beam.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(390%)',opacity:0}],{duration:310})}
+ }
+ function consume(){if(shot)shot.node.remove();shot=null}
+ function miss(label){consume();streak=0;flash(label,false);update()}
+ async function strike(){
+ if(training||sending||busy||clock()>=trip.end||clock()<(trip.hit||0)+3)return;
+ sending=true;
+ try{
+ const {data,error}=await sb.rpc('pet_quest',{op:'strike'});
+ if(error)throw error;
+ if(dead||home.game?.trip?.start!==trip.start||!data?.game?.trip)return;
+ offset=data.clock-Date.now()/1000;home=data;trip=data.game.trip;
+ flash('Kontra! −2 s',true)
+ }catch(e){if(!dead&&e.message!=='wait')msg.textContent='Nie udało się potwierdzić kontry. Wyprawa trwa dalej.'}
+ finally{sending=false}
+ }
+ function fire(i){
+ if(done||dead||!shot||document.hidden||$('przygoda').hidden)return;
+ const diff=Math.abs(performance.now()-shot.at)/shot.travel;
+ if(shot.trap||shot.lane!==i||diff>.145){miss(shot.trap?'Pułapka!':shot.lane!==i?'Zły tor':'Poza polem');return}
+ const perfect=diff<.054;
+ const gain=(perfect?150:80)*(shot.gold?2:1)+Math.min(streak,10)*10;
+ consume();score+=gain;streak++;peak=Math.max(peak,streak);update();
+ flash((perfect?'Idealnie! ':'Unik! ')+'+'+gain,true);strike()
+ }
+ function onKey(e){
+ if(done||dead||document.hidden||$('przygoda').hidden||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return;
+ const i=['KeyA','KeyS','KeyD'].indexOf(e.code);if(i>=0){e.preventDefault();fire(i)}
+ }
+ function spawn(now,left){
+ turn++;const lane=(last+1+Math.floor(Math.random()*(last===-1?3:2)))%3;last=lane;
+ const trap=turn>2&&(turn%5===0||(k>=4&&turn%5===2)),gold=!trap&&turn%4===0;
+ const travel=1650-k*65-(left<hp.max*.4?240:0);
+ const node=el('span',trap?'×':gold?'★':sym,'pulse'+(trap?' danger':gold?' treasure':''));
+ lanes[lane].lastElementChild.append(node);
+ shot={lane,trap,gold,node,at:now+travel,travel};next=now+travel*1.21+100
+ }
+ function run(now){
+ if(dead||done)return;
+ const left=Math.max(0,training?Math.ceil(30-(now-start)/1000):trip.end-clock());
+ if(left!==displayed){
+ displayed=left;hp.value=left;time.textContent=left+' s';
+ if(!training){const cd=Math.max(0,(trip.hit||0)+3-clock());power.textContent=cd?'Kontra za '+cd+' s':'Kontra gotowa'}
+ else power.textContent='Bez nagród';
+ box.classList.toggle('rage',left<hp.max*.4)
+ }
+ if(!left){
+ done=true;consume();stage.classList.add('won');time.textContent=training?'Koniec treningu':'Zwycięstwo!';
+ feedback.textContent=score+' pkt';feedback.style.color='#fff';pad.hidden=true;finish.hidden=false;
+ help.textContent=(peak>=8?'★★★ Mistrz refleksu':peak>=5?'★★ Świetny rytm':peak>=3?'★ Dobry start':'Cel: 3 trafienia z rzędu')+' · Najlepsza seria: '+peak+(training?' · Trening bez XP i fragmentów.':' · XP i fragmenty czekają na odbiór.');
+ document.removeEventListener('keydown',onKey);return
+ }
+ if(document.hidden||$('przygoda').hidden){consume();next=now+400}
+ else{
+ if(shot){
+ const delta=(shot.at-now)/shot.travel;
+ if(delta<-.145){if(shot.trap){consume();score+=50;flash('Pułapka ominięta +50',true);update()}else miss('Pudło')}
+ else{shot.node.style.left=(20+delta*76)+'%';shot.node.classList.toggle('ready',Math.abs(delta)<=.145)}
+ }
+ if(!shot&&now>=next&&left>1)spawn(now,left)
+ }
+ frame=requestAnimationFrame(run)
+ }
+ endBattle=()=>{dead=true;cancelAnimationFrame(frame);document.removeEventListener('keydown',onKey)};
+ document.addEventListener('keydown',onKey);update();run(start);
+ if(!$('przygoda').hidden)box.scrollIntoView({block:'nearest',behavior:'instant'})
 }
 let seq=0;
 async function arena(cmd='list',ref=null){
@@ -273,10 +370,11 @@ async function quest(op,choice=0,target=''){
  finally{busy=root.inert=false}
 }
 function panels(){
+ endBattle();
  clearInterval(timer);
  const g=home.game||{},gear=g.gear||{},trip=g.trip,a=$('adventure'),bag=$('bag');
  bag.replaceChildren();a.replaceChildren();
- if(!home.active){bag.textContent='Najpierw wybierz kota, psa lub królika.';const z=el('select');realms.forEach((s,i)=>z.add(new Option(s,i)));a.append(...atlas(z,g,realms),el('p','Podgląd walki · Adoptuj pupila, żeby rozpocząć wyprawę.'));return}
+ if(!home.active){bag.textContent='Najpierw wybierz kota, psa lub królika.';const z=el('select');realms.forEach((s,i)=>z.add(new Option(s,i)));a.append(...atlas(z,g,realms),btn('Graj na próbę · 30 s',()=>playBattle(a,null),'primary'),el('p','Trening jest darmowy. Adoptuj pupila, żeby zdobywać XP i fragmenty.'));return}
  slots.forEach((s,k)=>{
  const c=el('article'),n=gear[k];c.append(el('strong',icons[k]+' '+s));
  if(n!=null)c.append(btn('Zdejmij · +'+val(n),()=>quest('remove',k)));
@@ -286,17 +384,12 @@ function panels(){
  });
  const zones=realms;
  a.append(el('p','Wyprawy: '+(g.wins||0)+' · Krainy: '+Object.keys(g.boss||{}).length+'/8 · Dni: '+(g.days||0)+'/100'));
- if(trip){
- const b=btn('',()=>quest('claim'),'primary'),p=el('progress');p.max=Math.max(1,trip.end-trip.start);const hit=fight(trip,a);p.setAttribute('aria-label','Pozostała wytrzymałość bossa');
- a.append(el('h3',zones[trip.zone]+' · '+home.pets[trip.pet].name+' → '+species[idx(trip.target)][1]),p,b);
- function tick(){const t=Math.max(0,trip.end-Math.floor(Date.now()/1000+offset));const cooldown=Math.max(0,(trip.hit||0)+3-Math.floor(Date.now()/1000+offset));if(!t)a.querySelector('.wild').classList.add('won');hit.disabled=t===0||cooldown>0;hit.textContent=t===0?'Boss pokonany':cooldown?'Ładowanie '+cooldown+' s':'Wspomóż atak · −2 s';p.value=t;b.disabled=t>0;b.textContent=t?'Powrót za '+t+' s':'Odbierz nagrodę'}
- tick();timer=setInterval(tick,1000);return
- }
+ if(trip){playBattle(a,trip);return}
  const z=el('select'),f=el('select');z.setAttribute('aria-label','Kraina');f.setAttribute('aria-label','Fragmenty');
  zones.forEach((s,k)=>z.add(new Option(s+' · moc '+[0,150,400,800,1500,3000,6000,10000][k],k)));
  for(const i of order.slice(0,30))if(!home.pets[species[i][0]])f.add(new Option(species[i][1]+' · '+bits(i)+'/'+need(i),species[i][0]));
  if(!f.length)f.add(new Option('Trening','cat'));
- a.append(...atlas(z,g,zones),z,f,btn('Wyślij na wyprawę',()=>quest('start',+z.value,f.value),'primary'))
+ a.append(...atlas(z,g,zones),z,f,btn('Rozpocznij walkę',()=>quest('start',+z.value,f.value),'primary'),btn('Trening · 30 s',()=>playBattle(a,null)))
 }
 async function act(action,pet_name=null){
  if(busy||!user)return;

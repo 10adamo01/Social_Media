@@ -219,7 +219,34 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 @keyframes stagger{35%{transform:translateX(15%) rotate(11deg);filter:brightness(3)}}
 @keyframes crit{10%,55%{opacity:1}100%{transform:translateY(-120%);opacity:0}}
 }
-</style><style>@media(max-width:600px){.wild{margin-top:42px;overflow:visible}.wild .land{width:100%;left:0;border-radius:12px}.wild .caption{top:-34px;right:0;display:flex;align-items:center;gap:8px;font-size:12px}.wild .caption span{margin:0}.wild .enemy{right:10%}.wild .ally{left:10%}.world h3{margin-bottom:6px}.trail span{font-size:10px}#zoo .trail button{min-height:84px}}.wild .caption{pointer-events:none}</style></head>
+</style><style>@media(max-width:600px){.wild{margin-top:42px;overflow:visible}.wild .land{width:100%;left:0;border-radius:12px}.wild .caption{top:-34px;right:0;display:flex;align-items:center;gap:8px;font-size:12px}.wild .caption span{margin:0}.wild .enemy{right:10%}.wild .ally{left:10%}.world h3{margin-bottom:6px}.trail span{font-size:10px}#zoo .trail button{min-height:84px}}.wild .caption{pointer-events:none}</style><style>
+.beat{max-width:900px;margin:auto;padding-top:6px;scroll-margin:80px}
+.beatHead,.scoreBox,.beatFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.beatHead b{font-variant-numeric:tabular-nums;color:var(--beam)}
+.beat .wild{margin:0 0 12px;aspect-ratio:3.3;overflow:hidden}
+.beat .wild .land{width:100%;left:0;transform:translateY(-8%)}
+.beat .wild .fighter{width:19%;bottom:9%;animation:none!important}
+.beat .wild .enemy{right:13%}.beat .wild .ally{left:13%}
+.beat .wild i{animation:none}
+.beat .wild .caption{top:3%;right:2%;font-size:clamp(11px,1.7cqw,16px)}
+.verdict{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#090e20e8;color:white;border:1px solid #ffffff36;border-radius:20px;padding:5px 12px;font-weight:850;font-size:clamp(12px,2.2cqw,18px)}
+.scoreBox{font-size:clamp(12px,1.5vw,16px);font-variant-numeric:tabular-nums}
+.scoreBox strong{color:var(--beam)}.scoreBox span:last-child{color:#ffdc94}
+.tracks{display:grid;gap:7px;margin:12px 0}.beat [hidden]{display:none!important}
+#zoo .track{display:flex;align-items:center;padding:0 12px 0 0;gap:10px;height:60px;width:100%;background:#090f21;color:white;touch-action:manipulation;user-select:none;overflow:hidden}
+.track kbd{background:#243148;font:bold 20px system-ui;display:grid;place-items:center;align-self:stretch;width:52px}
+#zoo .track:active kbd{background:var(--beam);color:#12223d}
+.rail{display:block;position:relative;flex:1;height:100%;background:repeating-linear-gradient(90deg,transparent 0 9.7%,#ffffff0d 9.7% 10%)}
+.rail:before{content:'';position:absolute;top:50%;height:2px;inset-inline:0;background:#ffffff25}
+.sweet{position:absolute;inset:0 auto 0 9%;width:22%;background:#80ffe224;border-inline:2px solid #7affdf}
+.sweet:after{content:'';position:absolute;inset:0 31%;background:#c9fff641}
+.pulse{position:absolute;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;display:grid;place-items:center;color:#0c1327;background:var(--beam);font:900 24px/1 system-ui;border-radius:50%;box-shadow:0 0 16px var(--beam);pointer-events:none}
+.pulse.ready{outline:3px solid white;outline-offset:3px}.pulse.danger{background:#ff5867;box-shadow:0 0 15px #fd4054;border-radius:7px}.pulse.treasure{background:#ffd667;box-shadow:0 0 15px gold}
+.beat.rage .beatHead b{color:#ff8b89}.beat.rage .wild{outline:2px solid #ff656581}
+.beatHelp{color:#cad6ed;font-size:14px}.beatFoot{margin-top:12px}
+#zoo:has(#przygoda:not([hidden]) .beat) #petStatus{position:static}
+@media(max-width:620px){.beat .wild{aspect-ratio:1.9}.beat .wild .fighter{width:28%;bottom:18%}.beat .wild .ally{left:5%}.beat .wild .enemy{right:5%}.beat .wild .caption{font-size:11px}.beat .wild .caption span{display:none}.verdict{bottom:4%}.scoreBox>*{width:46%}.scoreBox>*:nth-child(even){text-align:right}.track kbd{width:38px}.pulse{width:29px;height:29px;font-size:19px}}
+</style></head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
         <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>
@@ -238,7 +265,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 <section id="zoo"><section id="petHero" tabindex="-1" aria-label="Wybrany zwierzak"></section><p role="status" id="petStatus">Ładowanie kolekcji…</p>
 <div id="petTabs" class="zrow"><button data-tab="kolekcja">Kolekcja</button><button data-tab="przygoda">Przygoda</button><button data-tab="pojedynki">Pojedynki</button><button data-tab="sprzet">Ekwipunek</button><a class="back" href="sklep.html#nova">Skrzynki →</a></div><section id="kolekcja"><div class="zrow"><h2>Kolekcja</h2><strong id="zcount"></strong><button id="zmine" hidden>Tylko moje</button></div>
 <div id="petGrid"></div>
-<details><summary>Jak zdobywać XP i rozwijać zwierzaki?</summary><p>XP za aktywność aktualizuje się po otwarciu strony i przy każdej akcji. Raz dziennie możesz nakarmić pupila i pobawić się z nim. Każda czynność daje 15 XP. Limit jest wspólny dla konta i odnawia się o północy czasu polskiego.</p><p>Co 100 XP pupil zdobywa poziom. Na poziomach 10, 25 i 50 otrzymuje kolejno medal, koronę i złotą koronę. Maksymalny poziom to 100. XP kolekcji odblokowuje podstawowe adopcje. Kolejne gatunki wyklujesz z fragmentów. Zachowujesz wszystkie AP, Z Coins i XP.</p></details></section><section id="przygoda" hidden><h2>Wyprawy</h2><details><summary>Jak działają wyprawy?</summary><p>Wybierz krainę na mapie i pupila, którego fragmenty chcesz zdobyć. Atak i szybkość skracają czas wyprawy. Obrona i zdrowie zwiększają XP, a szczęście i krytyk dają szansę na podwójne fragmenty. Po powrocie odbierz nagrodę tutaj.</p></details><div id="adventure"></div></section><section id="pojedynki" hidden><h2>Arena pupili</h2><p>Otwórz profil widza w <a href="ranking.html">rankingu</a> i wyślij wyzwanie. Zaproszenie wygasa po 24 h. Szansa na zwycięstwo jest proporcjonalna do mocy w chwili akceptacji. Bez stawek i zmian AP.</p><button id="refreshDuels">Odśwież</button><div id="duelList"></div></section><section id="sprzet" hidden><h2>Wyposażenie</h2><p>Wybierz przedmiot, aby go założyć. Zestaw przechodzi na aktywnego pupila.</p><div class="pzgrid" id="bag"></div></section></section></main>
+<details><summary>Jak zdobywać XP i rozwijać zwierzaki?</summary><p>XP za aktywność aktualizuje się po otwarciu strony i przy każdej akcji. Raz dziennie możesz nakarmić pupila i pobawić się z nim. Każda czynność daje 15 XP. Limit jest wspólny dla konta i odnawia się o północy czasu polskiego.</p><p>Co 100 XP pupil zdobywa poziom. Na poziomach 10, 25 i 50 otrzymuje kolejno medal, koronę i złotą koronę. Maksymalny poziom to 100. XP kolekcji odblokowuje podstawowe adopcje. Kolejne gatunki wyklujesz z fragmentów. Zachowujesz wszystkie AP, Z Coins i XP.</p></details></section><section id="przygoda" hidden><h2>Wyprawy</h2><details><summary>Jak działają wyprawy?</summary><p>Wybierz krainę na mapie i pupila, którego fragmenty chcesz zdobyć. Atak i szybkość skracają czas wyprawy. Obrona i zdrowie zwiększają XP, a szczęście i krytyk dają szansę na podwójne fragmenty. Trafiaj w jasne pole klawiszami A, S, D lub dotknięciem toru. Udana kontra skraca wyprawę o 2 sekundy, po czym odnawia się przez 3 sekundy. Wyprawa trwa również w tle. Punkty za refleks są lokalnym wynikiem gry. Po powrocie odbierz nagrodę tutaj.</p></details><div id="adventure"></div></section><section id="pojedynki" hidden><h2>Arena pupili</h2><p>Otwórz profil widza w <a href="ranking.html">rankingu</a> i wyślij wyzwanie. Zaproszenie wygasa po 24 h. Szansa na zwycięstwo jest proporcjonalna do mocy w chwili akceptacji. Bez stawek i zmian AP.</p><button id="refreshDuels">Odśwież</button><div id="duelList"></div></section><section id="sprzet" hidden><h2>Wyposażenie</h2><p>Wybierz przedmiot, aby go założyć. Zestaw przechodzi na aktywnego pupila.</p><div class="pzgrid" id="bag"></div></section></section></main>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -249,5 +276,5 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     <script src="aplikacja.js?v=apzc01"></script>
     <script src="punkty.js?v=season01"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="zwierzaki.js?v=icons5"></script></body>
+    <script src="zwierzaki.js?v=beat7"></script></body>
 </html>

@@ -1,0 +1,131 @@
+(()=>{
+'use strict';
+if(window.obsstudio||self!==top||new URLSearchParams(location.search).has('obs'))return;
+const species=[
+['cat','Kot','Karmel','#f8ae68',0,'Wypatruje kursora nawet podczas drzemki.'],
+['dog','Pies','Bruno','#cc8750',0,'Słyszy otwieranie paczki smakołyków z drugiego pokoju.'],
+['bunny','Królik','Chmurka','#e6dbfc',0,'Skacze w rytm muzyki na starcie transmisji.'],
+['fox','Lis','Iskra','#ff753c',400,'Ukrywa skarby za prawym monitorem.'],
+['panda','Panda','Bambus','#edf1e9',650,'Przerwy na przekąski traktuje jak trening.'],
+['penguin','Pingwin','Fala','#41638c',900,'Ślizga się po podkładce, gdy nikt nie patrzy.'],
+['dragon','Smok','Żar','#4cd2b4',1500,'Pilnuje skarbów w Smoczej Kuźni.'],
+['phoenix','Feniks','Zorza','#ff7552',2100,'Każdy powrót na LIVE wita deszczem iskier.'],
+['ghost','Duszek','Echo','#a69aff',2800,'Mieszka w poświacie wyłączonego monitora.'],
+['wolf','Kosmiczny wilk','Orion','#6074c7',3800,'Rozpoznaje gwiazdozbiory nawet na pikselowym niebie.'],
+['gold','Złoty smok','Aurum','#ffbd32',4900,'Zbiera promienie światła w łuskach.'],
+['avo','Awokado Zawloxa','Avo','#a7d95b',6500,'Z półki obok komputera prosto do Twojej kolekcji.']
+];
+const ranks=['Podstawowy','Rzadki','Epicki','Legendarny','Mityczny'],inks=['#c5d5e0','#79beff','#c999ff','#ffc260','#ff7887'];
+const rank=i=>i<3?0:i<6?1:i<9?2:i<11?3:4;
+const level=x=>Math.min(50,1+Math.floor(x/100)),evo=x=>[10,25,50].filter(t=>t<=level(x)).length;
+function art(i,x=0){
+ const [id,, ,fur]=species[i],ink='#11192a',cream='#fff0ce',pink='#fb938d',hi=inks[rank(i)],dark='#26334a',a=evo(x);
+ const path=(d,c='none',w=3)=>'<path d="'+d+'" fill="'+c+'" stroke-width="'+w+'"/>',o=(cx,cy,rx,ry,c,w=3)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" stroke-width="'+w+'"/>',g=(s,cls='')=>'<g class="'+cls+'">'+s+'</g>',pair=s=>s+'<g transform="translate(220 0) scale(-1 1)">'+s+'</g>';
+ const dragon=i===6||i===10,bird=i===5||i===7;
+ let ears='',tail='',face='',crest='',feet='',body='',wings='';
+ if([0,3,9].includes(i))ears=path('M52 93 Q39 66 44 31 Q55 27 89 60Z',fur)+path('M55 77L53 45 76 63Z',i===9?'#9aeaff':pink,2);
+ if(i===1)ears=path('M75 64Q28 29 24 99Q20 137 50 126L66 91Z','#74442e')+path('M32 102Q31 81 42 70',cream,2);
+ if(i===2)ears=o(80,52,19,46,fur)+o(80,49,10,31,pink,0);
+ if(i===4)ears=o(62,70,25,24,dark)+o(61,69,13,13,'#505d74',1);
+ if(dragon){
+ ears=path('M60 92L30 59 59 62 70 76Z',fur)+path('M65 72Q44 48 61 19Q69 43 90 55Z',cream)+path('M59 40L70 36M61 52L77 46',ink,1.5);
+ wings=path('M76 158Q42 117 8 114L21 132 10 151Q29 141 35 161Q49 154 66 177Z',fur)+path('M20 124L62 164 30 145',i===10?'#ff8b38':'#006973',2);
+ crest=path('M92 65L91 35 110 46 126 26 132 64Z',fur);
+ }
+ if(i===7){crest=path('M72 78Q41 45 74 34L88 49Q77 24 118 7Q114 37 134 37L152 24 141 73Z',fur)+path('M98 57Q89 40 112 26Q105 46 130 51L121 69Z','#ffde64',1);wings=path('M81 148Q36 136 8 95Q8 127 26 134L11 131Q20 151 42 152L29 155 68 173Z','#ffb42c')+path('M25 121L64 153M35 142L64 158',fur,2)}
+ if([0,1,3,9,6,10].includes(i)){
+ tail=path('M140 183Q183 197 197 157Q206 127 186 112Q186 141 164 143L169 134Q146 146 140 183Z',fur)+path('M165 144Q187 143 186 113Q206 133 195 161L184 150 178 156Z',cream,2);
+ }
+ body=o(110,153,49,44,fur)+o(110,161,30,30,cream,1.5);
+ feet=pair(o(80,187,23,12,bird?'#ffb434':i===4?dark:cream)+path('M73 198L74 192M81 198L81 192',ink,1.5));
+ let head=path('M44 107C44 69 70 50 110 50S176 69 176 107Q184 152 110 151Q36 152 44 107Z',fur);
+ if(i===8){body=path('M44 118Q38 49 112 45Q179 49 176 120Q173 155 195 168Q178 190 152 174Q135 208 108 181Q72 206 62 177Q28 190 25 162Q43 155 44 118Z',fur)+path('M56 93Q61 63 97 59',cream,4);head=feet='';crest=path('M83 47Q78 29 107 17L103 34Q118 25 127 34L116 50',fur)}
+ if(i===11){body=path('M110 32Q153 30 163 89C222 229 1 229 57 89Q67 30 110 32Z','#317758')+path('M110 41Q144 41 155 94C208 214 13 214 65 94Q75 41 110 41Z',fur,2)+o(110,156,29,25,'#91452c')+path('M90 154Q95 139 108 139','#ffb16b',3);crest=path('M109 36Q78 31 77 9Q105 8 109 36Q119 9 143 14Q135 32 109 36Z','#65c683');head=feet=''}
+ if([3,5,7,9].includes(i))face=pair(path('M110 101Q94 69 70 92Q61 112 51 115Q62 150 110 149',cream,0));
+ if(i===4)face=pair(o(81,106,20,20,dark,0));
+ if(i===1)face=o(83,100,26,29,'#905133',0)+o(110,129,29,19,cream,0);
+ if(i===0)face=path('M92 54L97 73 103 51M108 51L114 69 121 51M46 107L63 112 46 117M175 107L157 112 175 117','#a85a37',0);
+ if(i===9)face+=path('M79 72L101 77 114 60 136 74M106 68L109 60','#719aff',1)+o(101,77,3,3,'white',0);
+ if(dragon)face=o(110,131,32,16,cream,2)+pair(o(99,128,2,2,ink));
+ const eyes=pair(o(83,106,10,13,ink)+o(80,101,4,4,'white',0)+o(86,111,2,2,hi,0));
+ const smile=bird?path('M96 118L110 111 124 118 110 130Z','#ffb024'):dragon?path('M103 136Q110 141 117 136'):i===11||i===8?path('M102 116Q110 126 118 116'):path('M104 117Q110 114 116 117L110 122Z',ink)+path('M99 126Q105 132 110 123Q115 132 121 126');
+ let detail=pair(o(68,122,8,4,pink,0)+path('M65 121l-2 3M71 121l-2 3',cream,1));
+ if([0,2,3].includes(i))detail+=pair(path('M59 120L31 116M59 126L34 132',ink,2));
+ const badge=a?path('M76 150Q110 163 144 150L142 163Q110 177 78 163Z',a===1?'#e76a4e':a===2?'#7ce9ff':'#ffb941')+o(110,166,8,8,'#ffde72',2):'';
+ const crown=a>=2?path('M87 54L77 25 97 37 110 14 123 37 143 25 133 54Z',a===3?'#ffc943':'#9febff')+o(110,42,5,5,'#ff6587',1):'';
+ return '<svg viewBox="0 0 220 213" aria-hidden="true" stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+o(110,196,74,9,'#06092280',0)+g(g(tail,'ztail')+pair(g(wings,'zwing'))+body+feet+g((i===1?'':pair(g(ears,'zear')))+crest+head+(i===1?pair(g(ears,'zear')):'')+face+detail+g(eyes,'zeyes')+smile+crown,'zhead')+badge+pair(path('M66 144Q48 146 55 167Q67 178 79 160Z',i===4?dark:fur)+path('M58 157l6 -6M62 162l7 -7',cream,1)),'zbody')+pair(g(path('M24 64L28 76 39 80 28 83 24 94 21 83 10 80 21 76Z',a===3?'#fff':hi,1.6),'zstar'))+'</svg>';
+}
+
+const $=id=>document.getElementById(id),root=$('zoo'),hero=$('petHero'),grid=$('petGrid'),msg=$('petStatus');
+const cfg=window.ZAWLOX_CONFIG,sb=cfg&&window.supabase?.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+let user=null,home={pets:{},total:0},selected=0,busy=false,ready=false,filter='all';
+const threshold=i=>Math.max(species[i][4],Object.keys(home.pets).length?100:0);
+function el(tag,txt='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
+function btn(txt,run,cls=''){let b=el('button',txt,cls);b.type='button';b.onclick=run;return b}
+function render(){
+ const i=selected,[id,title,suggest,,gate,story]=species[i],pet=home.pets[id],active=id===home.active,x=pet?.xp||0,l=level(x),missing=threshold(i)-home.total;
+ const scene=el('div','','zscene'),info=el('div','','zinfo');
+ hero.style.setProperty('--tone',inks[rank(i)]);scene.innerHTML=art(i,x);
+ info.append(el('small',ranks[rank(i)]+' / '+title+(active?' · Aktywny':'')),el('h2',pet?.name||title),el('p',story));
+ if(pet){
+  const prog=el('progress');prog.max=100;prog.value=l===50?100:x%100;prog.setAttribute('aria-label','Postęp poziomu');
+  info.append(el('strong','Poziom '+l+' · '+(l===50?'Pełna ewolucja':x%100+' / 100 XP')),prog,el('p','Ewolucja '+evo(x)+' z 3 · '+x+' XP'));
+ }
+ const row=el('div','','zrow');
+ function form(rename){
+  const f=el('form','','zrow'),input=el('input');input.placeholder='Imię pupila';input.value=pet?.name||suggest;input.minLength=2;input.maxLength=18;input.required=true;input.setAttribute('aria-label','Imię pupila');
+  const submit=el('button',rename?'Zapisz imię':'Adoptuj za darmo','primary');f.append(input,submit);
+  f.onsubmit=e=>{e.preventDefault();act(rename?'rename':'adopt',input.value.trim())};return f
+ }
+ if(!ready)row.append(btn('Połącz ponownie',init));
+ else if(!user)row.append(btn('Zaloguj przez Discord',async()=>{const r=await sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname}});if(r.error)msg.textContent='Logowanie nie powiodło się.'},'primary'));
+ else if(active){
+  for(const [op,done,t] of [['feed',home.fed,'Nakarm'],['play',home.played,'Baw się']]){
+   const b=btn(done?(op==='feed'?'Nakarmiono ✓':'Zabawa ✓'):t+' +15 XP',()=>act(op),'primary');b.disabled=done;row.append(b);
+  }
+  const d=el('details');d.append(el('summary','Zmień imię'),form(true));info.append(row,d)
+ }else if(pet)row.append(btn('Ustaw jako aktywnego',()=>act('switch'),'primary'));
+ else if(missing<=0)row.append(form(false));
+ if(!active)info.append(row);
+ if(!pet)info.append(el('p',missing>0?'Do odblokowania brakuje '+missing+' XP kolekcji.':gate===0&&!home.active?'Pierwszy wybór jest darmowy. Pozostałe dwa odblokujesz po 100 XP.':'Możesz już dodać tego pupila do kolekcji.'));
+ hero.replaceChildren(scene,info);
+ $('zcount').textContent=Object.keys(home.pets).length+' / 12 · '+home.total+' XP kolekcji';
+ $('zmine').hidden=!home.active;
+ $('zmine').setAttribute('aria-pressed',String(filter==='mine'));
+ grid.replaceChildren();
+ species.forEach(([key,label],j)=>{
+  const mine=home.pets[key];if(filter==='mine'&&!mine)return;
+  const b=btn('',()=>{selected=j;msg.textContent='';render();hero.scrollIntoView({block:'nearest'});hero.focus({preventScroll:true})},'zcard');
+  b.style.setProperty('--tone',inks[rank(j)]);b.setAttribute('aria-pressed',String(i===j));b.innerHTML=art(j,mine?.xp);
+  b.append(el('small',ranks[rank(j)]),el('strong',mine?.name||label),el('span',mine?(key===home.active?'Aktywny · ':'')+'Poz. '+level(mine.xp):threshold(j)<=home.total?'Dostępny':threshold(j)+' XP'));grid.append(b)
+ });
+}
+async function act(action,pet_name=null){
+ if(busy||!user)return;
+ busy=true;root.inert=true;msg.textContent='Zapisywanie…';
+ const speciesId=species[selected][0];
+ try{
+  if((await sb.auth.getSession()).data.session?.user.id!==user.id)throw Error('session');
+  const {data,error}=await sb.rpc('pet_home',{action,species:speciesId,pet_name});if(error)throw error;
+  home=data;selected=species.findIndex(x=>x[0]===home.active);render();
+  msg.textContent=({feed:'Smacznego! +15 XP',play:'Udana zabawa! +15 XP',rename:'Imię zapisane.',switch:'Aktywny pupil zmieniony.',adopt:'Pupil dołączył do kolekcji!'})[action];
+  if(['play','feed'].includes(action)){
+   const stage=hero.querySelector('.zscene');stage.classList.add(action);stage.append(el('b',action==='play'?'★':'♥','zpop'))
+  }
+ }catch(e){let text=({bad_name:'Wpisz imię o długości od 2 do 18 znaków.',done:'Ta nagroda została już dziś odebrana.',changed:'Zmieniono aktywnego pupila.'})[e.message]||'Sprawdź stan kolekcji po odświeżeniu.';await init();msg.textContent=text}
+ finally{busy=false;root.inert=false}
+}
+async function init(){
+ ready=false;user=null;home={pets:{},total:0};filter='all';selected=0;
+ try{
+  const {data,error}=await sb.auth.getSession();if(error)throw error;
+  user=data.session?.user;
+  if(user){const r=await sb.rpc('pet_home',{action:'read'});if(r.error)throw r.error;home=r.data;selected=Math.max(0,species.findIndex(x=>x[0]===home.active))}
+  ready=true;msg.textContent=user?'':'Zaloguj się, by wybrać pupila i zapisać postępy.';
+ }catch{msg.textContent='Nie udało się połączyć z kontem.'}
+ render()
+}
+$('zmine').onclick=()=>{filter=filter==='mine'?'all':'mine';if(filter==='mine')selected=species.findIndex(x=>x[0]===home.active);render()};
+sb?.auth.onAuthStateChange((event,session)=>{if(ready&&!busy&&session?.user.id!==user?.id)setTimeout(init,0)});
+init();
+})();

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zwierzaki | Zawlox</title>
+    <meta name="description" content="Zawlox Pets – adoptuj pupila i rozwijaj go za aktywność.">
+    <meta name="theme-color" content="#0e0e10">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="ikony/ikona-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Zawlox">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 0h52v52L52 64H0V12z' fill='%230e0e10' stroke='%23d4d4d8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23a970ff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="gry.css?v=20261209a">
+    <link rel="stylesheet" href="sklep/przedmioty.css?v=season01">
+    <script src="motywy/lista.js?v=20261209a"></script>
+    <script src="motyw.js?v=20261209a"></script>
+    <style>
+        .gate { max-width: 560px; }
+        .gate .hud-in { display: grid; justify-items: start; gap: 14px; padding: 22px; }
+        .gate h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 30px; text-transform: uppercase; }
+        .gate p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+
+        /* ---------- karta portfela z podglądem ---------- */
+        .wallet { --cut: 22px; margin-bottom: 18px; }
+        .wallet > .hud-in {
+            display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px;
+            padding: 24px 28px;
+            background: radial-gradient(ellipse 60% 120% at 0% 0%, rgba(var(--accent-rgb), 0.2), transparent 60%), linear-gradient(180deg, #141417 0%, #0f0f12 100%);
+        }
+        .me-av { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
+        .me-av.avatar-fallback { display: grid; place-items: center; font-family: var(--font-display); font-weight: 900; font-size: 38px; color: var(--muted); }
+        .wallet .zf { --zf-w: 4px; }
+        .me-name { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(30px, 4.5vw, 44px); line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+        .me-sub { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+        .me-sub b { color: #fff; }
+        .bal { text-align: right; }
+        .bal .num { font-family: var(--font-display); font-weight: 900; font-size: clamp(42px, 6vw, 64px); line-height: 0.9; font-variant-numeric: tabular-nums; }
+        .bal .lbl { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2); }
+        .bal .hint { margin-top: 6px; font-size: 12px; color: var(--dim); }
+
+        /* ---------- zakładki ---------- */
+        .tabs { flex-wrap: wrap; display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+        .tabs button { padding: 9px 18px; font-family: var(--font-display); font-weight: 800; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+        .tabs button:hover { color: #fff; }
+        .tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+
+        /* ---------- przedmioty ---------- */
+        .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .item {
+            --c: 14px;
+            display: grid; align-content: start; gap: 6px;
+            padding: 0 0 14px;
+            background: var(--surface);
+            box-shadow: inset 0 0 0 1px var(--line);
+            clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+        }
+        .item.is-on { box-shadow: inset 0 0 0 2px var(--accent-2); }
+        .item.is-locked .prev, .item.is-locked .item-name, .item.is-locked .item-desc { opacity: 0.45; }
+        .prev { display: grid; place-items: center; height: 120px; margin-bottom: 6px; background: radial-gradient(ellipse at 50% 120%, rgba(var(--accent-rgb), 0.18), transparent 70%), var(--surface-2); }
+        .prev .av { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; background: #2a2a30; }
+        .prev .av.avatar-fallback { display: grid; place-items: center; font-family: var(--font-display); font-weight: 900; font-size: 28px; color: var(--muted); }
+        .prev .nm { padding: 0 12px; font-family: var(--font-display); font-weight: 900; font-size: 30px; text-transform: uppercase; color: #fff; text-align: center; overflow-wrap: anywhere; }
+        .prev .nm-wrap { display: grid; justify-items: center; gap: 8px; }
+        .prev .nm-wrap .nm { font-size: 24px; }
+        .prev.is-banner { height: 120px; padding: 0; place-items: stretch; background: none; }
+        .mini-card { display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+        .mini-card .av { width: 44px; height: 44px; }
+        .mini-card .nm { padding: 0; font-size: 20px; text-align: left; }
+        .tag.ach { color: var(--accent-2); text-transform: none; letter-spacing: 0; font-size: 12px; line-height: 1.35; }
+        .me-title { margin-top: 8px; }
+        .wallet .me-title:empty { display: none; }
+        .item-name { padding: 0 14px; font-family: var(--font-display); font-weight: 900; font-size: 21px; text-transform: uppercase; }
+        .item-desc { padding: 0 14px; min-height: 34px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+        .item-foot .sale-btn { width:100%; min-height:44px; padding:9px 5px; font-size:13px; white-space:normal; color:var(--text); border:1px solid var(--line); }
+        .item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 14px 0; flex-wrap: wrap; }
+        .price { font-family: var(--font-display); font-weight: 900; font-size: 22px; font-variant-numeric: tabular-nums; }
+        .price small { font-family: var(--font-body); font-size: 12px; font-weight: 700; color: var(--muted); }
+        .item .btn { padding: 8px 12px; font-size: 14px; }
+        .item .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+        .tag { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+        .tag.ok { color: var(--good); }
+
+        .note-small { margin: 16px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--dim); }
+
+        @media (max-width: 720px) {
+            .wallet > .hud-in { grid-template-columns: auto minmax(0, 1fr); padding: 20px; }
+            .bal { grid-column: 1 / -1; text-align: left; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+            .bal .hint { margin: 0; }
+            .me-av { width: 68px; height: 68px; }
+        }
+        @media (max-width: 480px) { .items { grid-template-columns: 1fr 1fr; gap: 8px; } .prev { height: 100px; } .prev .nm { font-size: 22px; } .item-name { font-size: 17px; } .item-desc { display: none; } }
+    </style>
+    <link rel="stylesheet" href="ios.css?v=20261209a">
+<script>
+if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.search).has('obs')){
+ const fx=document.createElement('style');
+ fx.textContent=`@view-transition{navigation:auto}
+ @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+ @media(prefers-reduced-motion:no-preference){
+ ::view-transition-old(root){animation:zmOut 225ms ease-in both}
+ ::view-transition-new(root){animation:zmIn 225ms cubic-bezier(.2,.72,.24,1) both}
+ ::view-transition-image-pair(root){isolation:isolate}
+ ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+ @keyframes zmOut{to{opacity:1}}
+ @keyframes zmIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+ @supports not selector(::view-transition-new(root)){
+ main{animation:zmFallback .22s ease-out}
+ @keyframes zmFallback{from{opacity:.4;translate:0 6px}to{opacity:1;translate:0 0}}
+ }
+ }`;
+ document.head.append(fx);
+}
+</script>
+<script defer src="ruch.js?v=1"></script>
+<style>#zoo{padding:10px 0 100px;color:#f1f8ff;line-height:1.55}
+#zoo :is(button,input){font:inherit;font-weight:700;color:inherit;background:#121b29;border:1px solid #ffffff24;border-radius:13px;padding:10px 15px;max-width:100%;min-width:0}
+#zoo input{width:172px}
+#zoo button,#zoo summary{cursor:pointer}
+#zoo .primary,#zoo button:hover,#zoo button[aria-pressed=true]:not(.zcard){color:#071524;background:#83f1d7}
+#zoo button:disabled{opacity:.55;cursor:default}
+#zoo :focus-visible{outline:3px solid #a4ffea;outline-offset:3px}
+#petHero{display:grid;grid-template-columns:45% 55%;border:1px solid #ffffff24;border-radius:26px;overflow:hidden;background:linear-gradient(120deg,#142c40,#111523 58%,#101322)}
+#zoo h2{margin:0;font:900 clamp(34px,5vw,62px)/1.1 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}
+#zoo small{color:var(--tone);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+#zoo p,#zoo summary,#zoo .zcard span{color:#c1cfe0}
+#zoo details{margin:14px 0}
+#zoo summary{font-weight:700}
+.zscene{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;min-height:320px;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--tone) 28%,transparent),transparent 66%),repeating-linear-gradient(125deg,#a4eaff08 0 1px,transparent 1px 5px)}
+.zscene:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 20% 27%,#fff 1px,transparent 2px) 0 0/78px 89px,radial-gradient(circle at 80% 56%,var(--tone) 1px,transparent 2px) 0 0/119px 125px;opacity:.5}
+.zscene:after{content:'';position:absolute;bottom:6%;width:79%;height:13%;border-radius:50%;border:2px solid var(--tone);background:#101a30;box-shadow:0 6px #0e162a,0 8px var(--tone),0 0 32px var(--tone);z-index:-1}
+.zscene svg{position:absolute;height:82%;width:92%;bottom:6%;overflow:visible;filter:drop-shadow(0 6px 6px #0005)}
+.zinfo{padding:clamp(20px,3vw,42px);align-self:center;min-width:0}
+.zinfo progress{width:100%;display:block;accent-color:var(--tone);margin-top:7px}
+.zrow{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.zrow form,.zinfo form{margin-top:10px}
+#petGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:17px 0}
+#zoo .zcard{display:flex;flex-direction:column;align-items:center;gap:3px;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--tone) 19%,transparent),transparent 72%),#101621;color:white;border-bottom:3px solid var(--tone);padding:10px 5px;transition:transform .2s}
+#zoo .zcard:is(:hover,[aria-pressed=true]){border-color:var(--tone);transform:translateY(-3px)}
+.zcard svg{width:87%;max-width:152px;overflow:visible}
+.zcard strong{overflow-wrap:anywhere;max-width:100%}
+#zoo .zcard small{font-size:11px}
+#petStatus{min-height:1.55em}
+#zoo svg g[class]{transform-box:fill-box;transform-origin:center}
+@media(max-width:1060px){#petGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:720px){#petGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#petHero{grid-template-columns:1fr}.zscene{min-height:245px}#zoo .zcard{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){
+#zoo .zeyes{animation:blinkPet 4.7s infinite}
+#zoo .zhead{animation:tiltPet 5.3s ease-in-out infinite alternate}
+#zoo .ztail,#zoo .zwing,#zoo .zear{transform-origin:75% 90%;animation:tiltPet 1.7s ease-in-out infinite alternate}
+#zoo .ztail{transform-origin:15% 90%;animation-duration:.7s}
+#zoo .zwing{animation-duration:.45s}
+#zoo .zstar{animation:petGlow 1.8s infinite alternate}
+#zoo .zcard:not(:hover) svg g{animation:none}
+#zoo .play .zbody{animation:hopPet .46s 3}
+#zoo .feed .zhead{animation:hopPet .29s 3 reverse}
+@keyframes blinkPet{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.06)}}
+@keyframes tiltPet{from{transform:rotate(-4deg)}to{transform:rotate(6deg)}}
+@keyframes petGlow{to{opacity:.33;transform:scale(.6) rotate(25deg)}}
+@keyframes hopPet{50%{transform:translateY(-17px) rotate(4deg)}}
+}
+.zpop{position:absolute;right:13%;top:9%;font-size:45px;color:#ffbe83;animation:petPop 1.6s both}
+@keyframes petPop{to{opacity:0;transform:translateY(-28px)}}</style></head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+        <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>
+        <symbol id="i-discord" viewBox="0 0 640 512"><path d="M524.531,69.836a1.5,1.5,0,0,0-.764-.7A485.065,485.065,0,0,0,404.081,32.03a1.816,1.816,0,0,0-1.923.91,337.461,337.461,0,0,0-14.9,30.6,447.848,447.848,0,0,0-134.426,0,309.541,309.541,0,0,0-15.135-30.6,1.89,1.89,0,0,0-1.924-.91A483.689,483.689,0,0,0,116.085,69.137a1.712,1.712,0,0,0-.788.676C39.068,183.651,18.186,294.69,28.43,404.354a2.016,2.016,0,0,0,.765,1.375A487.666,487.666,0,0,0,176.02,479.918a1.9,1.9,0,0,0,2.063-.676A348.2,348.2,0,0,0,208.12,430.4a1.86,1.86,0,0,0-1.019-2.588,321.173,321.173,0,0,1-45.868-21.853,1.885,1.885,0,0,1-.185-3.126c3.082-2.309,6.166-4.711,9.109-7.137a1.819,1.819,0,0,1,1.9-.256c96.229,43.917,200.41,43.917,295.5,0a1.812,1.812,0,0,1,1.924.233c2.944,2.426,6.027,4.851,9.132,7.16a1.884,1.884,0,0,1-.162,3.126,301.407,301.407,0,0,1-45.89,21.83,1.875,1.875,0,0,0-1,2.611,391.055,391.055,0,0,0,30.014,48.815,1.864,1.864,0,0,0,2.063.7A486.048,486.048,0,0,0,610.7,405.729a1.882,1.882,0,0,0,.765-1.352C623.729,277.594,590.933,167.465,524.531,69.836ZM222.491,337.58c-28.972,0-52.844-26.587-52.844-59.239S193.056,219.1,222.491,219.1c29.665,0,53.306,26.82,52.843,59.239C275.334,310.993,251.924,337.58,222.491,337.58Zm195.38,0c-28.971,0-52.843-26.587-52.843-59.239S388.437,219.1,417.871,219.1c29.667,0,53.307,26.82,52.844,59.239C470.715,310.993,447.538,337.58,417.871,337.58Z"/></symbol>
+    </defs></svg>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <main>
+        <div class="top" style="flex-wrap:wrap"><a class="back" href="ekwipunek.html">Mój ekwipunek →</a>
+            <a class="back" href="./"><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg> Wróć do Zawlox</a>
+            <a class="back" href="profil.html"><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg> Mój profil</a>
+        </div>
+
+        <div class="title-row"><div><p class="kicker">Zawlox Pets</p><h1>Zwierzaki</h1></div><p class="rules">Wybierz kota, psa lub królika. Od pierwszej adopcji każdy nowy AP daje aktywnemu pupilowi 1 XP.</p></div>
+<section id="zoo"><section id="petHero" tabindex="-1" aria-label="Wybrany zwierzak"></section><p role="status" id="petStatus">Ładowanie kolekcji…</p>
+<div class="zrow"><h2>Kolekcja</h2><strong id="zcount"></strong><button id="zmine" hidden>Tylko moje</button></div>
+<div id="petGrid"></div>
+<details><summary>Jak zdobywać XP i rozwijać zwierzaki?</summary><p>XP za aktywność aktualizuje się po otwarciu strony i przy każdej akcji. Raz dziennie możesz nakarmić pupila i pobawić się z nim. Każda czynność daje 15 XP. Limit jest wspólny dla konta i odnawia się o północy czasu polskiego.</p><p>Co 100 XP pupil zdobywa poziom. Na poziomach 10, 25 i 50 otrzymuje kolejno medal, koronę i złotą koronę. Suma XP całej kolekcji otwiera kolejne adopcje. Zachowujesz wszystkie AP, Z Coins i XP.</p></details></section></main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="config.js?v=20261108a"></script>
+    <script src="tresci.js?v=20261209a"></script>
+    <script src="nawigacja.js?v=pets1"></script>
+    <script src="nazywo.js?v=20261209a"></script>
+    <script src="aplikacja.js?v=apzc01"></script>
+    <script src="punkty.js?v=season01"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="zwierzaki.js?v=1"></script></body>
+</html>

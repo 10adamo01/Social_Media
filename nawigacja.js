@@ -24,6 +24,7 @@
         poll: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
         trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',
         star: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z',
+        paw: 'M6 17Q6 15 9 12Q12 8 15 12Q18 15 18 17C18 22 14 19 12 19S6 22 6 17ZM4 9a1.5 2 0 1 0 .1 0M9 4a1.5 2 0 1 0 .1 0M15 4a1.5 2 0 1 0 .1 0M20 9a1.5 2 0 1 0 .1 0',
         game: 'M6 12h4M8 10v4M15 13h.01M18 11h.01M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6z',
         bag: 'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2',
         lupa: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM20 20l-4.8-4.8',
@@ -60,6 +61,7 @@
         ]],
         ['Rozrywka',[
             ['gry', 'Minigierki', 'minigierki.html', 'game', /(minigierki|gra|refleks|pamiec|snake)\.html$/],
+            ['pets','Zwierzaki','zwierzaki.html','paw',/zwierzaki\.html$/],
             ['arena', 'Arena 1 na 1', 'arena.html', 'game', /arena\.html$/],
             ['detektyw', 'Biuro Śledcze', 'detektyw/', 'lupa', /\/detektyw\/(index\.html)?$/]
         ]],

@@ -147,7 +147,7 @@ let user=null,home={pets:{},total:0},selected=0,busy=false,ready=false,filter='a
 const threshold=i=>i>=11?Infinity:Math.max(species[i][4],home.active?100:0),need=i=>[10,25,50,100,200,500][rank(i)],bits=i=>home.game?.bits?.[species[i][0]]||0;
 function el(tag,txt='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
 function btn(txt,run,cls=''){let b=el('button',txt,cls);b.type='button';b.onclick=run;return b}
-function render(){
+function renderCollection(){
  const i=selected,[id,title,suggest,,gate,story]=species[i],pet=home.pets[id],active=id===home.active,x=pet?.xp||0,l=level(x),missing=threshold(i)-home.total;
  const scene=el('div','','zscene'),info=el('div','','zinfo');
  hero.style.setProperty('--tone',inks[rank(i)]);scene.innerHTML=dressed(i,x,active?home.game?.gear:{});if(active)info.innerHTML=stats(x,home.game?.gear,home.game?.forge);
@@ -184,8 +184,10 @@ function render(){
   const b=btn('',()=>{selected=j;msg.textContent='';render();hero.scrollIntoView({block:'nearest'});hero.focus({preventScroll:true})},'zcard');
   b.style.setProperty('--tone',inks[rank(j)]);b.setAttribute('aria-pressed',String(i===j));b.innerHTML=dressed(j,mine?.xp);
   b.append(el('small',ranks[rank(j)]),el('strong',mine?.name||label),el('span',mine?(key===home.active?'Aktywny · ':'')+'Poz. '+level(mine.xp):j===11?'Sekret':j>=12?bits(j)+' / '+need(j)+' frag.':threshold(j)<=home.total?'Dostępny':threshold(j)+' XP'));grid.append(b)
- });panels();
+ })
 }
+function render(){renderCollection();panels()}
+let hudRefresh=()=>{};
 
 const bosses=['Król mchów','Strażnik korzeni','Wąż piasków','Lodowy golem','Smok popiołu','Cień twierdzy','Pożeracz gwiazd','Król Awokado'],colors=['#88ed80','#3ee0ae','#ffbf6a','#85eaff','#ff7149','#bf96ff','#879cff','#bdf651'],gates=[0,150,400,800,1500,3000,6000,10000];
 const realms=['Zielona polana','Zaczarowany las','Pustynia','Lodowa kraina','Wulkan','Mroczna twierdza','Kosmos','Kraina Awokado'];
@@ -413,7 +415,7 @@ land.innerHTML=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*siz
  function camera(){if(!view.clientWidth)return;const vw=view.clientWidth,vh=view.clientHeight,W=N*size,T=H*size;let x=vw/2-X(pos)*size-27,y=vh/2-Y(pos)*size-27;x=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,x));y=T<=vh?(vh-T)/2:Math.min(0,Math.max(vh-T,y));land.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)'}
  function track(){
  const dx=X(den)-X(pos),dy=Y(den)-Y(pos),d=dist(pos,den);
- boss.hidden=cave||d>6;const place=closest();nearby.hidden=!place||fighting||!!queue.length;if(place)nearby.textContent=place.name+' ›';
+ boss.hidden=cave||d>6;const place=closest();nearby.hidden=!place||fighting||!!queue.length;if(place)nearby.textContent='💬 '+place.name+(small()?'':' · E');
  bar.textContent=cave?(Y(pos)>10?'Relikt ↑  •  Wyjście ↓':'Relikt na północy'):revealed.has(key)?'Boss • złoty punkt':(d<7?bosses[k]:d<12?'Ślady są świeże':Math.abs(dx)>Math.abs(dy)?dx>0?'Trop na wschód':'Trop na zachód':dy>0?'Trop na południe':'Trop na północ');
  const m=mobs.find(m=>m.back<=now()&&dist(pos,m.p)<=1);
  focus=!cave&&d<=1?'boss':m;
@@ -434,11 +436,21 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  if(!vitals.has(statusKey))vitals.set(statusKey,{hp:max,mp:mpMax,cd:[0,0,0,0]});
  const v=vitals.get(statusKey);v.hp=Math.min(max,v.hp);v.mp=Math.min(mpMax,v.mp);
  const icon=el('div','','avatar9');icon.innerHTML=dressed(idx(home.active||'cat'),pet?.xp||0,gear);
- const info=el('div'),health=el('div','','meter9'),mana=el('div','','meter9 blue9');
- info.append(el('strong',guest?'Trening · bez pupila':(pet?.name||'Karmel')+' · Poz. '+lv),health,mana,el('small',guest?'Trening • bez nagród':(pet.xp%100)+' / 100 XP  ·  '+home.balance+' ZC'));hud.append(icon,info);
+ const info=el('div','','hudinfo14'),health=el('div','','meter9'),mana=el('div','','meter9 blue9'),xpb=el('div','','xp14'),hName=el('strong'),hSub=el('small','','hsub14');
+ hudRefresh=()=>{const p=home.pets[home.active];if(guest||!p){hName.textContent='Trening · bez pupila';hSub.textContent='Trening • bez nagród';xpb.style.setProperty('--pct','0%');return}
+ const L=level(p.xp);hName.textContent=p.name+' · Poz. '+L;hSub.innerHTML='';hSub.append(el('span',(L===100?'MAX':(p.xp%100)+' / 100 XP')),el('b',home.balance+' ZC','zc14'));xpb.style.setProperty('--pct',(L===100?100:p.xp%100)+'%')};
+ hudRefresh();info.append(hName,health,mana,xpb,hSub);hud.append(icon,info);
  const fold=btn('Dziennik',()=>{if(fighting)return;fold.textContent=document.body.classList.toggle('reading9')?'Wróć na mapę':'Dziennik';queue=[];direction=0;window.scrollTo(0,0)},'fold9');
  const fs=btn('⛶',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{log.textContent='Tryb pełnoekranowy jest niedostępny w tej przeglądarce.'}},'fs9');fs.title='Pełny ekran';fs.hidden=!document.fullscreenEnabled;
- const compass=el('div','','compass9');const cs=Math.max(2,Math.floor(162/Math.max(N,H)));mini.width=N*cs;mini.height=H*cs;compass.append(mini,el('b',region));
+ const compass=el('div','','compass9');const cs=Math.max(3,Math.floor(216/Math.max(N,H)));mini.width=N*cs;mini.height=H*cs;
+ const legend=el('div','','legend14');[['#fff','Ty'],['#94fff5','Postacie'],['#bc9fff','Grota'],['#ffcf41','Boss'],['#ff815e','Potwory']].forEach(([c,t])=>{const i=el('span',t);i.style.setProperty('--c',c);legend.append(i)});
+ compass.append(mini,el('b',region),legend);
+ const small=()=>matchMedia('(max-width:760px)').matches;
+ mini.onclick=e=>{if(small()&&!compass.classList.contains('big')){compass.classList.add('big');return}
+ const r=mini.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*H),p=id(x,y);
+ if(x>=0&&y>=0&&x<N&&y<H&&seen.has(p)&&!blocked.has(p)&&!fighting){arrival=null;route(p)}
+ if(compass.classList.contains('big'))compass.classList.remove('big')};
+ mini.title='Kliknij miejsce na mapie, aby tam pójść';
  const ctx=mini.getContext('2d'),seen=new Set();
  function map(){
  ctx.fillStyle='#0a1a24';ctx.fillRect(0,0,mini.width,mini.height);
@@ -483,7 +495,8 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const key=e.key.toLowerCase(),n=({w:-N,a:-1,s:N,d:1,arrowup:-N,arrowdown:N,arrowleft:-1,arrowright:1})[key];
  if(n){e.preventDefault();if(!e.repeat&&!fighting){arrival=null;held=key;queue=[];direction=n;walk(n);nextMove=Date.now()+170;track()}}
  else if(!e.repeat&&/^[1-4]$/.test(key))cast(+key-1);
- else if(e.key===' '&&!e.repeat){e.preventDefault();action.click()}}
+ else if(e.key===' '&&!e.repeat){e.preventDefault();action.click()}
+ else if(key==='e'&&!e.repeat&&!fighting){const c=closest();if(c){e.preventDefault();visit(c)}}}
  function up(e){if(e.key.toLowerCase()===held)release()}
  async function rpc(op,m,token){const {error,data}=await sb.rpc('pet_quest',{op,choice:k,target:String(m.i),token});if(error)throw error;return data}
  action.onclick=async()=>{
@@ -512,13 +525,15 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  if(dead)return;
  const r=guest?null:await rpc('loot',m,token);
  if(dead)return;
- if(r){home=r;offset=r.clock-Date.now()/1000;recap=null;render();$('huntLog').textContent='+'+r.gain+' XP   ·   +'+r.coins+' ZC'+(r.oreGain?' · +1 rudy':'')+(r.dropId!=null?' · '+ranks[tier(r.dropId)]+' • '+label(r.dropId):'');return}
+ if(r){home=r;offset=r.clock-Date.now()/1000;recap=null;m.back=Math.max(now()+35,Number(r.game?.respawn?.[k+':'+m.i])||0);renderCollection();hudRefresh();$('huntLog').textContent='+'+r.gain+' XP   ·   +'+r.coins+' ZC'+(r.oreGain?' · +1 rudy':'')+(r.dropId!=null?' · '+ranks[tier(r.dropId)]+' • '+label(r.dropId):'');return}
  log.textContent='Zwycięstwo! Zaloguj się i adoptuj pupila, by zdobywać XP.';m.back=now()+35
  }catch(e){log.textContent=({locked:'Najpierw ukończ poprzedni rozdział.',limit:'Dzienny limit 3000 XP osiągnięty – wróć jutro.',wait:'Odczekaj chwilę przed kolejną walką.'})[e.message]||'Sprawdź połączenie i odśwież grę.'}
  finally{busy=fighting=pending=false;enemy=null;hp.hidden=true;m.node.classList.remove('hit');if(!dead){track();paint()}}
  };
  log.id='huntLog';log.textContent=recap?.reward||(cave?'Szukaj reliktu na północy.':'Kliknij Mirę na placu, by poznać trop.');hp.hidden=true;
- const targetBar=el('div','','target9');targetBar.append(log,hp);dock.append(action);
+ const targetBar=el('div','','target9');targetBar.append(log,hp);
+ let toastT=0;new MutationObserver(()=>{targetBar.classList.add('show14');clearTimeout(toastT);toastT=setTimeout(()=>{if(!fighting&&hp.hidden)targetBar.classList.remove('show14')},4200)}).observe(log,{childList:true,characterData:true,subtree:true});
+ setTimeout(()=>{targetBar.classList.add('show14');toastT=setTimeout(()=>targetBar.classList.remove('show14'),5200)},300);dock.append(action);
  const plotKey='zpStory.'+(user?.id||'gosc')+'.'+k;let plot={};try{plot=JSON.parse(localStorage.getItem(plotKey)||'{}')||{}}catch{}
  const goal=el('small','','goal14');
  function goalText(){if(guest)return 'Trening – adoptuj pupila, by grać fabułę';if(home.game?.boss?.[k])return '✓ Świat ukończony · polowania i powtórki';
@@ -644,7 +659,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  pin.style.left=(s.x*54+27)+'px';pin.style.top=(s.y*54+27)+'px';pin.onclick=((run)=>e=>{e.stopPropagation();run()})(pin.onclick);land.append(pin)
  });
  let arrival=null;
- screen.append(nearby,talk);
+ me.append(nearby);screen.append(talk);
  const resize=new ResizeObserver(camera);resize.observe(view);document.addEventListener('keydown',keydown);document.addEventListener('keyup',up);window.addEventListener('blur',release);
  function safeTown(p){return X(p)>=7+DX&&X(p)<=19+DX&&Y(p)>=8+DY&&Y(p)<=13+DY}
  function tick(){

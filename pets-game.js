@@ -601,7 +601,7 @@ land.innerHTML=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*siz
  let art='<svg viewBox="0 0 64 64" stroke="#151a31" stroke-width="3" stroke-linejoin="round"><path fill="'+['#6ee9dc','#cc95ff','#ff9367'][type]+'" d="'+['M7 45Q8 12 32 12T57 45Q52 56 32 52Q10 57 7 45','M20 24L3 12 7 39 15 34 22 48Q32 57 42 48L49 34 57 39 61 12 44 24 40 9 32 19 24 9Z','M6 48L11 35 3 24 19 24 18 8 32 18 46 8 45 24 61 24 53 35 58 48 32 55Z'][type]+'"/><path d="M18 28l9 5m10 0 9-5M28 42h8" stroke-linecap="round"/><circle cx="23" cy="21" r="3" fill="white" stroke="none"/></svg>';
  mobs.push({p,i,type,node:actor(p,art,'monster'),back:home.game?.respawn?.[k+':'+i+(cave?'@'+caveFloor:'')]||0})
  }
- // skrzynie z wyposażeniem pupila – 4 na świat dziennie, losowe miejsca
+ // skrzynie z wyposażeniem pupila – 4 na świat, odnowienie co 15 min, losowe miejsca
  const chestNames=['Drewniana skrzynia','Starożytna skrzynia','Smoczy skarbiec','Kosmiczna skrzynia'],chestInk=['#c98a4b','#5fd6c4','#ff7a59','#b98cff'];
  const chestArt=t=>'<svg viewBox="0 0 64 64" stroke="#1a1426" stroke-width="3" stroke-linejoin="round"><path d="M9 30h46v22H9z" fill="'+chestInk[t]+'"/><path d="M9 30Q9 13 32 13T55 30z" fill="'+chestInk[t]+'"/><path d="M9 30h46M20 15v37M44 15v37" stroke-width="2.5" opacity=".55"/><rect x="27" y="26" width="10" height="12" rx="2" fill="#ffd766"/>'+(t?'<path d="M32 4l2 5 5 1-5 2-2 5-2-5-5-2 5-1z" fill="#fff6c8" stroke="none" opacity=".9"/>':'')+'</svg>';
  const dz=home.game?.dz||{},chests=[];let chestBusy=false;
@@ -609,10 +609,10 @@ land.innerHTML=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*siz
  let cseed=7;for(const c of String(dz.d)+':'+k+':'+(user?.id||''))cseed=(cseed*33+c.charCodeAt(0))>>>0;
  const crand=()=>((cseed=Math.imul(cseed,1664525)+1013904223>>>0)/4294967296);
  for(let i=0;i<4;i++){
- if((dz.co||[]).includes(k+':'+i))continue;
+ const ready=Number(dz.ready?.[k+':'+i]||0);
  let p,tries=0;do{p=spots[Math.floor(crand()*spots.length)];tries++}while(tries<200&&(X(p)<3||Y(p)<3||X(p)>N-4||Y(p)>H-4||dist(p,start)<4||dist(p,den)<3||mobs.some(m=>m.p===p)||chests.some(c=>c.p===p)||places.some(s=>dist(s.p,p)<2)));
  const t=Number(dz.ch[k*4+i])||0,node=actor(p,chestArt(t),'chest14 tier'+t);node.title=chestNames[t];
- chests.push({p,i,t,node})}
+ node.hidden=ready>now();chests.push({p,i,t,node,done:node.hidden,ready,next:t})}
  }
  // wspólny boss (rajd) – jeden dziennie, wspólne HP w bazie, widoczny w każdym świecie obok osady
  const raid={p:null,node:null,st:null,auto:false,next:0,poll:0,busy:false,panel:null};
@@ -667,12 +667,12 @@ land.innerHTML=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*siz
  async function openChest(c){
  if(chestBusy||c.done||c.lock)return;chestBusy=true;release();queue=[];
  const {data:r,error}=await sb.rpc('pet_quest',{op:'chest',choice:k,target:String(c.i)});chestBusy=false;
- if(error){const m=String(error.message||'');if(m.includes('limit')){c.lock=true;log.textContent='Dzienny limit skrzyń (6) – wróć jutro.'}else if(m.includes('done')){c.done=true;c.node.hidden=true}else log.textContent='Nie udało się otworzyć skrzyni.';return}
+ if(error){const m=String(error.message||'');if(m.includes('done')){c.done=true;c.node.hidden=true;c.ready=now()+900}else log.textContent='Nie udało się otworzyć skrzyni.';return}
  c.done=true;c.node.classList.add('open14');sfx('chest');setTimeout(()=>c.node.hidden=true,700);
  home=r;offset=r.clock-Date.now()/1000;renderLazy();hudRefresh();
- const n=r.loot,cnt=(r.game?.dz?.co||[]).length;
+ const n=r.loot;c.ready=r.game.dz.ready[k+':'+c.i];c.next=r.game.dz.ch[k*4+c.i];
  screen.querySelector('.loot14t')?.remove();const card=el('button','','loot14t');card.type='button';card.style.setProperty('--q',inks[tier(n)]);const ic=el('span');ic.append(gearIcon(n,46));
- const txt=el('div');txt.append(el('small',chestNames[c.t]+' · dziś '+cnt+'/6'),el('b',ranks[tier(n)]),el('p',label(n)));card.append(ic,txt);card.title='Zobacz w Sprzęcie';
+ const txt=el('div');txt.append(el('small',chestNames[r.chest]+' · odnowienie za 15 min'),el('b',ranks[tier(n)]),el('p',label(n)));card.append(ic,txt);card.title='Zobacz w Sprzęcie';
  card.onclick=()=>{card.remove();openPanel('sprzet')};screen.append(card);setTimeout(()=>card.remove(),5200);
  log.textContent='Skrzynia: '+ranks[tier(n)]+' • '+label(n)}
  let VW=0,VH=0,camKey='';const dark=el('div','','dark14');view.append(dark);
@@ -681,6 +681,9 @@ land.innerHTML=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*siz
  const dx=X(den)-X(pos),dy=Y(den)-Y(pos),d=dist(pos,den);
  setH(boss,cave||d>6);const place=closest();setH(nearby,!place||fighting||!!queue.length);if(place)setT(nearby,'💬 '+place.name+(small()?'':' · E'));
  setT(bar,cave?(Y(pos)>10?'Relikt ↑  •  Wyjście ↓':'Relikt na północy'):revealed.has(key)?'Boss • złoty punkt':(d<7?bosses[k]:d<12?'Ślady są świeże':Math.abs(dx)>Math.abs(dy)?dx>0?'Trop na wschód':'Trop na zachód':dy>0?'Trop na południe':'Trop na północ'));
+ for(const c of chests)if(c.done&&c.ready<=now()&&dist(pos,c.p)>1){
+ c.done=false;c.t=c.next;c.node.remove();c.node=actor(c.p,chestArt(c.t),'chest14 tier'+c.t);c.node.title=chestNames[c.t];
+ }
  const ch=chests.find(c=>!c.done&&!c.lock&&dist(pos,c.p)<=1);if(ch&&!fighting&&!queue.length)openChest(ch);
  const m=mobs.find(m=>m.back<=now()&&dist(pos,m.p)<=1);
  focus=!cave&&d<=1?'boss':m;
@@ -873,7 +876,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  if(!['start17','rank17'].includes(cmd)){const bag=$('bag');bag.replaceChildren();drawEq(bag,home.game,home.game.gear||{});colDirty=true}
  if(cmd==='use'){if(n===4)v.mp=mpMax;if(n===5||n===6)v.hp=max;paint()}
  if(!talk.open||seq!==generation17)return;
- message17=({order17:'Zlecenie wykonane • +45 ZC',use:'Użyto • '+items17[n],sell:'Sprzedano kupcowi',buy:'Zakupiono',cancel:'Odzyskano przedmiot',list:'Wystawiono ofertę'})[cmd]||'';
+ message17=({order17:'Zlecenie wykonane • +60 ZC',use:'Użyto • '+items17[n],sell:'Sprzedano ×'+data.sold+' • +'+data.income+' ZC',buy:'Zakupiono',cancel:'Odzyskano przedmiot',list:'Wystawiono ofertę'})[cmd]||'';
  if(cb)cb(data);else draw()
  }catch(e){if(!dead&&talk.open){message17=({stale:'Stan konta się zmienił. Wybierz Odśwież.',materials:'Brakuje składników lub zamówienie zostało już odebrane.',funds:'Za mało ZC.',price:'Cena od 1 do 99 999 ZC.',gone:'Oferta jest już nieaktualna.',wait:'Próba wygasła lub jest jeszcze w toku.',missing:'Brak materiału.'})[e.message]||'Sprawdź połączenie i odśwież stan konta.';draw()}}
  finally{busy=talk.inert=false}
@@ -885,14 +888,14 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  const i=selected17=prof17(n);
  function begin(data){
  const main=shell(true),body=node('session17');main.append(body);
- body.style.setProperty('--tone17',tints[i]);body.append(el('small',products17[n]+(n===2?'   •   DO 32 SEKUND':'   •   32 SEKUNDY')),el('p',methods[i]));
+ body.style.setProperty('--tone17',tints[i]);body.append(el('small',products17[n]+(n===2?'   •   DO 32 SEKUND':'   •   32 SEKUNDY')),el('p',methods[i]+(n>=4?' Minimum 20% • poniżej progu zachowujesz materiały.':'')));
  const seq=generation17;
  stop16=play17(body,n,guest17?4:tool(n),state().depth||0,sound,(p,band)=>{
  if(seq!==generation17||!talk.open)return;
- if(p===0){body.replaceChildren(title('Próba bez wyniku'),el('p','Nie zużyto materiałów. Zdobądź co najmniej jeden punkt.'),button('Spróbuj ponownie',()=>play(n)),btn('Wróć',draw));return}
+ if(p===0||(n>=4&&p<20)){body.replaceChildren(title(p+'% skuteczności'),el('p',n>=4?'Potrzebujesz 20%. Materiały zachowane.':'Zdobądź co najmniej jeden punkt.'),button('Spróbuj ponownie',()=>play(n)),btn('Wróć',draw));return}
  const result=r=>{
  const main=shell(true),box=node('prize17');main.append(box);
- box.style.setProperty('--tone17',tints[i]);box.append(art(i),el('strong',grade17(p),'grade17'),title(p+'% skuteczności'),el('p',guest17?'Trening • bez zapisu i nagród':'+'+r.points+' XP  ·  premia '+(r.factor-100)+'%'));
+ box.style.setProperty('--tone17',tints[i]);box.append(art(i),el('strong',grade17(p),'grade17'),title(p+'% skuteczności'),el('p',guest17?'Trening • bez zapisu i nagród':'+'+r.points+' XP  ·  mnożnik nagród '+r.factor+'%'));
  if(r.gearId!=null)box.append(gearIcon(r.gearId,94),el('b',ranks[tier(r.gearId)]+' • '+item(r.gearId)));
  if(r.qty)box.append(el('b',items17[r.product]+' ×'+r.qty));
  if(r.specimen!=null)box.append(el('p',collections[i][r.specimen]+(i===0?' • '+(r.metric/1000).toFixed(2)+' kg':i===1?' • '+r.metric+' m':'')));
@@ -941,7 +944,10 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  if(guest17){main.append(el('p','Rynek otworzysz po adopcji pupila.'));return}
  const sel=el('select');items17.forEach((name,i)=>sel.add(new Option(name+' ×'+q(i),i)));sel.value=filter17;sel.onchange=()=>{filter17=+sel.value;jump(4)};main.append(sel);
  const n=filter17,price=el('input');price.type='number';price.placeholder='Cena w ZC';price.min=1;price.max=99999;
- row('Kupiec • '+items17[n],'Sprzedaż 1 szt.',button('Sprzedaj za '+[3,4,3,2,10,10,9,10,12,15,18][n]+' ZC',()=>call('sell',n),!q(n)));
+ const unit=[3,4,3,3,15,14,15,16,18,21,24][n],batch=Math.min(q(n),10);
+ const actions=node('bar17',button('Sprzedaj 1 • '+unit+' ZC',()=>call('sell',n),!q(n)));
+ if(batch>1)actions.append(button('Sprzedaj '+batch+' • '+batch*unit+' ZC',()=>{if(confirm('Sprzedać '+items17[n]+' ×'+batch+' za '+batch*unit+' ZC?'))call('sell',n,String(batch))}));
+ row('Kupiec • '+items17[n],'Masz '+q(n)+' szt. • '+unit+' ZC za szt.',actions);
  row('Twoja oferta','Po wystawieniu przedmiot czeka na kupca.',node('bar17',price,button('Wystaw',()=>{if(price.value&&price.reportValidity()&&confirm('Wystawić '+items17[n]+' za '+price.value+' ZC?'))call('list',n,price.value)},!q(n))));
  const list=(cache17.offers||[]).filter(o=>o.kind===n);for(const o of list)row(items17[n]+' • '+o.price+' ZC',o.mine?'Twoja oferta':'1 sztuka',button(o.mine?'Wycofaj':'Kup',()=>{if(o.mine||confirm('Kupić '+items17[n]+' za '+o.price+' ZC?'))call(o.mine?'cancel':'buy',n,o.id)}));
  main.append(btn('Odśwież oferty',()=>jump(4)))
@@ -952,7 +958,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  }else{
  const mastery=titles.filter((_,i)=>lv(i)===100).length;
  main.append(title('Mistrz siedmiu fachów • '+mastery+'/7'+(mastery===7?' ★':'')));
- if(!guest17&&cache17.daily!=null){const n=cache17.daily,done=cache17.delivered===cache17.day;main.append(node('notice17',el('span','Zamówienie dnia • '+items17[n]+' ×3 • 45 ZC'),button(done?'Wykonano':'Dostarcz',()=>call('order17',n,'',()=>jump(6)),done||q(n)<3)))}
+ if(!guest17&&cache17.daily!=null){const n=cache17.daily,done=cache17.delivered===cache17.day;main.append(node('notice17',el('span','Zamówienie dnia • '+items17[n]+' ×3 • 60 ZC'),button(done?'Wykonano':'Dostarcz',()=>call('order17',n,'',()=>jump(6)),done||q(n)<3)))}
  const sel=el('select');[...titles,'Największa ryba','Głębokość kopalni'].forEach((name,i)=>sel.add(new Option(name,i)));sel.value=rank17;sel.onchange=()=>{rank17=+sel.value;jump(6)};main.append(sel);
  (cache17.ranking||[]).filter(p=>p.points>0).forEach((p,i)=>row((i+1)+'. '+p.pet+(p.mine?' • Ty':''),p.points+[' XP',' g',' m'][Math.max(0,rank17-6)]));
  if(!grid.children.length)main.append(el('p','Brak wyników w tym rankingu.'));

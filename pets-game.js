@@ -689,7 +689,8 @@ function campaign(a,g,gear){
  }
  const trail=el('div','','trail');
  realms.forEach((name,i)=>{
- const b=btn('',()=>{show(i);book.open=false;story.scrollIntoView({block:'start'})});
+ const shut=!guest&&!(i===0||!!g.boss?.[i-1]);
+ const b=btn('',()=>{if(shut)return;show(i);book.open=false;story.scrollIntoView({block:'start'})});if(shut){b.classList.add('wlock');b.title='Pokonaj bossa poprzedniego świata';b.setAttribute('aria-disabled','true')}
  b.style.setProperty('--beam',colors[i]);b.innerHTML=foe(i);b.append(el('span',(g.boss?.[i]?'✓ ':'')+name),el('small',gates[i]+' mocy'));trail.append(b)
  });
  book.append(trail);
@@ -909,17 +910,32 @@ async function init(){smithItem=null;smithMessage="";reopenSmith=false;recap=nul
 $('zmine').onclick=()=>{filter=filter==='mine'?'all':'mine';if(filter==='mine')selected=species.findIndex(x=>x[0]===home.active);render()};
 sb?.auth.onAuthStateChange((event,session)=>{if(ready&&!busy&&session?.user.id!==user?.id)setTimeout(init,0)});
 const drawer=$('drawer'),frame=$('storeFrame');
+const unlocked=i=>i===0||!!home.game?.boss?.[i-1];
+function worlds(){
+ const box=$('worldList');box.replaceChildren();const g=home.game||{};
+ realms.forEach((name,i)=>{
+ const open=unlocked(i),here=areaId===i&&underworld===null,beaten=!!g.boss?.[i];
+ const c=el('article','','world14'+(open?'':' lock')+(here?' here':''));c.style.setProperty('--beam',colors[i]);
+ const pic=el('div','','wpic14');pic.innerHTML=foe(i);
+ const t=el('div','','wtxt14');t.append(el('small','Świat '+(i+1)+(beaten?' · ukończony ✓':'')),el('h3',name),el('p',chapters[i][0]+' · boss: '+bosses[i]),
+ el('span',open?(beaten?'Boss pokonany – możesz wracać i polować':'Boss czeka · potrzebna moc: '+gates[i]):'🔒 Pokonaj bossa „'+bosses[i-1]+'” w świecie '+i,'wst14'));
+ c.append(pic,t);
+ if(open)c.append(btn(here?'Tu jesteś':'Podróżuj',()=>{drawer.close();if(here)return;zoneOverride=i;underworld=null;panels();$('adventure').scrollIntoView({block:'start'})},here?'':'primary'));
+ else{const b=btn('Zablokowany',()=>{});b.disabled=true;c.append(b)}
+ box.append(c)
+ })
+}
 function openPanel(id){
  if(busy)return;
  const shop=id==='skrzynki';
  if(shop&&!user){id='kolekcja';msg.textContent='Zaloguj się, by otworzyć sklep i ekwipunek.'}
- for(const s of ['kolekcja','sprzet','pojedynki'])$(s).hidden=id!==s;
+ for(const s of ['kolekcja','sprzet','swiaty','pojedynki'])$(s).hidden=id!==s;
  hero.hidden=id!=='kolekcja';
  frame.hidden=!(shop&&user);
  if(id==='kolekcja'&&home.active&&selected!==idx(home.active)){selected=idx(home.active);render()}
  if(!frame.hidden)frame.src='sklep.html?pets=8#nova';
- if(id==='pojedynki')arena();
- $('drawerTitle').textContent=({kolekcja:'Pupil i kolekcja',sprzet:'Ekwipunek pupila',pojedynki:'Pojedynki',styl:'Moje kosmetyki',skrzynki:'Skrzynki'})[id];
+ if(id==='pojedynki')arena();if(id==='swiaty')worlds();
+ $('drawerTitle').textContent=({kolekcja:'Pupil i kolekcja',sprzet:'Ekwipunek pupila',pojedynki:'Pojedynki',swiaty:'Światy',skrzynki:'Skrzynki'})[id];
  drawer.prepend(msg);drawer.showModal();drawer.scrollTop=0
 }
 $('closeGamePanel').onclick=()=>drawer.close();
@@ -928,5 +944,5 @@ drawer.onclose=()=>{
  if(!frame.hidden){frame.src='about:blank';frame.hidden=true;if(!busy&&!home.game?.trip)init()}
 };
 document.querySelectorAll('#petTabs button').forEach(b=>b.onclick=()=>openPanel(b.dataset.tab));
-init().then(()=>{let id=location.hash.slice(1);if(['skrzynki','sprzet','kolekcja','pojedynki'].includes(id)){openPanel(id);history.replaceState(null,'',location.pathname)}});
+init().then(()=>{let id=location.hash.slice(1);if(['skrzynki','sprzet','kolekcja','swiaty','pojedynki'].includes(id)){openPanel(id);history.replaceState(null,'',location.pathname)}});
 })();

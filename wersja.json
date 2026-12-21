@@ -1,1 +1,4 @@
-{"v": "2026-12-21.2140", "opis": "Przycisk odświeżania dla starej wersji"}
+---
+layout: null
+---
+{"v":"{{ site.time | date: '%s' }}-{{ site.github.build_revision | slice: 0, 8 }}","opis":"Nowa wersja Zawlox"}

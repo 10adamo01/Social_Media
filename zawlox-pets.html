@@ -662,7 +662,20 @@ dialog.trade14d .tgrid14>button.tnone14{width:auto!important;padding:0 12px!impo
 .grade17{display:block;font:950 64px/1 system-ui;animation:award17 .55s ease-out}.prize17 .bar17{justify-content:center;margin-top:18px}.prize17 b{display:block}.specks17{animation:dust17 4s ease-in-out infinite alternate}
 @keyframes award17{from{transform:scale(.3) rotate(-16deg);opacity:0}}@keyframes dust17{to{transform:translate(5px,-12px);opacity:.4}}
 @media(max-width:600px){.head17{padding:10px 0;gap:4px}.head17 small{display:none}.cash17{gap:6px;font-size:12px}#zoo .atlas17 .cash17 button{padding:6px 10px}.grid17{gap:12px}.session17{padding:10px}.card17 .scene17{max-height:155px;overflow:hidden}.tabs17{width:100%;padding-inline:3%}.head17 h3{font-size:21px!important}.main17{padding-top:2px}.keys17{gap:5px}}
-@media(prefers-reduced-motion:reduce){.specks17,.grade17{animation:none}}#zoo .atlas17 .myth17{border-color:#ffdb70;animation:myth17 2.5s ease infinite alternate}@keyframes myth17{to{box-shadow:0 0 25px #ffc44466}}@media(prefers-reduced-motion:reduce){#zoo .atlas17 .myth17{animation:none}}</style></head>
+@media(prefers-reduced-motion:reduce){.specks17,.grade17{animation:none}}#zoo .atlas17 .myth17{border-color:#ffdb70;animation:myth17 2.5s ease infinite alternate}@keyframes myth17{to{box-shadow:0 0 25px #ffc44466}}@media(prefers-reduced-motion:reduce){#zoo .atlas17 .myth17{animation:none}}</style><style>
+@media (any-pointer: coarse) {
+  body, body * {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
+  body :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
+  body [contenteditable]:not([contenteditable="false"]) * {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+  }
+}
+</style>
+</head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
         <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>

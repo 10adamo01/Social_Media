@@ -350,7 +350,11 @@ const rand=n=>Math.floor(Math.random()*n),cap=x=>Math.min(100,Math.max(0,x)),tex
 function tone(ok){if(!sound.on)return;try{const a=sound.ctx||(sound.ctx=new (window.AudioContext||window.webkitAudioContext)()),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?300+s*52+step%4*80:104;o.type=['sine','triangle','triangle','sine','sine','triangle','triangle'][s];g.gain.value=.055;g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.18);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.19)}catch{}}
 function win(v){if(s>=4){v=Math.min(v,25-phaseScore);phaseScore+=v}points=cap(points+v);step++;tone(true);flash=t+.25}
 function fail(){miss++;tone(false);until=t+.3}
-function key(label,fn,hold=false){const b=btn(label,()=>{if(!hold&&t>until)fn()});if(hold){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=true};b.onlostpointercapture=()=>held=false;b.onkeydown=e=>{if(e.code==='Space')held=true};b.onkeyup=()=>held=false}controls.append(b);return b}
+function key(label,fn,hold=false){const b=btn(label,()=>{if(!hold&&t>until)fn()});if(hold){
+ b.style.touchAction='none';
+ b.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held=true};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=b.onblur=()=>held=false;b.onkeydown=e=>{if(e.code==='Space')held=true};b.onkeyup=()=>held=false}controls.append(b);return b}
 function gauge(value,target,w=15){box(42,172,316,22,'#061223');box(50+3*(target-w),175,6*w,16,'#30be89');box(48+3*value,169,5,28,'#fff6b8')}
 function roots(){seq=Array.from({length:12},()=>rand(5));goal=rand(12);picked=-1;pressure=0}
 function fillRow(){return Array.from({length:7},()=>rand(100))}

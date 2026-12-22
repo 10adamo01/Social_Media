@@ -430,11 +430,12 @@ function petPoses(src){
  add('s',src,{zeyes:'translate(0 97) scale(1 .08)'});
  const back=cut(cut(cut(src,'brzuch'),'przod').replace('<!--/twarz-->','<!--/twarz--><path d="M88 78q4 7 2 14M132 78q-4 7-2 14M92 139q18 7 36 0" fill="none" opacity=".35"/>'),'twarz'),tail=/<!--ogon-->([\s\S]*?)<!--\/ogon-->/.exec(src)?.[1]||'',rear=cut(back,'ogon').replace('<!--tyl-->',tail);
  for(let j=0;j<8;j++){const a=j/8*TAU,c=Math.cos(a),up=x=>n(-17*Math.max(0,Math.sin(x))),bob=n(-5*Math.abs(Math.sin(a))),flap=n(16*Math.sin(a*2)),arm=n(20*c);
+ // stopa w powietrzu idzie w stronę ruchu, a stojąca na ziemi zostaje z tyłu
  const wings=['rotate('+flap+' 76 160)','rotate('+flap+' 76 160)'],ears=['rotate('+n(-5+5*Math.sin(a*2))+' 75 90)','rotate('+n(5*Math.sin(a*2+.6))+' 75 90)'];
  add('r'+j,src,{zbody:'translate(0 '+bob+') rotate(4 110 196)',zhead:'translate(7 '+n(2*Math.sin(a*2))+') rotate('+n(1.5*Math.sin(a*2))+' 110 150)',zface:'translate(10 0)',ztail:'translate(220 0) scale(-1 1) rotate('+n(9*Math.sin(a*2))+' 145 183)',
- zfoot:['translate('+n(24*c+6)+' '+up(a)+')','translate('+n(24*c-6)+' '+up(a+Math.PI)+')'],zarm:['rotate('+-arm+' 68 146)','rotate('+-arm+' 68 146)'],zwing:wings,zear:ears});
+ zfoot:['translate('+n(24*c+6)+' '+up(a+Math.PI)+')','translate('+n(24*c-6)+' '+up(a)+')'],zarm:['rotate('+-arm+' 68 146)','rotate('+-arm+' 68 146)'],zwing:wings,zear:ears});
  const front={zbody:'translate('+n(4*c)+' '+bob+') rotate('+n(3*c)+' 110 196)',zhead:'translate(0 '+n(2*Math.sin(a*2))+') rotate('+n(-3.5*c)+' 110 150)',ztail:'rotate('+n(12*Math.sin(a))+' 145 183)',zfoot:['translate(0 '+n(up(a)+5*c)+')','translate(0 '+n(up(a+Math.PI)-5*c)+')'],zarm:['translate(0 '+n(-7*c)+') rotate('+n(arm*.5)+' 68 146)','translate(0 '+n(7*c)+') rotate('+n(-arm*.5)+' 68 146)'],zwing:wings,zear:ears};
- add('d'+j,src,front);add('u'+j,rear,{...front,ztail:'translate(-34 4) '+front.ztail})}
+ add('d'+j,src,{...front,zfoot:['translate(0 '+n(up(a+Math.PI)+5*c)+')','translate(0 '+n(up(a)-5*c)+')']});add('u'+j,rear,{...front,ztail:'translate(-34 4) '+front.ztail})}
  return list}
 const bosses=['Król mchów','Strażnik korzeni','Wąż piasków','Lodowy golem','Smok popiołu','Cień twierdzy','Pożeracz gwiazd','Król Awokado'],colors=['#88ed80','#3ee0ae','#ffbf6a','#85eaff','#ff7149','#bf96ff','#879cff','#bdf651'];
 // statystyki bossów; te same liczby są w bazie (pet_quest: start i strike). moc i poz to poziom, przy którym walka jest wyrównana

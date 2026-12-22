@@ -364,9 +364,23 @@ async function tradeList(){const box=$('tradeBox');if(!box||!user)return;box.rep
  for(const r of data){const row=el('div','','trow14');row.append(el('span',(r.sent?'Ty → '+r.rival:r.rival+' → Ty')+': daje '+itemName(r.sent?r.give:r.give)+' · chce '+itemName(r.want)));
  if(r.status==='open'){if(!r.sent)row.append(btn('Akceptuj',async()=>{const {error}=await sb.rpc('pet_trade',{cmd:'accept',ref:r.id});row.lastChild.textContent=error?({missing:'Ten gracz nie ma już przedmiotu',want:'Nie masz już tego przedmiotu',expired:'Oferta wygasła'}[error.message]||'Nie udało się'):'Wymieniono ✓';if(!error){sfx('chest');reloadHome()}},'primary'));
  row.append(btn(r.sent?'Wycofaj':'Odrzuć',async()=>{await sb.rpc('pet_trade',{cmd:'cancel',ref:r.id});tradeList()}))}else row.append(el('em',r.status==='done'?'✓ wymieniono':'zamknięta'));box.append(row)}}
+// cel drużyny na tydzień; liczy go baza (pet_guild_goal)
+const GOALS=[['Wielkie polowanie','pokonanych potworów','Pokonujcie potwory na mapie i w grotach.'],['Szturm na bossa rajdu','ciosów w rajdzie','Bijcie bossa rajdu w osadzie.'],['Łowcy bossów','pokonanych bossów','Wygrywajcie walki z bossami światów. Powtórki też się liczą.'],['Pomocna dłoń','ukończonych misji','Kończcie misje mieszkańców.']];
+function goalCard(d,again){
+ const [name,unit,how]=GOALS[d.kind]||GOALS[0],ok=d.team&&d.have>=d.need,box=el('section','','goal23'),bar=el('div','','bar23'),fill=el('u'),days=Math.max(0,d.ends-Date.now()/1000),note=el('small');
+ fill.style.width=Math.min(100,100*d.have/d.need)+'%';bar.append(fill,el('em',Math.min(d.have,d.need)+' / '+d.need));
+ box.append(el('small','Zadanie drużyny na ten tydzień'),el('h4',name),el('p',how+' Cel: '+d.need+' '+unit+' razem.'),bar,el('p','Twój wkład: '+d.mine+(d.mine<d.low?' z '+d.low+' potrzebnych do nagrody':' ✓')+' · zostało '+(days>=86400?Math.floor(days/86400)+' dni':Math.ceil(days/3600)+' godz.'),'mine23'),el('p','Nagroda dla każdego: 200 ZC, 5 rudy i przedmiot.'));
+ if(!d.team)note.textContent='Zadanie ruszy, gdy w drużynie będą co najmniej 2 osoby.';
+ const b=btn(d.claimed?'Nagroda odebrana ✓':'Odbierz nagrodę',async()=>{b.disabled=true;note.textContent='Odbieram…';const {data,error}=await sb.rpc('pet_guild_goal',{cmd:'claim'});
+ if(error){note.textContent={low:'Zrób jeszcze trochę dla drużyny, żeby odebrać nagrodę.',wait:'Cel nie jest jeszcze osiągnięty.',done:'Nagroda jest już odebrana.',pets:'Najpierw przygarnij pupila.'}[error.message]||'Nie udało się. Spróbuj ponownie.';b.disabled=error.message==='done';return}
+ sfx('win');reloadHome();again(data)},'primary');b.disabled=d.claimed||!ok||d.mine<d.low;box.append(b,note);
+ if(d.loot!=null){const l=el('div','','loot14');l.style.setProperty('--q',inks[tier(d.loot)]);const ic=el('span');ic.append(gearIcon(d.loot,54));l.append(ic,el('b',ranks[tier(d.loot)]),el('p',item(d.loot)+' · +'+d.coins+' ZC · +'+d.oreGain+' rudy'));box.append(l)}
+ return box
+}
 async function guildView(){const box=$('guildBox');if(!box||!user)return;box.replaceChildren(el('h3','Drużyny'));
  try{const {data}=await sb.rpc('pet_guild',{cmd:'mine'});myGuild=data||null}catch{}
  if(myGuild){const c=el('div','','gcard14');c.append(el('strong','['+myGuild.tag+'] '+myGuild.name),el('small',(myGuild.members||[]).length+' / 20 członków · gdy 3+ osoby z drużyny biją dziś rajd, ciosy +15%'));
+ const slot=el('div');c.append(slot);const put=d=>d&&slot.replaceChildren(goalCard(d,put));sb.rpc('pet_guild_goal',{cmd:'read'}).then(({data})=>put(data)).catch(()=>{});
  const ul=el('ol');(myGuild.members||[]).forEach(m=>ul.append(el('li',m.nick+' · '+m.xp+' XP')));c.append(ul,btn('Opuść drużynę',async()=>{if(!confirm('Na pewno opuścić drużynę?'))return;await sb.rpc('pet_guild',{cmd:'leave'});guildView()}));box.append(c);return}
  const f=el('form','','gform14'),nm=el('input'),tg=el('input');nm.placeholder='Nazwa drużyny (3–24 znaki)';nm.maxLength=24;tg.placeholder='Znacznik, np. ZAW';tg.maxLength=4;const note=el('small');
  f.append(nm,tg,el('button','Załóż drużynę','primary'),note);f.onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('pet_guild',{cmd:'create',p_name:nm.value,p_tag:tg.value});if(error){note.textContent=({taken:'Ta nazwa lub znacznik są zajęte.',invalid:'Nazwa: 3–24 znaki (litery, cyfry, spacje). Znacznik: 2–4 litery lub cyfry.',member:'Jesteś już w drużynie.'}[error.message]||'Nie udało się założyć drużyny.');return}guildView()};box.append(f);

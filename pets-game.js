@@ -360,6 +360,8 @@ function achRender(){if(!window.ZP_ACH||!user||!home.active)return;const host=$(
  achSeen=ids}
 // wymiany przedmiotów i drużyny (panel Areny)
 let myGuild=null;
+// łupy zbierane w tle, po kolei: serwer zna jedną walkę naraz i wydaje łup po najkrótszym możliwym czasie walki
+const spoils=(()=>{let tail=Promise.resolve(),n=0;return {get n(){return n},wait:()=>tail,add(job){n++;const p=tail.then(job);tail=p.catch(()=>{}).then(()=>{n--});return p}}})(),nap=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
 const nickOf=u=>{const m=u?.user_metadata||{};return String(m.custom_claims?.global_name||m.full_name||m.name||'Widz').slice(0,18)};
 // gracze online we wszystkich krainach (Supabase Realtime presence, bez zapisu w bazie); lista żyje dłużej niż pojedyncza mapa
 const online=(()=>{let ch=null,uid=null,on=false,mine='',place=[0,0],shown=()=>{},open=false;
@@ -1908,15 +1910,30 @@ const big=BIG(),span=cave?N:big?N:30,tall=cave?H:span,px0=big?Math.min(16,Math.f
  else if(key==='e'&&!e.repeat&&!fighting){const c=closest();if(c){e.preventDefault();visit(c)}}}
  function up(e){if(keys.delete(e.key.toLowerCase())){direction=[...keys.values()].pop()||0;keyVec()}}
  function keyVec(){let x=0,y=0;for(const n of new Set(keys.values()))if(Math.abs(n)===1)x+=n;else y+=Math.sign(n);const l=Math.hypot(x,y)||1;vec=[x/l,y/l]}
- async function rpc(op,m,token){const {error,data}=await sb.rpc('pet_quest',{op,choice:k,target:cave&&op==='hunt'?m.i+'@'+caveFloor:String(m.i),token});if(error)throw error;return data}
+ let news='';const tell=x=>{if(dead)return;if(fighting)news=x;else log.textContent=x};
+ const oops=e=>({locked:'Najpierw ukończ poprzedni rozdział.',limit:'Dzienny limit 1200 XP osiągnięty – wróć jutro.',guards:'Najpierw pokonaj strażników gniazda.',wait:'Odczekaj chwilę przed kolejną walką.'})[e.message]||'Sprawdź połączenie i odśwież grę.';
+ // zapis jednej walki na serwerze: zgłoszenie, a po zwycięstwie łup; gracz w tym czasie chodzi i walczy dalej
+ function record(m,won){const uid=user?.id,world=k,deep=cave?caveFloor:0,goal=deep?m.i+'@'+deep:String(m.i),token=crypto.randomUUID();let begun,failed;const ready=new Promise((a,b)=>{begun=a;failed=b});ready.catch(()=>{});
+ const call=async op=>{const {error,data}=await sb.rpc('pet_quest',{op,choice:world,target:op==='hunt'?goal:String(m.i),token});if(error)throw error;return data};
+ const done=spoils.add(async()=>{if(user?.id!==uid)return begun();let sec;try{sec=(await call('hunt')).game.hunt.sec}catch(e){failed(e);throw e}
+ const from=Date.now();begun();if(!await won)return;await nap(from+sec*1000+120-Date.now());for(let i=0;i<20&&busy&&!fighting;i++)await nap(60);
+ if(user?.id!==uid)return;const r=await call('loot');if(user?.id===uid)collect(m,r,world,deep)});
+ return {ready,done}}
+ function collect(m,r,world,deep){home=r;offset=r.clock-Date.now()/1000;renderLazy();hudRefresh();if(dead)return;
+ recap=null;m.back=Math.max(m.back,Number(r.game?.respawn?.[world+':'+m.i+(deep?'@'+deep:'')])||0);sfx(r.bag?'chest':'coin');misPaint();
+ pop(me,'+'+r.gain+' XP · +'+r.coins+' ZC','#ffe9a8');if(r.dropId!=null)setTimeout(()=>{if(!dead)pop(me,label(r.dropId),inks[tier(r.dropId)])},420);
+ tell((r.nest?'Gniazdo zniszczone! ':r.elite?'Zwycięstwo: '+m.name+'! ':r.bag?'💰 Sakiewka! ':'')+'+'+r.gain+' XP   ·   +'+r.coins+' ZC'+(r.oreGain?' · +'+r.oreGain+' rudy':'')+(r.slow?' · po 1500 ZC z polowań dziennie zarabiasz ¼':'')+(r.dropId!=null?' · '+ranks[tier(r.dropId)]+' • '+label(r.dropId):''));
+ if(r.unlocked){sfx('level');pop(me,'Piętro '+r.unlocked+' odblokowane!','#bc9fff','crit14');setTimeout(()=>tell('Odblokowano piętro '+r.unlocked+'! Schody ↓ są na wschodzie groty.'),1600)}
+ else if(deep)setTimeout(()=>{const n=home.game?.cavek?.[world+':'+deep]||0;if(deep<5&&(home.game?.depth?.[world]||1)<=deep)tell('Piętro '+deep+': '+Math.min(n,8)+' / 8 potworów do zejścia niżej')},1600)}
  action.onclick=async()=>{
  if(!focus||fighting||busy||queue.length)return;
  if(focus==='boss'){if(guest)playBattle(a,null);else bossGate();return}
- const m=focus;fighting=busy=pending=true;release();track();log.textContent='Rozpoczynasz walkę…';
+ const m=focus;fighting=busy=pending=true;release();track();log.textContent='Rozpoczynasz walkę…';let finish=()=>{};
  try{
- const token=crypto.randomUUID(),sec=guest?3:(await rpc('hunt',m,token)).game.hunt.sec;
+ if(!guest){if(spoils.n>=12){log.textContent='Zbierasz poprzednie łupy…';while(spoils.n>=12)await nap(80);if(dead)return}
+ const free=!spoils.n,job=record(m,new Promise(r=>finish=r));job.done.catch(e=>tell(oops(e)));if(free)await job.ready}
  if(dead)return;pending=false;enemy=m;hp.hidden=false;hp.max=m.hp=foeHp(k,m.type,cave?caveFloor:0,m);hp.value=m.hp;
- m.node.classList.add('hit');const startTime=Date.now();let hitAt=0,retaliate=startTime+1400;
+ m.node.classList.add('hit');let hitAt=0,retaliate=Date.now()+1400;
  while(m.hp>0&&v.hp>0){
  if(dead)return;
  const t=Date.now();if(t>=hitAt){hurt(1);hitAt=t+pace(speed)}
@@ -1930,15 +1947,11 @@ const big=BIG(),span=cave?N:big?N:30,tall=cave?H:span,px0=big?Math.min(16,Math.f
  }
  if(dead)return;
  if(!v.hp){if(cave){v.hp=Math.ceil(max*.3);recap={user:user?.id,reward:'Pokonano cię w grocie. Odpocznij w Gospodzie i spróbuj ponownie.'};enter('exit');return}pos=start;save();place(me,pos);camera();v.hp=Math.ceil(max*.5);log.textContent='Wracasz do obozu. Użyj bariery przed ciosem.';return}
- pending=true;log.textContent='Zwycięstwo! Zbierasz łup…';m.node.hidden=true;
- if(!guest)await new Promise(r=>setTimeout(r,Math.max(0,startTime+sec*1000+120-Date.now())));
- if(dead)return;
- const r=guest?null:await rpc('loot',m,token);
- if(dead)return;
- if(r){land.__die?.(m.node);home=r;offset=r.clock-Date.now()/1000;recap=null;m.back=Math.max(now()+35,Number(r.game?.respawn?.[k+':'+m.i+(cave?'@'+caveFloor:'')])||0);renderLazy();hudRefresh();sfx(r.bag?'chest':'coin');misPaint();$('huntLog').textContent=(r.nest?'Gniazdo zniszczone! ':r.elite?'Zwycięstwo: '+m.name+'! ':r.bag?'💰 Sakiewka! ':'')+'+'+r.gain+' XP   ·   +'+r.coins+' ZC'+(r.oreGain?' · +'+r.oreGain+' rudy':'')+(r.slow?' · po 1500 ZC z polowań dziennie zarabiasz ¼':'')+(r.dropId!=null?' · '+ranks[tier(r.dropId)]+' • '+label(r.dropId):'');if(r.unlocked){sfx('level');pop(me,'Piętro '+r.unlocked+' odblokowane!','#bc9fff','crit14');setTimeout(()=>{log.textContent='Odblokowano piętro '+r.unlocked+'! Schody ↓ są na wschodzie groty.'},1600)}else if(cave)setTimeout(()=>{const n=home.game?.cavek?.[k+':'+caveFloor]||0;if(caveFloor<5&&(home.game?.depth?.[k]||1)<=caveFloor)log.textContent='Piętro '+caveFloor+': '+Math.min(n,8)+' / 8 potworów do zejścia niżej'},1600);return}
- log.textContent='Zwycięstwo! Zaloguj się i adoptuj pupila, by zdobywać XP.';m.back=now()+35
- }catch(e){log.textContent=({locked:'Najpierw ukończ poprzedni rozdział.',limit:'Dzienny limit 1200 XP osiągnięty – wróć jutro.',guards:'Najpierw pokonaj strażników gniazda.',wait:'Odczekaj chwilę przed kolejną walką.'})[e.message]||'Sprawdź połączenie i odśwież grę.'}
- finally{busy=fighting=pending=false;enemy=null;hp.hidden=true;m.node.classList.remove('hit');if(!dead){track();paint()}}
+ // zwycięstwo: potwór znika od razu, a łup dopisuje się sam
+ land.__die?.(m.node);m.node.hidden=true;m.back=now()+35;finish(true);
+ log.textContent=guest?'Zwycięstwo! Zaloguj się i adoptuj pupila, by zdobywać XP.':'Zwycięstwo! Łup wpadnie sam, idź dalej.'
+ }catch(e){log.textContent=oops(e)}
+ finally{finish(false);busy=fighting=pending=false;enemy=null;hp.hidden=true;m.node.classList.remove('hit');if(!dead){if(news){log.textContent=news;news=''}track();paint()}}
  };
  log.id='huntLog';log.textContent=recap?.reward||(cave?'Piętro '+caveFloor+'. Uważaj, potwory atakują same.':'Kliknij Mirę na placu, by poznać trop.');hp.hidden=true;
  const targetBar=el('div','','target9');targetBar.append(log,hp);
@@ -2734,6 +2747,7 @@ let timer,offset=0;
 async function quest(op,choice=0,target=''){
  if(busy)return;busy=root.inert=true;
  try{
+ if(op==='start'||op==='tower')await spoils.wait();
  const {error,data}=await sb.rpc('pet_quest',{op,choice,target});if(error)throw error;
  recap=null;
  offset=data.clock-Date.now()/1000;home=data;selected=idx(home.active);if(!['equip','remove','best_set'].includes(op)||!softRender())render();
@@ -2844,6 +2858,7 @@ async function act(action,pet_name=null){
  const speciesId=species[selected][0];
  try{
   if((await sb.auth.getSession()).data.session?.user.id!==user.id)throw Error('session');
+  if(action==='switch'||action==='adopt')await spoils.wait();
   const {data,error}=await sb.rpc('pet_home',{action,species:speciesId,pet_name});if(error)throw error;
   home={...home,...data};selected=species.findIndex(x=>x[0]===home.active);if(!['feed','play','rename'].includes(action)||!softRender())render();
   msg.textContent=({feed:'Smacznego! +15 XP',play:'Udana zabawa! +15 XP',rename:'Imię zapisane.',switch:'Aktywny pupil zmieniony.',adopt:'Pupil dołączył do kolekcji!'})[action];

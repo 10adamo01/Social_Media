@@ -1173,8 +1173,26 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  // potwory, skrzynie i ślady też nie mogą ginąć za koroną drzewa
  const low3=[];for(const e of SPR.values())if(e!==meEnt&&e.img?.visible&&!e.node.classList.contains('peer12')&&Math.abs(e.rx-mx)<VW0&&Math.abs(e.ry-my)<VH0)low3.push([e.rx-e.dx+27,e.ry-e.dy]);
  for(const [o,im] of BODY){if(o.spin){if(!CALM){im.setRotation(now/2600);spin=true}}
+ else if(!CALM&&SWAY[o.name]){im.setRotation(SWAY[o.name]*(Math.sin(now/1500+o.x*.011+o.y*.007)+.4*Math.sin(now/610+o.x*.05)));spin=true}
  if(o.tall){let want=my<o.z&&o.y-my-20<o.h*.98&&Math.abs(mx-o.x)<o.w*.42?.42:1;if(want===1)for(const [sx,sy] of low3)if(sy<o.z&&o.y-sy-20<o.h*.92&&Math.abs(sx-o.x)<o.w*.4){want='house work stall mark'.includes(o.name)?.8:.55;break}if(im.alpha!==want){const a=im.alpha+(want-im.alpha)*Math.min(1,delta/110);im.setAlpha(Math.abs(a-want)<.02?want:a);busy=true}}}
  return busy?2:spin?1:0}
+ // ---- żywa mapa: płynąca woda, dym z kominów, świetliki; wszystko liczone z zegara, bez pamięci stanu ----
+ const SWAY={oak:.013,fruit:.013,birch:.02,pine:.011,palm:.028,bush:.026,dead:.008,shroom:.01};
+ const wet3=D3?cells.flatMap((c,p)=>c==='r'||c==='w'?[p]:[]):[],smoke3=!D3||cave?[]:D3.objs.flatMap(o=>(o.name==='work'?[[51,-140]]:o.name==='mark'&&k===4?[[2,-114,1.7]]:o.name!=='house'?[]:k===0?[[44,-138]]:k===3?[[43,-135]]:k===4?[[[37,-138],[-41,-112]],[[-39,-126]],[[41,-122]]][o.v]:[]).map(([x,y,z=1])=>({x:o.x+x,y:o.y+y,z,d:o.z+.6})));
+ const LIVE={};
+ const hash3=n=>{const q=Math.sin(n*127.1+31.7)*43758.5453;return q-Math.floor(q)};
+ function livePool(kind){if(!LIVE[kind]){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ if(kind==='wave'){g.strokeStyle='#fff';g.lineCap='round';g.lineWidth=5;g.beginPath();g.moveTo(6,26);g.quadraticCurveTo(20,17,32,26);g.quadraticCurveTo(44,35,58,26);g.stroke();g.lineWidth=3.5;g.beginPath();g.moveTo(20,43);g.quadraticCurveTo(29,37,38,43);g.stroke()}
+ else if(kind==='star'){g.fillStyle='#fff';g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?5:31;g.lineTo(32+Math.sin(a)*q,32-Math.cos(a)*q)}g.fill()}
+ else{const hard=kind==='puff',a=g.createRadialGradient(32,32,hard?6:1,32,32,31);a.addColorStop(0,'#fff');a.addColorStop(hard?.6:.16,hard?'#ffffffcc':'#ffffffee');a.addColorStop(hard?1:.4,hard?'#ffffff00':'#ffffff44');if(!hard)a.addColorStop(1,'#ffffff00');g.fillStyle=a;g.fillRect(0,0,64,64)}
+ if(!PH.scene.textures.exists('zy'+kind))PH.scene.textures.addImage('zy'+kind,c);LIVE[kind]={list:[],n:0}}return LIVE[kind]}
+ function livePic(kind,x,y,size,alpha,tint,depth,rot=0,wide=1){const q=livePool(kind);let im=q.list[q.n++];if(!im){im=PH.scene.add.image(0,0,'zy'+kind);if(kind==='glow'||kind==='star')im.setBlendMode('ADD');q.list.push(im)}
+ im.setVisible(true).setPosition(x,y).setDisplaySize(size*wide,size).setAlpha(alpha).setTint(tint).setDepth(depth).setRotation(rot)}
+ function alive(now){if(!D3||!PH.cur||CALM)return false;for(const q of Object.values(LIVE))q.n=0;const l=-PH.cur[0],t=-PH.cur[1],r=l+VW0,b=t+VH0,tint=k===4?0xfff3a0:k===6?0xe6d8ff:0xf2ffff;
+ for(const p of wet3){const x=X(p)*size,y=Y(p)*size;if(x<l-size||x>r||y<t-size||y>b)continue;const h=hash3(p),u=(now/(2600+h*1500)+h)%1,flow=cells[p]==='r';livePic('wave',x+27+(hash3(p+.5)-.5)*20+(flow?0:(u-.5)*16),y+(flow?u*58:14+h*26),19+h*9,Math.sin(u*Math.PI)*.62,tint,-1e6+2)}
+ for(const [n,s] of smoke3.entries())if(s.x>l-60&&s.x<r+60&&s.y>t-20&&s.y<b+120)for(let j=0;j<5;j++){const u=(now/4200+j/5+hash3(n))%1;livePic('puff',s.x+u*u*26+Math.sin(u*6+j)*4,s.y-u*66*s.z,(13+u*30)*s.z,.85*(1-u)*Math.min(1,u*7),k===4?0x8f8088:0xe9e6e6,s.d)}
+ if(!cave&&(k===1||NIGHT.on))for(let i=0;i<(NIGHT.on?22:14);i++){const w=VW0+120,h=VH0+120,x=l-60+(((hash3(i)*w-l)%w)+w)%w+Math.sin(now/1900+i*2)*22,y=t-60+(((hash3(i+.3)*h-t)%h)+h)%h+Math.sin(now/1400+i*3)*16,a=.5+.5*Math.sin(now/(620+hash3(i+.7)*500)+i);livePic('glow',x,y,NIGHT.on?34:38,.15+.85*a*a,k===1?[0x9dffe0,0xfff08a][i%2]:0xffef7a,FXD-9)}
+ let any=false;for(const q of Object.values(LIVE)){any=any||q.n>0;for(let i=q.n;i<q.list.length;i++)q.list[i].setVisible(false)}return any}
  // ---- klatka: płynny ruch postaci + kamera przyklejona do pupila ----
  let meEnt=null;
  function frame(delta){if(!PH.cam||dead)return;let busy=false,idleAnim=false;const now14=performance.now();
@@ -1195,7 +1213,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  x=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,x));y=T<=vh?(vh-T)/2:Math.min(0,Math.max(vh-T,y));
  const d=PH.dpr;x=Math.round(x*d)/d;y=Math.round(y*d)/d;
  if(!PH.cur||PH.cur[0]!==x||PH.cur[1]!==y){PH.cur=[x,y];PH.cam.setScroll(-x,-y);land.style.transform='translate3d('+x+'px,'+y+'px,0)';busy=true}
- chunks(false);const bd=bodies(now14,delta);if(bd===2)busy=true;else if(bd)idleAnim=true;
+ chunks(false);const bd=bodies(now14,delta);if(bd===2)busy=true;else if(bd)idleAnim=true;if(PH.base&&alive(now14))idleAnim=true;
  const clock14=PH.scene.time,work14=PH.scene.tweens.getTweens().length||clock14._active?.length||clock14._pendingInsertion?.length;
  if(chBusy||(!PH.zz&&(busy||work14)))PH.idle=0;
  else if(++PH.idle>4)try{PH.game.loop.sleep();clearTimeout(PH.nap);

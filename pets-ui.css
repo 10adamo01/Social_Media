@@ -395,3 +395,16 @@ body.reading9 #zoo .fold9{display:flex!important;align-items:center;justify-cont
 }
 @media(forced-colors:active){#zoo #petTabs button::before{background:ButtonText}#zoo button[aria-pressed=true]{outline:3px solid Highlight}}
 @media(max-width:620px){#zoo .beat .caption{font-size:12px}}
+
+/* ===== 8. Gniazda i rozmowy z postaciami ===== */
+#zoo .sprite.nestart18{z-index:5;cursor:pointer}
+#zoo .sprite.nestart18>svg{width:96px;height:96px;margin:-42px 0 0 -21px}
+#zoo .sprite.nestart18 .nest18{bottom:calc(100% + 46px)}
+#zoo .npc18{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+#zoo .npc18>span{flex:0 0 64px;height:74px;display:grid;place-items:center;border:1px solid var(--ui-line2);border-radius:var(--ui-r2);background:var(--ui-card)}
+#zoo .npc18 svg{width:54px;height:62px}
+#zoo .npc18 p{margin:0;color:var(--ui-muted);font-size:var(--ui-f3)}#zoo .npc18 p::first-letter{text-transform:uppercase}
+#zoo .track18 .go18{width:100%;min-height:32px;margin-top:4px;padding:3px 10px;font-size:var(--ui-f2)}
+@media (max-width:760px),(max-height:520px){#zoo .track18 .go18{min-height:44px}#zoo .quest9:not(.qopen) .track18 .go18{display:none}}
+#zoo .screen9:not(:has(.raid14:not([hidden]))) .target9{top:var(--qb,190px)!important}
+@media (max-height:520px) and (orientation:landscape){#zoo .npc18{display:none}#zoo .talk10 p{margin-block:4px}}

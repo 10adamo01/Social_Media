@@ -872,3 +872,5 @@ body:has(.screen9):not(.reading9),:where(body:has(.screen9):not(.reading9)) :whe
 }
 @media(max-height:520px){#zoo .folk26{top:calc(102px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right))}#zoo .folkl26{max-height:calc(100dvh - 215px)}}
 @media(min-width:761px) and (min-height:521px){#zoo .folk26.side{top:64px;right:256px}#zoo .folk26.side .folkl26{max-height:min(300px,calc(100dvh - 260px))}}
+/* sprzęt powyżej poziomu pupila */
+#zoo .item13.far27{opacity:1}#zoo .item13.far27>:not(.eqd13){opacity:.62}#zoo .item13.far27 img{filter:grayscale(.7)}#zoo .item13.far27 .eqd13{white-space:nowrap;background:#2a1c10;color:#ffe2a8}

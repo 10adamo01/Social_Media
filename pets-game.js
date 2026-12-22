@@ -1731,7 +1731,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  ['.compass9','Skrzynie na mapie','Podejdź do pomarańczowej kropki, żeby zebrać sprzęt. W każdym świecie są cztery skrzynie. Każda odnawia się po 30 minutach.'],
  ['.quest9','Misje mieszkańców','W każdym świecie mieszkają trzy osoby z misjami. Szukaj znaku „!” nad postacią. Bieżącą misję widać w ramce zadania, a „Wskazówka” powie, w którą stronę iść. Resztę znajdź samodzielnie.'],
  ['.compass9','Gniazda potworów','Duży czerwony punkt to gniazdo. Pokonaj czterech strażników, potem zniszcz gniazdo. Zawsze zostawia przedmiot, rudę i więcej Z Coins.'],
- ['[data-tab="sprzet"]','Ubierz pupila','Otwórz Ekwipunek i wybierz część Sprzęt. Porównaj statystyki i załóż najlepsze przedmioty. Zbędny sprzęt możesz rozłożyć na rudę do ulepszeń. W zakładce Skrzynki kupisz kolejne przedmioty za ZC. Lepsze skrzynki otwierają się na 10., 25., 45. i 65. poziomie pupila.'],
+ ['[data-tab="sprzet"]','Ubierz pupila','Otwórz Ekwipunek i wybierz część Sprzęt. Porównaj statystyki i załóż najlepsze przedmioty. Rzadkie rzeczy pupil nosi od 10. poziomu, epickie od 25., legendarne od 45., a mityczne od 65. Zbędny sprzęt możesz rozłożyć na rudę do ulepszeń. W zakładce Skrzynki kupisz kolejne przedmioty za ZC. Lepsze skrzynki otwierają się na 10., 25., 45. i 65. poziomie pupila.'],
  ['[data-tab="jobs"]','Zacznij od zbierania','W Profesjach wybierz łowisko, kopalnię, las lub zioła. Użyj „Prowadź na miejsce”. Możesz rozwijać wszystkie siedem profesji na jednym koncie.'],
  ['[data-tab="jobs"]','Ryby i kryształy','Wędkarstwo • dotknij ryby i przytrzymuj zwijanie z przerwami, by utrzymać wskaźnik w zielonym polu. Górnictwo • klikaj podświetlone bloki obok kilofa i szukaj kryształów.'],
  ['[data-tab="jobs"]','Drewno i zioła','Drwal • uderz po stronie bez gałęzi, gdy znacznik przechodzi przez zielone pole. Dziesięć trafień kończy rundę. Zielarstwo • przytrzymaj roślinę ze wzoru i puść w zielonej strefie.'],
@@ -2363,7 +2363,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  if(ore<cost||cr&&(craft<needLv||haveCr<cr))card.append(el('small','Brakuje: '+[ore<cost&&(cost-ore)+' szt. rudy',cr&&haveCr<cr&&(cr-haveCr)+' szt. kryształów',cr&&craft<needLv&&(needLv-craft)+' poz. Rzemiosła'].filter(Boolean).join(', ')+'.','warn14'))}
  if(lv<15)card.append(el('div',labels[slot(n)]+'  '+value(n)+' → '+(value(n)+1)+'   ·   +12 mocy'+(wear?'':' po założeniu')));
  card.append(forge);
- if(!wear)card.append(btn('Załóż za darmo',()=>send('equip')));
+ if(!wear){const on=btn(canWear(n)?'Załóż za darmo':'🔒 Od '+wearLv(n)+'. poziomu pupila',()=>send('equip'));on.disabled=!canWear(n);card.append(on)}
  const melt=btn(count>1?'Rozłóż kopię · +'+gain+' rudy':'Ostatnia sztuka chroniona',()=>{
  const confirm=btn('Potwierdź rozłożenie · '+count+' → '+(count-1)+' szt.',()=>send('salvage'),'confirm11');
  melt.replaceWith(confirm);confirm.after(btn('Anuluj',draw))
@@ -2788,13 +2788,15 @@ async function quest(op,choice=0,target=''){
  recap=null;
  offset=data.clock-Date.now()/1000;home=data;selected=idx(home.active);if(!['equip','remove','best_set'].includes(op)||!softRender())render();
  msg.textContent=op==='start'?'':'Zestaw zapisany.'
- }catch(e){msg.textContent=({limit:'Dzienny limit 40 walk z bossem. Wróć jutro.',missions:'Najpierw ukończ misje mieszkańców.',supplies:'Najpierw spakuj zapasy na wyprawę.',rest:'Pupil jeszcze odpoczywa po walce.',locked:'Najpierw pokonaj wcześniejszego bossa.'})[e.message]||'Odśwież stronę i sprawdź stan konta.';return e.message||'x'}
+ }catch(e){msg.textContent=({limit:'Dzienny limit 40 walk z bossem. Wróć jutro.',level:'Ten pupil ma za niski poziom na ten sprzęt.',missions:'Najpierw ukończ misje mieszkańców.',supplies:'Najpierw spakuj zapasy na wyprawę.',rest:'Pupil jeszcze odpoczywa po walce.',locked:'Najpierw pokonaj wcześniejszego bossa.'})[e.message]||'Odśwież stronę i sprawdź stan konta.';return e.message||'x'}
  finally{busy=root.inert=false}
 }
 let eqFilter=-1;
 function emptyCard(ico,title,text,cta,run){const c=el('div','','empty13');c.append(el('span',ico,'eico13'),el('h3',title),el('p',text));if(cta)c.append(btn(cta,run,'primary'));return c}
+// od którego poziomu pupil nosi daną rzadkość (te same liczby w bazie: nova_internal.pet_gear_lvl); założony sprzęt zostaje
+const wearLv=n=>[1,1,10,25,45,65][tier(n)],canWear=n=>level(home.pets[home.active]?.xp||0)>=wearLv(n);
 function suggest(g,gear){
- const by=slots.map((_,k)=>Object.keys(g.bag||{}).map(Number).filter(n=>g.bag[n]>0&&slot(n)===k).sort((a,b)=>value(b)-value(a)||Number(b===gear[k])-Number(a===gear[k])));
+ const by=slots.map((_,k)=>Object.keys(g.bag||{}).map(Number).filter(n=>g.bag[n]>0&&slot(n)===k&&(canWear(n)||gear[k]===n)).sort((a,b)=>value(b)-value(a)||Number(b===gear[k])-Number(a===gear[k])));
  const score=a=>{const m=setOf(a).mult;return a.reduce((s,n)=>s+Math.round(value(n)*m),0)};
  let top=by.map((_,k)=>gear[k]??null),points=score(top);
  for(let family=0;family<5;family++){
@@ -2858,7 +2860,7 @@ function drawGear(bag,g,gear){
  const tabs=el('div','','tabs13');[[-1,'Wszystko','🎒'],...slots.map((s,k)=>[k,s,icons[k]])].forEach(([k,n,ic])=>{const b=btn(ic+' '+n,()=>{eqFilter=k;bag.replaceChildren();drawEq(bag,g,gear)},'tab13');b.setAttribute('aria-pressed',String(eqFilter===k));tabs.append(b)});bag.append(tabs);
  const items=Object.entries(g.bag||{}).map(([id,c])=>[+id,c]).filter(([id,c])=>c>0&&(eqFilter<0||slot(id)===eqFilter)).sort((x,y)=>tier(y[0])-tier(x[0])||value(y[0])-value(x[0]));
  if(!items.length){bag.append(emptyCard('🎒',eqFilter<0?'Plecak jest pusty':'Brak: '+slots[eqFilter],'Sprzęt zdobywasz na polowaniach, w gniazdach i w skrzynkach wyposażenia.','Otwórz skrzynki',()=>openPanel('skrzynki')));return}
- const grid=el('div','','inv13');items.forEach(([id,c])=>{const on=gear[slot(id)]===id,b=btn('',()=>{if(!on)quest('equip',id)},'item13'+(on?' on':'')+(id===freshGear?' fresh25':''));b.style.setProperty('--q',inks[tier(id)]);b.append(gearIcon(id,64),el('small',ranks[tier(id)]),el('b',item(id).split(' · ')[0]),el('span','+'+value(id)+' '+labels[slot(id)]+(bonus(id)?' [+'+bonus(id)+']':'')));if(c>1)b.append(el('i','×'+c,'cnt13'));if(on)b.append(el('i','Założony','eqd13'));b.disabled=on;b.title=on?'Założony':'Załóż';grid.append(b)});bag.append(grid)
+ const grid=el('div','','inv13');items.forEach(([id,c])=>{const on=gear[slot(id)]===id,far=!on&&!canWear(id),b=btn('',()=>{if(!on&&!far)quest('equip',id)},'item13'+(on?' on':'')+(far?' far27':'')+(id===freshGear?' fresh25':''));b.style.setProperty('--q',inks[tier(id)]);b.append(gearIcon(id,64),el('small',ranks[tier(id)]),el('b',item(id).split(' · ')[0]),el('span','+'+value(id)+' '+labels[slot(id)]+(bonus(id)?' [+'+bonus(id)+']':'')));if(c>1)b.append(el('i','×'+c,'cnt13'));if(on)b.append(el('i','Założony','eqd13'));if(far)b.append(el('i','🔒 poz. '+wearLv(id),'eqd13'));b.disabled=on||far;b.title=on?'Założony':far?'Ten pupil założy to od '+wearLv(id)+'. poziomu':'Załóż';grid.append(b)});bag.append(grid)
 }
 let starterSeen=false;
 function starter(force){
@@ -2896,8 +2898,8 @@ async function act(action,pet_name=null){
   if((await sb.auth.getSession()).data.session?.user.id!==user.id)throw Error('session');
   if(action==='switch'||action==='adopt')await spoils.wait();
   const {data,error}=await sb.rpc('pet_home',{action,species:speciesId,pet_name});if(error)throw error;
-  home={...home,...data};selected=species.findIndex(x=>x[0]===home.active);if(!['feed','play','rename'].includes(action)||!softRender())render();
-  msg.textContent=({feed:'Smacznego! +15 XP',play:'Udana zabawa! +15 XP',rename:'Imię zapisane.',switch:'Aktywny pupil zmieniony.',adopt:'Pupil dołączył do kolekcji!'})[action];
+  const wore=Object.keys(home.game?.gear||{}).length;home={...home,...data};if(data.gear&&home.game)home.game={...home.game,gear:data.gear};const off=data.gear&&home.game?wore-Object.keys(data.gear).length:0;selected=species.findIndex(x=>x[0]===home.active);if(!['feed','play','rename'].includes(action)||!softRender())render();
+  msg.textContent=({feed:'Smacznego! +15 XP',play:'Udana zabawa! +15 XP',rename:'Imię zapisane.',switch:'Aktywny pupil zmieniony.',adopt:'Pupil dołączył do kolekcji!'})[action]+(off>0?' Zdjęto sprzęt za mocny dla tego poziomu ('+off+' szt.). Leży w Ekwipunku.':'');
   if(['play','feed'].includes(action)){
    const stage=hero.querySelector('.zscene');stage.classList.add(action);stage.append(el('b',action==='play'?'★':'♥','zpop'))
   }

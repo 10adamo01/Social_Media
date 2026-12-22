@@ -2515,6 +2515,9 @@ async function init(){smithItem=null;smithMessage="";reopenSmith=false;recap=nul
 $('zmine').onclick=()=>{filter=filter==='mine'?'all':'mine';if(filter==='mine')selected=species.findIndex(x=>x[0]===home.active);renderCollection()};
 sb?.auth.onAuthStateChange((event,session)=>{if(ready&&!busy&&session?.user.id!==user?.id)setTimeout(init,0)});
 const drawer=$('drawer'),frame=$('storeFrame');
+// skrzynki w ramce: to samo drewno co reszta okien, sama strona sklepu bez zmian
+frame.addEventListener('load',()=>{try{const d=frame.contentDocument;if(!/sklep\.html$/.test(d.location.pathname))return;const s=d.createElement('style');
+ s.textContent=':root,html,body{--text:#fbf8f2!important;--muted:#ddcfb6!important;--dim:#d3ba99!important;--surface:#3e2d20!important;--surface-2:#4f3a2a!important;--line:#ffffff26!important;color:#fbf8f2!important}html{background:#2d1c10!important}body{background:'+getComputedStyle(document.documentElement).getPropertyValue('--wood-planks')+',linear-gradient(#38230f00,#24160b66)!important}.bg-glow,.bg-grid{display:none!important}h1,h2,.pzshop>h2{color:#ffe7b5!important}';d.head.append(s)}catch{}});
 const unlocked=i=>i===0||!!home.game?.boss?.[i-1];
 function worlds(){
  const box=$('worldList');box.replaceChildren();const g=home.game||{};

@@ -1413,6 +1413,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  // w ruchu bez zaokrąglania do pikseli (na zwykłym monitorze dawało to drganie); po zatrzymaniu wracamy na równy piksel, żeby obraz był ostry
  const d=PH.dpr;if(!pc||!going){x=Math.round(x*d)/d;y=Math.round(y*d)/d}
  if(!PH.cur||PH.cur[0]!==x||PH.cur[1]!==y){PH.cur=[x,y];PH.cam.setScroll(-x,-y);land.style.transform='translate3d('+x+'px,'+y+'px,0)';busy=true}
+ if(going&&!paused()&&now14-glideAt>(pc?7:30)){glideAt=now14;map(false,true)}
  chunks(false);const bd=bodies(now14,delta);if(bd===2)busy=true;else if(bd)idleAnim=true;if(PH.base&&alive(now14))idleAnim=true;
  const clock14=PH.scene.time,work14=PH.scene.tweens.getTweens().length||clock14._active?.length||clock14._pendingInsertion?.length;
  if(chBusy||(!PH.zz&&(busy||work14||pc&&idleAnim)))PH.idle=0;
@@ -1799,20 +1800,22 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  for(const n of ['pointerup','pointercancel','lostpointercapture'])mini.addEventListener(n,e=>fing.delete(e.pointerId));
  // przy dużym przybliżeniu podmieniamy podkład na ostrzejszy, raz na świat
  function sharp25(){if(sharp||!D3)return;sharp=true;D3.mini(N*32,H*32).then(c=>{if(!dead){MV.img=c;map(true)}}).catch(()=>{})}
- function map(force){const t=Date.now();if(!force&&pos===mapPos&&t<mapAt)return;mapAt=t+250;mapPos=pos;
+ // glide: w ruchu odświeżamy minimapę razem z klatkami gry, a odkrywanie pól i pomiar szerokości tylko po wejściu na nowe pole
+ let miniW=204,glideAt=0;
+ function map(force,glide){const t=Date.now(),moved=pos!==mapPos;if(!force&&!glide&&!moved&&t<mapAt)return;mapAt=t+250;mapPos=pos;if(!glide||moved)miniW=mini.clientWidth||204;
 const big=BIG(),span=cave?N:big?N:30,tall=cave?H:span,px0=big?Math.min(16,Math.floor(976/N)):Math.floor(432/span),W2=span*px0,H2=tall*px0;
  // przybliżenie: płótno ma stały rozmiar, zmienia się tylko wycinek świata
  const Z=zoomOf(),w=span/Z,h=tall/Z,px=px0*Z;
  if(mini.width!==W2||mini.height!==H2){mini.width=W2;mini.height=H2}
  const fx=meEnt?ux/size:X(pos)+.5,fy=meEnt?uy/size:Y(pos)+.5,[vx,vy]=big&&pan25||[fx,fy];MV.w=w;MV.h=h;MV.x=Math.max(0,Math.min(N-w,vx-w/2));MV.y=Math.max(0,Math.min(H-h,vy-h/2));
  if(big&&pan25)pan25=[MV.x+w/2,MV.y+h/2];if(big&&Z>1.7)sharp25();
- const R0=cave?7:9;for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=X(pos)+a,y=Y(pos)+b;if(Math.abs(a)+Math.abs(b)>R0||x<0||y<0||x>=N||y>=H)continue;const p=id(x,y);if(!seen.has(p)){seen.add(p);fogC.clearRect(x,y,1,1);seenT||=setTimeout(seenSave,1200)}}
+ const R0=cave?7:9;if(moved||force)for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=X(pos)+a,y=Y(pos)+b;if(Math.abs(a)+Math.abs(b)>R0||x<0||y<0||x>=N||y>=H)continue;const p=id(x,y);if(!seen.has(p)){seen.add(p);fogC.clearRect(x,y,1,1);seenT||=setTimeout(seenSave,1200)}}
  const at=(x,y)=>[(x-MV.x)*px,(y-MV.y)*px];
  const [ox,oy]=at(0,0),base=MV.img||terrain();ctx.imageSmoothingEnabled=true;ctx.fillStyle='#0a1a24';ctx.fillRect(0,0,W2,H2);ctx.drawImage(base,ox,oy,N*px,H*px);ctx.drawImage(fog,ox,oy,N*px,H*px);
  // kadr widoczny na ekranie
  if(!cave&&PH.cur){const [a,b]=at(-PH.cur[0]/size,-PH.cur[1]/size);ctx.strokeStyle='#ffffff66';ctx.lineWidth=2;ctx.strokeRect(a,b,VW0/size*px,VH0/size*px)}
  // znaczniki; ważne cele spoza kadru trzymają się krawędzi
- const tiny=small()&&!big,u=W2/(mini.clientWidth||204)*(big?.62:tiny?.42:.56);
+ const tiny=small()&&!big,u=W2/miniW*(big?.62:tiny?.42:.56);
  dots24.length=0;
  function mark(p,c,r,icon,keep,name){let [x,y]=at(X(p)+.5,Y(p)+.5);const m=r*u+3,out=x<0||y<0||x>W2||y>H2;if(out&&!keep)return;x=Math.max(m,Math.min(W2-m,x));y=Math.max(m,Math.min(H2-m,y));if(out)ctx.globalAlpha=.85;
  ctx.beginPath();ctx.arc(x,y,r*u,0,7);ctx.fillStyle=icon?'#0b1a2d':c;ctx.fill();ctx.lineWidth=(icon?3.5:2)*u;ctx.strokeStyle=icon?c:'#0b1a2dcc';ctx.stroke();if(name)dots24.push({x,y,r:r*u,p,name});

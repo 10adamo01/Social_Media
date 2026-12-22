@@ -197,6 +197,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     .rs-confirm input{padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.4);font:inherit;letter-spacing:.1em;text-transform:uppercase;max-width:160px}
     .rs-btns{display:flex;gap:8px;flex-wrap:wrap}
     .rs-status{margin:10px 0 0;min-height:1.2em}
+    .dp-form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.dp-form[hidden]{display:none}.dp-form label{display:grid;gap:6px;flex:1 1 200px;min-width:0;font-weight:600;font-size:14px}.dp-form select{width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.4);font:inherit;font-size:16px;color:inherit;background:var(--surface-2,#1c1c21)}.dp-form .btn,#dp-lista .btn{min-height:44px}#dp-lista{margin-top:10px}
 </style>
 </head>
 <body>
@@ -507,6 +508,17 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 <p class="rs-info">Dotyczy tylko Twojego konta. Każdą rzecz resetujesz osobno, pozostałe zostają bez zmian – np. reset Activity Points nie zabiera Z Coins. <strong>Resetu nie da się cofnąć.</strong></p>
                 <div id="rs-list" class="rs-list">Ładowanie…</div>
                 <p id="rs-status" class="rs-status" role="status" aria-live="polite"></p>
+            </section>
+            <section id="daj-pupila" class="hud panel wide" aria-labelledby="dp-title">
+                <h2 id="dp-title" class="panel-title">Zawlox Pets – przydziel pupila graczowi</h2>
+                <p class="rs-info">Gracz dostaje pupila od razu, bez spełniania wymagań. Pupil startuje z poziomem równym 80% najsilniejszego pupila gracza. Gracz zobaczy go po odświeżeniu gry. Zabrać można tylko pupila przydzielonego tutaj.</p>
+                <form id="dp-form" class="dp-form" hidden>
+                    <label>Gracz<select id="dp-gracz" required></select></label>
+                    <label>Pupil<select id="dp-pupil" required></select></label>
+                    <button type="submit" class="btn btn-primary">Przydziel</button>
+                </form>
+                <p id="dp-status" class="rs-status" role="status" aria-live="polite">Ładowanie…</p>
+                <div id="dp-lista" class="rs-list"></div>
             </section>
             <section id="reset-pets" class="hud panel wide" aria-labelledby="rp-title">
                 <h2 id="rp-title" class="panel-title">Zawlox Pets – zerowanie gry dla wszystkich</h2>
@@ -1218,7 +1230,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             $('doladuj').onclick=()=>rewardPerson({user_id:user.id,name:'Twoje konto',self:true});
             $('settings').hidden = false;
             if(location.hash==='#doladuj')$('doladuj').click();
-            await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord(), loadReset(), loadResetPets(), loadLive()]);
+            await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord(), loadReset(), loadResetPets(), loadGifts(), loadLive()]);
             if(location.hash==='#nagrody') $('nagrody').scrollIntoView();
         }
 
@@ -1293,6 +1305,47 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 };
                 inp.focus();
             };
+        }
+        // przydzielanie pupili graczom (właściciel; baza też to sprawdza)
+        const DP_ERR = { ma: 'Ten gracz ma już tego pupila.', gracz: 'Nie ma już takiego gracza. Odśwież stronę.', nie_dar: 'Tego pupila gracz zdobył sam, więc nie można go zabrać.', walka: 'Gracz walczy teraz tym pupilem z bossem. Spróbuj za chwilę.', ostatni: 'To jedyny pupil gracza, który już nim grał, więc nie można go zabrać.' };
+        let gifts = null, giftBusy = false;
+        async function giftCall(args, ok) {
+            if (giftBusy) return; giftBusy = true;
+            document.querySelectorAll('#daj-pupila button').forEach(b => { b.disabled = true; });
+            $('dp-status').textContent = 'Zapisuję…';
+            const { data, error } = await sb.rpc('owner_pets', args);
+            giftBusy = false; if (!error) gifts = data;
+            renderGifts(); $('dp-status').textContent = error ? DP_ERR[error.message] || 'Nie udało się zapisać (' + error.message + ').' : ok;
+        }
+        function renderGiftPets() {
+            const who = gifts.gracze.find(g => g.id === $('dp-gracz').value), was = $('dp-pupil').value;
+            $('dp-pupil').replaceChildren(...gifts.pupile.map(([id, name]) => { const o = new Option(name + (who?.pets[id] ? ' – już ma' : ''), id); o.disabled = !!who?.pets[id]; return o; }));
+            const free = gifts.pupile.filter(([id]) => !who?.pets[id]).map(([id]) => id);
+            $('dp-pupil').value = free.includes(was) ? was : free[0] || '';
+            $('dp-form').querySelector('button').disabled = !free.length;
+        }
+        function renderGifts() {
+            if (!gifts) return;
+            const was = $('dp-gracz').value, names = Object.fromEntries(gifts.pupile);
+            $('dp-gracz').replaceChildren(...gifts.gracze.map(g => new Option(g.nick + ' · pupile: ' + Object.keys(g.pets).length, g.id)));
+            if (gifts.gracze.some(g => g.id === was)) $('dp-gracz').value = was;
+            $('dp-form').hidden = !gifts.gracze.length; renderGiftPets();
+            $('dp-lista').replaceChildren(...gifts.gracze.flatMap(g => Object.entries(g.pets).filter(([, p]) => p.dar).map(([id, p]) => {
+                const row = document.createElement('div'), txt = document.createElement('div'), a = document.createElement('strong'), v = document.createElement('small'), b = document.createElement('button');
+                row.className = 'rs-row'; txt.className = 'rs-txt'; a.textContent = g.nick + ' – ' + (names[id] || id); v.textContent = 'Przydzielony przez Ciebie · poziom ' + p.lvl + (p.name && p.name !== names[id] ? ' · imię: ' + p.name : '');
+                b.type = 'button'; b.className = 'btn btn-danger'; b.textContent = 'Zabierz'; let armed = 0;
+                b.onclick = () => { if (armed) { clearTimeout(armed); giftCall({ p_cmd: 'zabierz', p_user: g.id, p_pet: id }, 'Zabrano: ' + (names[id] || id) + ' – ' + g.nick + '.'); return; }
+                    b.textContent = 'Na pewno zabrać?'; armed = setTimeout(() => { armed = 0; b.textContent = 'Zabierz'; }, 4000); };
+                txt.append(a, v); row.append(txt, b); return row;
+            })));
+        }
+        async function loadGifts() {
+            const { data, error } = await sb.rpc('owner_pets');
+            if (error) { $('dp-status').textContent = 'Przydzielanie nie jest jeszcze włączone w bazie.'; return; }
+            gifts = data; $('dp-status').textContent = data.gracze.length ? '' : 'Nie ma jeszcze żadnych graczy.'; renderGifts();
+            $('dp-gracz').onchange = renderGiftPets;
+            $('dp-form').onsubmit = e => { e.preventDefault(); const g = $('dp-gracz'), p = $('dp-pupil'), nick = gifts.gracze.find(x => x.id === g.value)?.nick, pet = Object.fromEntries(gifts.pupile)[p.value];
+                if (g.value && p.value) giftCall({ p_cmd: 'daj', p_user: g.value, p_pet: p.value }, 'Gotowe. ' + nick + ' ma nowego pupila: ' + pet + '.'); };
         }
         async function loadReset() {
             const { data, error } = await sb.rpc('owner_reset', { p_what: 'podglad' });

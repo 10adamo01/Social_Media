@@ -932,11 +932,16 @@ if(!cave){
  const with3=!!(window.ZP3&&window.Phaser&&(cave?window.ZP3.caves:window.ZP3.worlds.includes(k)));
  // warsztat i stragan stoją przy swoich punktach, po zewnętrznej stronie placu
  const stalls3=with3&&!cave?[['work',CX-6],['stall',CX+6]].map(([name,x])=>{for(const d of [-1,0,1]){const p=id(x+d,CY+2);blocked.add(p);cells[p]='H'}for(const b of [3,4])for(let d=-2;d<=2;d++){const p=id(x+d,CY+b);if('tsx'.includes(cells[p])){blocked.delete(p);cells[p]='g'}}return{name,x:x*54+27,y:(CY+2)*54+44}}):[];
+ // krąg bossa rajdu: osobne miejsce na południowy wschód od placu, ze ścieżką
+ const ring3=with3&&!cave?[CX+5,CY+7]:null;
+ if(ring3){const [rx,ry]=ring3,open=(x,y,c)=>{const p=id(x,y);if(c||'tsxc'.includes(cells[p])){blocked.delete(p);cells[p]=c||'g'}};
+ for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<6)open(rx+a,ry+b,'a');for(let y=CY+3;y<ry-1;y++)open(rx-2,y,'l');for(const b of [3,4])for(let a=-2;a<=2;a++)open(rx+a,ry+b);
+ for(let i=spots.length-1;i>=0;i--)if(dist(spots[i],id(rx,ry))<=4)spots.splice(i,1)}
  // przed postaciami i miejscami pracy nie rosną drzewa, żeby ich nie zasłaniać
  if(with3&&!cave)for(const o of places)if(o.type==='npc'||o.type==='work')for(let b=1;b<=2;b++)for(let d=-1;d<=1;d++){const p=id(o.x+d,o.y+b);if(cells[p]&&'tsx'.includes(cells[p])){blocked.delete(p);cells[p]='g'}}
  const D3=with3?window.ZP3.build(cave?{N,H,cells,theme:8+k,seed:9001+k*37+caveFloor*131,zones:[],lanterns:[7,19].flatMap(x=>[10,12].map(y=>[x*54+27,y*54+30])),exit:[13*54+27,17*54+30],relic:[13*54+27,157]}
  :{N,H,cells,theme:k,seed:7001+k*37,zones:Array.from({length:N*H},(_,p)=>zoneOf(X(p),Y(p))),
- houses:[9,13,17].map((x,i)=>({v:i,x:(x+DX)*54+27,y:538+DY*54})),stalls:stalls3,lanterns:[[7,10],[19,10],[10,13],[16,13]].map(([x,y])=>[(x+DX)*54+27,(y+DY)*54+30]),
+ houses:[9,13,17].map((x,i)=>({v:i,x:(x+DX)*54+27,y:538+DY*54})),stalls:stalls3,arena:[ring3[0]*54+27,ring3[1]*54+27,134,112],props:[['pillar',0,ring3[0]*54-88,ring3[1]*54-70],['pillar',1,ring3[0]*54+142,ring3[1]*54-70]],lanterns:[...[[7,10],[19,10],[10,13],[16,13]].map(([x,y])=>[(x+DX)*54+27,(y+DY)*54+30]),[ring3[0]*54-104,ring3[1]*54+116],[ring3[0]*54+158,ring3[1]*54+116]],
  signs:signs3,gate:[729+DX*54,269+DY*54],mill:[729+DX*54,876+DY*54,id(13+DX,15+DY)]}):null;
 if(D3)view.classList.add('d3');
 const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+'px';
@@ -1176,7 +1181,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  // wspólny boss (rajd) – jeden dziennie, wspólne HP w bazie, widoczny w każdym świecie obok osady
  const raid={p:null,node:null,st:null,auto:false,next:0,poll:0,busy:false,panel:null};
  if(!cave&&sb&&user&&!guest){
- const want=[id(CX,CY+6),id(CX+1,CY+6),id(CX-1,CY+6),id(CX,CY+7),id(CX+2,CY+6),id(CX-2,CY+6),id(CX,CY+5)];
+ const want=[...(ring3?[id(...ring3)]:[]),id(CX,CY+6),id(CX+1,CY+6),id(CX-1,CY+6),id(CX,CY+7),id(CX+2,CY+6),id(CX-2,CY+6),id(CX,CY+5)];
  raid.p=want.find(p=>!blocked.has(p)&&!places.some(s=>s.p===p)&&!mobs.some(m=>m.p===p))??null;
  if(raid.p!=null){
  raid.node=actor(raid.p,'<svg viewBox="0 0 120 120" stroke="#140d1f" stroke-width="4" stroke-linejoin="round"><path d="M14 96Q8 50 34 34L22 10l26 16Q60 18 72 26L98 10 86 36Q112 52 106 96Q60 116 14 96Z" fill="#7b3b8f"/><path d="M30 92Q60 104 90 92L84 70Q60 80 36 70Z" fill="#c86bd8"/><circle cx="44" cy="54" r="9" fill="#ffd34d"/><circle cx="76" cy="54" r="9" fill="#ffd34d"/><circle cx="44" cy="55" r="3.5" fill="#140d1f" stroke="none"/><circle cx="76" cy="55" r="3.5" fill="#140d1f" stroke="none"/><path d="M46 76l6 7 8-7 8 7 6-7" fill="#fff"/></svg>','raidboss14');

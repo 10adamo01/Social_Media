@@ -466,3 +466,8 @@ body.reading9 #zoo .fold9{display:flex!important;align-items:center;justify-cont
 }
 #zoo .d3 .pin10.low20{margin-top:30px}
 #zoo .d3 .pin10 span{width:62px;height:71px}#zoo .d3 .pin10 .mark18{bottom:calc(100% + 70px)}#zoo .d3 .npc18 svg{image-rendering:auto}
+/* telefon: panel rajdu w miejscu okienka misji, żeby nie zasłaniał bossa */
+@media(max-width:760px) and (orientation:portrait){
+ #zoo .screen9:has(.raid14:not([hidden])) .quest9{visibility:hidden}
+ #zoo .raid14{top:calc(78px + var(--ui-top))!important;padding:8px 12px;gap:5px}#zoo .raid14 .rname14{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#zoo .raid14 .rtop14{display:none}
+}

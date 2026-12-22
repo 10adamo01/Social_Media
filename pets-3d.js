@@ -249,7 +249,7 @@ function build(o){
  const n1=noise(seed%9973+1,4,4),n2=noise(seed%9973+9,16,3);
  const field=(test,passes=2)=>{let a=new Float32Array(FW*FH);for(let y=0;y<FH;y++)for(let x=0;x<FW;x++)a[y*FW+x]=test(cell(x>>2,y>>2))?1:0;
   for(let p=0;p<passes;p++){const b=new Float32Array(FW*FH);for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){let s=0;for(let d=-1;d<=1;d++)s+=a[y*FW+Math.max(0,Math.min(FW-1,x+d))];b[y*FW+x]=s/3}for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){let s=0;for(let d=-1;d<=1;d++)s+=b[Math.max(0,Math.min(FH-1,y+d))*FW+x];a[y*FW+x]=s/3}}return a};
- const road=field(c=>c==='l'||c==='p'||c==='b'||c==='H',3),wet=field(c=>c==='r'||c==='w'||c==='b',3),town=field(c=>c==='p'||c==='H',2),wood=field(c=>c==='t'||c==='e',9);
+ const road=field(c=>c==='l'||c==='a'||c==='p'||c==='b'||c==='H',3),wet=field(c=>c==='r'||c==='w'||c==='b',3),town=field(c=>c==='p'||c==='H',2),wood=field(c=>c==='t'||c==='e',9);
  const get=(f,x,y)=>{x=x*Q/S-.5;y=y*Q/S-.5;x=x<0?0:x>FW-1.001?FW-1.001:x;y=y<0?0:y>FH-1.001?FH-1.001:y;const a=x|0,b=y|0,u=x-a,v=y-b,i=b*FW+a,p=f[i],q=f[i+1],r=f[i+FW],s=f[i+FW+1];return p+(q-p)*u+(r-p+(p-q-r+s)*u)*v};
  const C={g0:hex(B.g[0]),g1:hex(B.g[1]),g2:hex(B.g[2]),wood:hex(B.g[3]),r0:hex(B.r[0]),r1:hex(B.r[1]),w0:hex(B.w[0]),w1:hex(B.w[1]),w2:hex(B.w[2]),bank:hex(B.bank[0]),bank2:hex(B.bank[1]),sand:hex(B.sand),town:hex(B.town),foam:hex(B.foam),rip:hex(B.rip),wall:hex(B.rock[2]),face:hex(B.rock[1])};
  const wall=B.cave?field(c=>c==='e',1):null,wallAt=(x,y)=>get(wall,x+wob(x+11,y)*20,y+wob(y+5,x)*14)-.5;
@@ -297,6 +297,7 @@ function build(o){
  for(const h of o.houses||[])put('house',h.v,h.x,h.y);
  for(const l of o.lanterns||[])put('lantern',0,l[0],l[1]);
  for(const l of o.signs||[])put('sign',0,l[0],l[1]);
+ for(const [name,v,x,y,sc] of o.props||[])put(name,v,x,y,sc||1);
  for(const l of o.stalls||[])put(l.name,0,l.x,l.y);
  if(o.gate)put('cave',0,o.gate[0],o.gate[1]);
  if(o.exit)put('ring',0,o.exit[0],o.exit[1],1,{z:-1e5,tall:false});
@@ -325,11 +326,18 @@ function build(o){
    if(B.floe&&(t==='w'||t==='r')&&r()<.4){const px=u+12+r()*30,py=v+16+r()*24,z=7+r()*7;if(wetAt(px,py)>.12){const pt=Array.from({length:7},(_,i)=>[px+Math.cos(i*.9)*z*(.8+r()*.4),py+Math.sin(i*.9)*z*.6*(.8+r()*.4)]);poly(c,pt.map(([a,b])=>[a,b+3]),'#5f9cc0',null);poly(c,pt,'#f4fbff','#8fc0da',1.5)}}
    if(t==='w'&&B.lily){const k=r();if(k<.3){const [px,py]=rand();if(wetAt(px,py)>.2){shade(c,px+2,py+3,13,7,.3);c.beginPath();c.ellipse(px,py,11,7,0,.35,TAU-.1);c.lineTo(px,py);c.closePath();c.fillStyle='#57b25a';c.fill();c.strokeStyle='#2d7a48';c.lineWidth=1.6;c.stroke();if(k<.13){for(let j=0;j<6;j++)oval(c,px-2+Math.cos(j)*3.4,py-3+Math.sin(j)*2.4,3.4,2,j%2?'#ffd3e6':'#ff9dc6',j);oval(c,px-2,py-4,1.8,1.5,'#ffe27a')}}}}
    if(B.reed&&(t==='w'||t==='r')&&r()<.75)for(let i=0;i<6;i++){const [px,py]=rand(),w=wetAt(px,py);if(w>-.02&&w<.1&&wetAt(px,py-16)>0){c.strokeStyle=i%2?'#3a7d45':'#7db34f';c.lineWidth=2.2;for(const q of [-3,0,3]){c.beginPath();c.moveTo(px+q,py);c.quadraticCurveTo(px+q,py-9,px+q*1.8,py-17-Math.abs(q));c.stroke()}if(i%3===0){c.strokeStyle='#7a4a30';c.lineWidth=4;c.beginPath();c.moveTo(px,py-15);c.lineTo(px,py-21);c.stroke()}}}}
+  if(o.arena)arena(c,o.arena,x0,y0,x1,y1);
   // mosty: łączymy sąsiednie pola w jeden pomost
   for(let y=d;y<=e;y++)for(let x=Math.max(0,a-3);x<=b;x++)if(cell(x,y)==='b'&&cell(x-1,y)!=='b'){let q=x;while(cell(q+1,y)==='b')q++;bridge(c,x*S-13,(q+1)*S+13,y*S)}
   for(const q of objs){const k=castOf[q.name];if(!k||q.x+150<x0||q.x-90>x1||q.y+50<y0||q.y-50>y1)continue;const z=q.w/BOX[q.name][0];shade(c,q.x+k[0]*z,q.y+k[1]*z,k[2]*z,k[3]*z,k[4]);shade(c,q.x+2,q.y-1,Math.min(26,k[2]*.45)*z,8*z,.4)}
   if(B.cave)for(const l of objs){if(l.name!=='crystal'&&l.name!=='shroom'||l.x+100<x0||l.x-100>x1||l.y+80<y0||l.y-80>y1)continue;c.save();c.globalCompositeOperation='screen';c.translate(l.x,l.y-6);c.scale(l.w/88,.6*l.w/88);c.fillStyle=rad(c,0,0,86,B.ore[1]+'66',B.ore[1]+'26',B.ore[1]+'00');c.fillRect(-86,-86,172,172);c.restore()}
   for(const l of o.lanterns||[]){if(l[0]+90<x0||l[0]-90>x1||l[1]+70<y0||l[1]-70>y1)continue;c.save();c.globalCompositeOperation='soft-light';c.translate(l[0],l[1]-8);c.scale(1,.62);c.fillStyle=rad(c,0,0,84,'#ffd873','#ffb84a88','#ffb84a00');c.fillRect(-84,-84,168,168);c.restore()}}
+ // kamienny krąg do walki: płyty ułożone w pierścienie i znak krainy pośrodku
+ function arena(c,[x,y,rx,ry],x0,y0,x1,y1){if(x+rx+30<x0||x-rx-30>x1||y+ry+40<y0||y-ry-30>y1)return;
+  const r=rng(77+(o.theme||0)),at=(a,t)=>[x+Math.cos(a)*rx*t,y+Math.sin(a)*ry*t];shade(c,x+5,y+12,rx*1.12,ry*1.14,.5);oval(c,x,y+9,rx,ry,B.cob[2]);oval(c,x,y,rx,ry,B.cob[2]);
+  for(const [t0,t1,n] of [[.8,.98,30],[.58,.775,22],[.36,.555,14]]){const off=r();for(let i=0;i<n;i++){const a=(i+off)/n*TAU,b=(i+.94+off)/n*TAU,p=[];for(let j=0;j<=4;j++)p.push(at(a+(b-a)*j/4,t1));for(let j=4;j>=0;j--)p.push(at(a+(b-a)*j/4,t0));const m=mix(B.cob[0],B.cob[1],r()*.9);poly(c,p,m,mix(m,'#101828',.35),1.6);poly(c,p.slice(0,5).concat([at(b,t1-.03),at(a,t1-.03)]),Math.sin((a+b)/2)<0?'#ffffff33':'#0a142426',null)}}
+  oval(c,x,y,rx*.34,ry*.34,mix(B.cob[0],B.cob[1],.7));c.strokeStyle=B.ore[1]+'cc';c.lineWidth=3.5;c.beginPath();c.ellipse(x,y,rx*.29,ry*.29,0,0,TAU);c.stroke();
+  c.beginPath();for(let i=0;i<16;i++){const q=at(i*Math.PI/8-Math.PI/2,i%2?.09:i%4?.17:.25);i?c.lineTo(...q):c.moveTo(...q)}c.closePath();c.fillStyle=B.ore[1];c.fill();c.strokeStyle=B.ore[2];c.lineWidth=2;c.stroke();oval(c,x,y,rx*.05,ry*.05,B.ore[0])}
  function bridge(c,a,b,y){const top=y+6,bot=y+48,n=Math.max(3,Math.round((b-a)/11)),w=(b-a)/n,arch=x=>-9*Math.sin((x-a)/(b-a)*Math.PI);
   c.save();c.beginPath();c.moveTo(a,bot+4);c.quadraticCurveTo((a+b)/2,bot-4,b,bot+4);c.lineTo(b,bot+16);c.quadraticCurveTo((a+b)/2,bot+10,a,bot+16);c.fillStyle='#0b2b3a66';c.fill();
   for(let i=0;i<n;i++){const x=a+i*w,h=arch(x+w/2),k=(i*37%10)/10;c.beginPath();c.roundRect(x+.6,top+h,w-1.2,bot-top+5,2.5);c.fillStyle=lin(c,x,0,x+w,0,mix('#e0ab70','#c98d56',k),mix('#b57a49','#a56b40',k));c.fill();c.strokeStyle='#5d3a2a';c.lineWidth=1.8;c.stroke();c.fillStyle='#5d3a2a';c.fillRect(x+w/2-1,top+h+5,2,2);c.fillRect(x+w/2-1,bot+h-4,2,2)}

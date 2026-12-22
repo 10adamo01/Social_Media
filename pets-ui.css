@@ -744,8 +744,8 @@ body.reading9{background:var(--wood-planks),radial-gradient(ellipse at 50% 0,#4a
 /* telefon: dalsza kamera i brak przypadkowego powiększania */
 body:has(.screen9):not(.reading9),:where(body:has(.screen9):not(.reading9)) :where(*){touch-action:pan-x pan-y}
 @media(max-width:760px),(max-height:520px){
- #zoo .screen9 .wildmap{width:calc(100%/.82);height:calc(100%/.82);transform:scale(.82);transform-origin:0 0}
- #zoo .wildmap :is(.pin10,.tag12,.rtag14,.nest18 b,.trace19>b){font-size:14px}#zoo .wildmap .local10{font-size:15px}
+ #zoo .screen9 .wildmap{width:calc(100%/.66);height:calc(100%/.66);transform:scale(.66);transform-origin:0 0}
+ #zoo .wildmap :is(.pin10,.tag12,.rtag14,.nest18 b,.trace19>b){font-size:16px}#zoo .wildmap .local10{font-size:17px}
 }
 
 /* przybliżanie minimapy */

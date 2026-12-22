@@ -1356,7 +1356,8 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  (D3?D3.paint(x-1,y-1,w+2,h+2,pw,ph).then(cv=>{if(!dead&&!c.gone&&!PH.scene.textures.exists(key))PH.scene.textures.addImage(key,cv)}):svgTex(chunkSvg(cx,cy,pw,ph,(x-1)+' '+(y-1)+' '+(w+2)+' '+(h+2)),key,pw,ph)).then(()=>{if(c.gone||dead){try{PH.scene?.textures.remove(key)}catch{}return}c.img=PH.scene.add.image(x-1,y-1,key).setOrigin(0).setDisplaySize(w+2,h+2).setDepth(-1e6+1);wake()}).catch(()=>{CHK.delete(key)}).finally(()=>{chBusy--;if(!dead)chunks(true)})}}
  let VW0=0,VH0=0;
  if(window.Phaser){try{
- const dpr=Math.min(2,window.devicePixelRatio||1)*cz(),W=N*size,Hh=H*size,low=Math.min(.5,(M?2400:4096)/Math.max(W,Hh));PH.dpr=dpr;PH.ras=Math.min(dpr,2);PH.idx=()=>{const m=mapIndex();return m.fail?'fail':m.bins.map(b=>b.join('').length)};PH.tag=Date.now().toString(36);
+ // mapy nie ma jeszcze na stronie, więc jej skalę na telefonie (0.66 w pets-ui.css) podajemy tu wprost
+ const zoom0=view.isConnected?cz():matchMedia('(max-width:760px),(max-height:520px)').matches?.66:1,dpr=Math.min(zoom0<1?2.3:2,window.devicePixelRatio||1)*zoom0,W=N*size,Hh=H*size,low=Math.min(.5,(M?2400:4096)/Math.max(W,Hh));PH.dpr=dpr;PH.ras=Math.min(dpr,2);PH.idx=()=>{const m=mapIndex();return m.fail?'fail':m.bins.map(b=>b.join('').length)};PH.tag=Date.now().toString(36);
  land.classList.add('phaser14');VW0=view.clientWidth||360;VH0=view.clientHeight||640;
  PH.game=new Phaser.Game({type:(/[?&]render=canvas/.test(location.search)?Phaser.CANVAS:Phaser.AUTO),parent:stage,transparent:true,antialias:true,powerPreference:matchMedia('(pointer:coarse)').matches?'default':'high-performance',banner:false,audio:{noAudio:true},
  scale:{mode:Phaser.Scale.NONE,width:Math.max(1,Math.round(VW0*dpr)),height:Math.max(1,Math.round(VH0*dpr)),zoom:1/dpr},
@@ -1864,7 +1865,7 @@ const big=BIG(),span=cave?N:big?N:30,tall=cave||big?H:span,px0=big?Math.min(16,M
  function hurt(strength){
  if(!enemy||enemy.hp<=0)return;
  const critical=Math.random()<critP(crit),d=Math.round(blow(atk,lv)*(.92+Math.random()*.16)*strength*((home.game?.work?.buff?.[9]||0)>now()?1.25:1)*(critical?1.8:1));
- enemy.hp=Math.max(0,enemy.hp-d);hp.value=enemy.hp;pop(enemy.node,(critical?'✦ ':'')+'−'+d,critical?'#ffe370':'#fff',critical?'crit14':'dmg14');sfx(critical?'crit':'hit');land.__act?.(enemy.node,'h');enemy.node.firstElementChild?.animate([{filter:'brightness(2.6)',transform:'translateX(-5px)'},{filter:'brightness(1.4)',transform:'translateX(5px)'},{filter:'none',transform:'none'}],critical?260:170);if(critical&&!CALM)view.animate([{transform:'translate(3px,-2px)'},{transform:'translate(-3px,2px)'},{transform:'none'}],160);
+ enemy.hp=Math.max(0,enemy.hp-d);hp.value=enemy.hp;pop(enemy.node,(critical?'✦ ':'')+'−'+d,critical?'#ffe370':'#fff',critical?'crit14':'dmg14');sfx(critical?'crit':'hit');land.__act?.(enemy.node,'h');enemy.node.firstElementChild?.animate([{filter:'brightness(2.6)',transform:'translateX(-5px)'},{filter:'brightness(1.4)',transform:'translateX(5px)'},{filter:'none',transform:'none'}],critical?260:170);if(critical&&!CALM){/* na telefonie mapa jest pomniejszona przez transform, więc drgnięcie dokładamy do niego */const q=getComputedStyle(view).transform,z=q==='none'?'':' '+q;view.animate(['3px,-2px','-3px,2px','0px,0px'].map(t=>({transform:'translate('+t+')'+z})),160)}
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)me.firstElementChild.animate([{transform:'translate(0)'},{transform:'translate('+(X(enemy.p)-X(pos))*18+'px,'+(Y(enemy.p)-Y(pos))*18+'px) rotate(12deg)'},{transform:'none'}],260)
  }
  function cast(i){

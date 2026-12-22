@@ -462,7 +462,7 @@ body.reading9 #zoo .fold9{display:flex!important;align-items:center;justify-cont
 @media(max-width:760px),(max-height:520px){#zoo .compass9:not(.big) .zoom20{display:none}#zoo .compass9.big .zoom20{width:44px;height:44px}}
 @media(min-width:761px) and (min-height:521px){
  #zoo .compass9.big{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:70;padding:14px;box-shadow:0 0 0 100vmax #140d08b8}
- #zoo .compass9.big .mini9{width:min(80vw,calc(100dvh - 150px),720px)}
+ #zoo .compass9.big .mini9{margin:0 auto;width:min(80vw,calc((100dvh - 170px)*var(--ar,1)),760px)}
  #zoo .compass9.big .legend14{display:flex!important;max-width:min(80vw,calc(100dvh - 150px),720px);font-size:13px}
  #zoo:has(.compass9.big) #petTabs{visibility:hidden}
 }

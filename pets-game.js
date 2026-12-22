@@ -1384,7 +1384,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  return busy?2:spin?1:0}
  // ---- żywa mapa: płynąca woda, dym z kominów, świetliki i błysk sprzętu; wszystko liczone z zegara, bez pamięci stanu ----
  const SWAY={oak:.013,fruit:.013,birch:.02,pine:.011,palm:.028,bush:.026,dead:.008,shroom:.01};
- const wet3=D3?cells.flatMap((c,p)=>c==='r'||c==='w'?[p]:[]):[],smoke3=!D3||cave?[]:D3.objs.flatMap(o=>(o.name==='work'?[[51,-140]]:o.name==='mark'&&k===4?[[2,-114,1.7]]:o.name!=='house'?[]:k===0?[[44,-138]]:k===3?[[43,-135]]:k===4?[[[37,-138],[-41,-112]],[[-39,-126]],[[41,-122]]][o.v]:[]).map(([x,y,z=1])=>({x:o.x+x,y:o.y+y,z,d:o.z+.6})));
+ const wet3=D3?cells.flatMap((c,p)=>c==='r'||c==='w'?[p]:[]):[],smoke3=!D3||cave?[]:D3.objs.flatMap(o=>(o.name==='work'?[[51,-140]]:o.name==='mark'&&k===4?[[2,-114,1.7]]:o.name!=='house'?[]:k===0?[[44,-138]]:k===3?[[43,-135]]:k===4?[[[37,-138],[-41,-112]],[[-39,-126]],[[41,-122]]][o.v%3]:[]).map(([x,y,z=1])=>({x:o.x+x*(o.v>2?.86:1),y:o.y+y*(o.v>2?.86:1),z,d:o.z+.6})));
  const GEAR3=[[-23,-34],[23,-28],[0,-24],[8,-7],[0,-38],[-16,-16]],LIVE={};
  const hash3=n=>{const q=Math.sin(n*127.1+31.7)*43758.5453;return q-Math.floor(q)};
  function livePool(kind){if(!LIVE[kind]){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
@@ -1841,7 +1841,7 @@ const big=BIG(),span=cave?N:big?N:30,tall=cave||big?H:span,px0=big?Math.min(16,M
  const [mx,my]=at(fx,fy);ctx.fillStyle='#7af2dc55';ctx.beginPath();ctx.arc(mx,my,15*u,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.strokeStyle='#0b1a2d';ctx.lineWidth=3*u;ctx.beginPath();ctx.arc(mx,my,8*u,0,7);ctx.fill();ctx.stroke()
  }
  // podkład minimapy: od razu proste barwy terenu, a po chwili malowana miniatura
- const MV={x:0,y:0,w:N,h:H,img:null},fog=el('canvas');fog.width=N;fog.height=H;const fogC=fog.getContext('2d');fogC.fillStyle='#0a1a24';fogC.fillRect(0,0,N,H);seenLoad();
+ const MV={x:0,y:0,w:N,h:H,img:null},fog=el('canvas');fog.width=N;fog.height=H;const fogC=fog.getContext('2d');fogC.fillStyle='#0a1a24';fogC.fillRect(0,0,N,H);mini.style.setProperty('--ar',(N/H).toFixed(3));seenLoad();
  let flat=null;function terrain(){if(flat)return flat;flat=el('canvas');flat.width=N;flat.height=H;const c=flat.getContext('2d'),ink={g:ground,l:road,p:road,H:roof,h:shadow,r:water,w:water,b:'#bf8852',v:'#0c1c26',t:crown,s:'#8d8a96',x:ore,c:'#b9b4c0',e:shadow};for(let p=0;p<N*H;p++){c.fillStyle=ink[cells[p]]||ground;c.fillRect(X(p),Y(p),1,1)}return flat}
  if(D3)setTimeout(()=>{if(!dead)D3.mini(N*16,H*16).then(c=>{if(!dead&&!sharp){MV.img=c;map(true)}}).catch(()=>{})},900);
  let tap=0,direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,keys=new Map(),pending=false,ambushAt=0;

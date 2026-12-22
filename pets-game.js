@@ -165,15 +165,55 @@ const canAdopt=i=>!home.pets[species[i][0]]&&(home.active?home.total>=threshold(
 function el(tag,txt='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
 function setT(e,t){if(e&&e.textContent!==t)e.textContent=t}function setH(e,h){if(e&&e.hidden!==h)e.hidden=h}
 function btn(txt,run,cls=''){let b=el('button',txt,cls);b.type='button';b.onclick=run;return b}
-// dźwięki gry – syntezowane w przeglądarce, wyłącznik zapamiętany w localStorage
+// dźwięki gry – miękkie, drewniane i strunowe, składane w przeglądarce; wyłącznik zapamiętany w localStorage
 const sound={on:(()=>{try{return localStorage.getItem('zpSound')!=='0'}catch{return true}})(),ctx:null};
-function sfx(kind){if(!sound.on)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=sound.ctx||(sound.ctx=new C());if(a.state==='suspended')a.resume();
- const t=a.currentTime,out=a.createGain();out.gain.value=.16;out.connect(a.destination);
- const tone=(f,st,d,type='square',v=1,f2)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+d);g.gain.setValueAtTime(.0001,t+st);g.gain.exponentialRampToValueAtTime(v,t+st+.01);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g);g.connect(out);o.start(t+st);o.stop(t+st+d+.02)};
- const noise=(st,d,v=.6)=>{const b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const n=a.createBufferSource(),g=a.createGain();n.buffer=b;g.gain.value=v;n.connect(g);g.connect(out);n.start(t+st)};
- ({hit:()=>{noise(0,.07,.5);tone(220,0,.08,'square',.5,110)},crit:()=>{noise(0,.1,.7);tone(660,0,.12,'sawtooth',.6,220);tone(990,.05,.1,'square',.4)},hurt:()=>tone(160,0,.16,'sawtooth',.6,70),
- coin:()=>{tone(988,0,.07,'square',.5);tone(1319,.07,.14,'square',.5)},chest:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.18,'triangle',.7)),
- level:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.22,'square',.45)),pop:()=>tone(700,0,.08,'sine',.6,1100),win:()=>[523,784,1047].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.6)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,i*.14,.3,'triangle',.5)),boss:()=>{tone(90,0,.5,'sawtooth',.7,60);noise(0,.3,.4)}})[kind]?.()}catch{}}
+// instrumenty; at to chwila startu w sekundach zegara dźwięku
+function band(a,at){
+ if(!a.__bus){
+ const main=a.createGain(),soft=a.createDynamicsCompressor(),echo=a.createConvolver(),wet=a.createGain(),n=Math.floor(a.sampleRate*1.3),ir=a.createBuffer(2,n,a.sampleRate);
+ // krótki pogłos jak na leśnej polanie
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*.35;d[i]=y*Math.pow(1-i/n,3.2)}}
+ echo.buffer=ir;wet.gain.value=.5;main.gain.value=.42;soft.threshold.value=-16;soft.ratio.value=4;soft.attack.value=.004;soft.release.value=.16;
+ main.connect(soft);main.connect(echo);echo.connect(wet);wet.connect(soft);soft.connect(a.destination);
+ const hiss=a.createBuffer(1,a.sampleRate,a.sampleRate),h=hiss.getChannelData(0);for(let i=0;i<h.length;i++)h[i]=Math.random()*2-1;a.__bus={main,hiss}}
+ const {main,hiss}=a.__bus,t=at,R=.97+Math.random()*.06;
+ const env=(st,d,v,up=.004)=>{const g=a.createGain();g.gain.setValueAtTime(.0001,t+st);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+st+up);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);g.connect(main);return g};
+ const osc=(f,st,d,v,type='sine',f2,up,cut)=>{const o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+d*.7);let to=env(st,d,v,up);if(cut){const q=a.createBiquadFilter();q.type='lowpass';q.frequency.value=cut;q.connect(to);to=q}o.connect(to);o.start(t+st);o.stop(t+st+d+.03)};
+ const air=(st,d,v,f1,f2=f1,q=.8,type='bandpass',up=.01)=>{const n=a.createBufferSource(),b=a.createBiquadFilter();n.buffer=hiss;n.loop=true;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f1,t+st);b.frequency.exponentialRampToValueAtTime(f2,t+st+d);n.connect(b);b.connect(env(st,d,v,up));n.start(t+st,Math.random()*.8);n.stop(t+st+d+.03)};
+ return {R,osc,air,
+ // kalimba: ciepły dźwięk z krótkim metalicznym początkiem
+ kal:(f,st=0,v=.5,d=.75)=>{osc(f,st,d,v);osc(f*2.01,st,d*.4,v*.22);osc(f*5.4,st,.07,v*.14)},
+ // harfa: delikatna struna
+ harp:(f,st=0,v=.4,d=1)=>{osc(f,st,d,v,'triangle',0,.006,f*3.2);osc(f*2,st,d*.45,v*.2)},
+ bell:(f,st=0,v=.25,d=1.1)=>{osc(f,st,d,v);osc(f*2.76,st,d*.5,v*.35);osc(f*5.2,st,d*.22,v*.14)},
+ wood:(f,st=0,v=.7)=>{osc(f*1.7,st,.11,v,'sine',f,.002);air(st,.035,v*.5,f*4,f*3,1.2,'bandpass',.002)},
+ drum:(f,st=0,v=1,d=.34)=>{osc(f*2.1,st,d,v,'sine',f,.003);air(st,.06,v*.35,420,160,.7,'lowpass',.002)},
+ horn:(f,st=0,v=.3,d=.9)=>{osc(f,st,d,v,'sawtooth',0,.12,f*3);osc(f*1.005,st,d,v*.7,'sawtooth',0,.14,f*2.4)}}
+}
+const TUNES={
+ hit:b=>{b.air(0,.11,.5,2600*b.R,700,.9);b.drum(92*b.R,.03,.85,.2);b.wood(240*b.R,.035,.35)},
+ crit:b=>{b.air(0,.13,.6,3400,600,.8);b.drum(70*b.R,.035,1,.32);b.wood(190*b.R,.04,.5);[1175,1568,2349].forEach((f,i)=>b.bell(f,.06+i*.045,.13,.6))},
+ hurt:b=>{b.drum(78*b.R,0,.8,.22);b.osc(330*b.R,.015,.2,.3,'triangle',185,.01,900)},
+ coin:b=>{b.bell(1319,0,.3,.45);b.bell(1976,.07,.28,.7);b.wood(620,0,.16)},
+ chest:b=>{b.wood(170,0,.6);b.air(.02,.2,.16,380,950,6);[392,494,587,784,988,1175].forEach((f,i)=>b.harp(f,.13+i*.055,.32,1));b.bell(2349,.5,.1,1)},
+ level:b=>{[392,494,587,784].forEach((f,i)=>b.kal(f,i*.095,.42,.8));[784,988,1175].forEach(f=>b.harp(f,.4,.24,1.5));b.osc(196,.38,1.3,.24,'triangle',0,.12,600);b.bell(1568,.46,.12,1.3)},
+ pop:b=>b.osc(430*b.R,0,.11,.5,'sine',860,.006),
+ win:b=>{[[523,0],[659,.13],[784,.26],[1047,.44]].forEach(([f,s])=>{b.kal(f,s,.45,.9);b.harp(f/2,s,.24,.9)});[523,659,784].forEach(f=>b.harp(f,.62,.22,1.7));b.drum(98,.44,.5,.4);b.bell(2093,.62,.12,1.4)},
+ lose:b=>{[[440,0],[392,.19],[330,.38],[262,.6]].forEach(([f,s])=>b.kal(f,s,.38,1));b.osc(131,.55,1.2,.26,'triangle',0,.15,500)},
+ boss:b=>{b.drum(52,0,1,.5);b.drum(52,.24,.75,.5);b.horn(98,.08,.26,1.3);b.horn(147,.3,.2,1.1);b.air(0,.9,.2,140,70,.6,'lowpass',.08)}
+};
+// minigierki: łowienie, kopanie, rąbanie, zielarstwo, mikstury, gotowanie, kucie
+const CRAFT=[
+ (b,f)=>{b.osc(f*1.1,0,.13,.42,'sine',f*2,.006);b.osc(f*1.9,.07,.1,.2,'sine',f*2.8,.006)},
+ (b,f)=>{b.wood(f*1.2,0,.5);b.bell(f*3,.01,.12,.4)},
+ (b,f)=>{b.wood(f*.6,0,.8);b.drum(110*b.R,0,.4,.14)},
+ (b,f)=>{b.air(0,.07,.18,3200,1800,1.4);b.harp(f*1.5,.01,.34,.6)},
+ (b,f)=>{b.osc(f,0,.12,.36,'sine',f*1.7,.006);b.bell(f*2.5,.05,.09,.5)},
+ (b,f)=>{b.air(0,.12,.2,5200,3000,.8);b.kal(f*1.3,.01,.32,.4)},
+ (b,f)=>{b.bell(f*1.8,0,.26,.5);b.drum(130*b.R,0,.45,.12)}
+];
+function play(make){if(!sound.on)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=sound.ctx||(sound.ctx=new C());if(a.state==='suspended')a.resume();make(band(a,a.currentTime+.005))}catch{}}
+let sfxAt={};function sfx(kind){const t=performance.now();if(t-(sfxAt[kind]||-99)<45)return;sfxAt[kind]=t;if(TUNES[kind])play(TUNES[kind])}
 
 function renderCollection(){
  const i=selected,[id,title,suggest,,gate,story]=species[i],pet=home.pets[id],active=id===home.active,x=pet?.xp||0,l=level(x),missing=threshold(i)-home.total;
@@ -375,7 +415,7 @@ let last=0,t=0,frame,closed=false,hidden=false,pre=first?6.5:3.2,beat=4,ending=0
 let phase=-1,part=0,intro=0,left=0,partPlus=0;
 const rand=n=>Math.floor(Math.random()*n),cap=x=>Math.min(100,Math.max(0,x)),q=()=>Math.min(1,t/LIMIT),text=(str,x,y,size=16,color='#fff')=>{c.font='bold '+size+'px system-ui';c.fillStyle=color;c.textAlign='center';c.fillText(str,x,y)},box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)},disc=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,Math.max(0,r),0,Math.PI*2);c.fill()};
 const active=()=>!closed&&!hidden&&pre<=0&&!ending&&intro<=0;
-function tone(ok,f){if(!sound.on)return;try{const a=sound.ctx||(sound.ctx=new (window.AudioContext||window.webkitAudioContext)()),o=a.createOscillator(),g=a.createGain();o.frequency.value=f||(ok?300+s*40+Math.min(combo,10)*45:104);o.type=['sine','triangle','triangle','sine','sine','triangle','triangle'][s];g.gain.value=.055;g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.18);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.19)}catch{}}
+function tone(ok,f){play(ok?b=>CRAFT[s](b,f||300+s*18+[0,33,75,150,204,300][Math.min(combo,10)%6]):b=>{b.drum(f||84,0,.6,.2);b.osc(210,.02,.16,.2,'triangle',130,.01,600)})}
 function buzz(p){if(touch&&!calm)try{navigator.vibrate?.(p)}catch{}}
 function float(str,a,b,color){floats.push({str,a:Math.min(340,Math.max(60,a)),b:Math.min(160,Math.max(44,b)),color,at:t});if(floats.length>4)floats.shift()}
 function setTip(v){tip=v;info.textContent=v;noteEnd=0;info.classList.remove('bad17')}

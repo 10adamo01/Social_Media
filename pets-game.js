@@ -18,12 +18,12 @@ const species=[
 const boxes=['Leśny gaj','Lodowa grań','Mgławica'],prices=[250,600,1100],tones=['#77ebaa','#83dfff','#e297ff'],extras=[["mech","Leśny kot",0,"#83de96"],["paproc","Lis paproci",3,"#40b997"],["gaj","Strażnik gaju",6,"#aadb45"],["szron","Śnieżny królik",2,"#acddff"],["zefir","Wilk polarny",9,"#689dfb"],["zorza","Feniks zorzy",7,"#77f9ed"],["pyl","Gwiezdny duszek",8,"#da9cff"],["kometa","Smok komety",6,"#9659ff"],["kosmos","Kosmiczny lis",3,"#ff77bf"]];
 const extraLore=['Chodzi po gałęziach, które ledwo udźwigną ptaka.','Zostawia za sobą ślad z młodych paproci.','Drzewa pochylają się, kiedy przechodzi.','Zamraża kałuże dla czystej zabawy.','Wyje tylko wtedy, gdy na niebie jest zorza.','Jego pióra zmieniają kolor co godzinę.','Zbiera pył z gasnących gwiazd do słoika.','Ląduje rzadko i zawsze z hukiem.','Sypia zwinięty wokół małej planety.'];
 extras.forEach(([id,name,base,c],k)=>species.push([id,name,name,c,0,extraLore[k]]));
-extras.push(['ember','Lis żaru',3,'#ec633d'],['mokka','Miś kawowy',4,'#c38958'],['luna','Księżycowy królik',2,'#ad8edf'],['jade','Jadeitowy pies',1,'#52dabc'],['onyx','Wilk onyksu',9,'#505478'],['storm','Smok burzy',6,'#4289df'],['sun','Słoneczny feniks',7,'#ffc450'],['void','Widmo otchłani',8,'#7437ab'],['time','Smok czasu',10,'#45eacc'],['prism','Lis pryzmatu',3,'#fa52c5']);
-['Podgrzewa łapami zimną kawę.','Pachnie poranną kawą i nigdy się nie spieszy.','Najwyżej skacze podczas pełni.','Znajduje zgubione rzeczy, zanim ktoś zauważy brak.','W ciemności widać tylko jego oczy.','Przed każdą burzą kicha iskrami.','Wstaje pierwszy i budzi całą okolicę.','Przechodzi przez ściany, ale puka z grzeczności.','Pamięta wszystko, co dopiero się wydarzy.','Każde jego futerko świeci innym kolorem.'].forEach((t,k)=>{const [id,n,,c]=extras[9+k];species.push([id,n,n,c,0,t])});
-const order=[0,1,2,3,4,5,12,13,15,21,22,23,24,6,8,16,17,25,7,9,14,18,26,10,19,20,27,28,29,30,11],grade=n=>n<7?0:n<13?1:n<18?2:n<23?3:n<27?4:n<30?5:6;
+extras.push(['ember','Lis żaru',3,'#ec633d'],['mokka','Miś kawowy',4,'#c38958'],['luna','Księżycowy królik',2,'#ad8edf'],['jade','Jadeitowy pies',1,'#52dabc'],['onyx','Wilk onyksu',9,'#505478'],['storm','Smok burzy',6,'#4289df'],['sun','Słoneczny feniks',7,'#ffc450'],['void','Widmo otchłani',8,'#7437ab'],['time','Smok czasu',10,'#45eacc'],['prism','Lis pryzmatu',3,'#fa52c5'],['ryszard','Szynszyl Ryszard',2,'#a9b5cb']);
+['Podgrzewa łapami zimną kawę.','Pachnie poranną kawą i nigdy się nie spieszy.','Najwyżej skacze podczas pełni.','Znajduje zgubione rzeczy, zanim ktoś zauważy brak.','W ciemności widać tylko jego oczy.','Przed każdą burzą kicha iskrami.','Wstaje pierwszy i budzi całą okolicę.','Przechodzi przez ściany, ale puka z grzeczności.','Pamięta wszystko, co dopiero się wydarzy.','Każde jego futerko świeci innym kolorem.','Kąpie się w gwiezdnym pyle i nikomu nie zdradza, gdzie go trzyma.'].forEach((t,k)=>{const [id,n,,c]=extras[9+k];species.push([id,n,n,c,0,t])});
+const order=[0,1,2,3,4,5,12,13,15,21,22,23,24,6,8,16,17,25,7,9,14,18,26,10,19,20,27,28,29,30,31,11],grade=n=>n<7?0:n<13?1:n<18?2:n<23?3:n<27?4:n<30?5:6;
 const ranks=['Podstawowy','Niepospolity','Rzadki','Epicki','Legendarny','Mityczny','Nie do zdobycia'],inks=['#c5d5e0','#76eba9','#79beff','#c999ff','#ff7887','#ffd064','#8ffffe'];
 // próg XP kolekcji i boss, po którym dołącza gatunek (kolejność jak w order; te same liczby są w bazie: pet_home)
-const petXp=[0,0,0,900,1300,1700,2100,2600,3200,3800,4500,5300,6200,7200,8300,9500,10800,12200,14000,16000,18000,20000,22000,25000,28000,31000,34000,38000,43000,49000,60000],petBoss=n=>n<7?-1:n<13?1:n<18?3:n<23?4:n<27?6:7;
+const petXp=[0,0,0,900,1300,1700,2100,2600,3200,3800,4500,5300,6200,7200,8300,9500,10800,12200,14000,16000,18000,20000,22000,25000,28000,31000,34000,38000,43000,49000,55000,60000],petBoss=n=>n<7?-1:n<13?1:n<18?3:n<23?4:n<27?6:7;
 const rank=i=>grade(order.indexOf(i)),level=x=>Math.min(100,Math.max(1,Math.floor((Math.sqrt(3025+20*x)-45)/10))),EVO=[1,10,25,50,80],forms=['Maluch','Młody','Dorosły','Czempion','Legenda'],evo=x=>EVO.filter(t=>t<=level(x)).length-1;
 // ewolucje: każdy gatunek rośnie w swoim żywiole. [żywioł, jasny kolor, ciemny kolor]; kształt stoi na (0,0) i rośnie w górę
 const EVK={
@@ -37,19 +37,23 @@ const EVK={
  krysztal:['M-9 4L-9 -15 0 -34 9 -15 9 4Z','M0 -32V0M-9 -15L0 -10 9 -15']};
 const EVS={cat:['ogien','#ffd06b','#d9682c'],dog:['pioro','#ffe0a0','#a35f2c'],bunny:['gwiazda','#fff0a8','#9a7be0'],fox:['ogien','#ffe06a','#d63a24'],panda:['lisc','#9be26a','#2f8a52'],penguin:['lod','#d6f6ff','#3f9ad6'],dragon:['ogien','#ffd45e','#e0552c'],phoenix:['pioro','#ffe27a','#e23d3d'],ghost:['cien','#d8ccff','#6b4fd0'],wolf:['gwiazda','#cfe2ff','#3b56b8'],gold:['krysztal','#fff3ae','#d98a12'],avo:['lisc','#d9f07a','#4c8f2e'],
  mech:['lisc','#c8f59a','#2f8f56'],paproc:['lisc','#a8f0c0','#177a5c'],gaj:['lisc','#e6f58a','#5b8f1e'],szron:['lod','#eefcff','#5aa9e6'],zefir:['lod','#dff0ff','#3f74cf'],zorza:['pioro','#c9fff4','#7a5fe0'],pyl:['gwiazda','#ffe0fb','#a55fe0'],kometa:['gwiazda','#ffe27a','#6a35d0'],kosmos:['gwiazda','#ffe0f4','#7a3fc8'],
- ember:['ogien','#ffc24a','#b8281c'],mokka:['pioro','#ffe6c2','#7a4a2a'],luna:['gwiazda','#f3e9ff','#6d50b8'],jade:['krysztal','#c2ffe9','#1f9a7c'],onyx:['cien','#9fb0ff','#23264a'],storm:['burza','#ffef7a','#2f5fd0'],sun:['ogien','#fff2a0','#f08a1c'],void:['cien','#d79bff','#3a1466'],time:['krysztal','#ffe9a0','#1f8fa0'],prism:['krysztal','#a8f6ff','#d63aa8']};
+ ember:['ogien','#ffc24a','#b8281c'],mokka:['pioro','#ffe6c2','#7a4a2a'],luna:['gwiazda','#f3e9ff','#6d50b8'],jade:['krysztal','#c2ffe9','#1f9a7c'],onyx:['cien','#9fb0ff','#23264a'],storm:['burza','#ffef7a','#2f5fd0'],sun:['ogien','#fff2a0','#f08a1c'],void:['cien','#d79bff','#3a1466'],time:['krysztal','#ffe9a0','#1f8fa0'],prism:['krysztal','#a8f6ff','#d63aa8'],ryszard:['pioro','#f4f6ff','#8593b8']};
 function art(i,x=0,skin=null,kit={}){
  if(i>=12){
- const k=i-12,t=Math.floor(k/3)%3,c=tones[t],shape=['M0 10Q-21 -6 8 -19Q17 5 0 10ZM0 10L5 -8','M0 -16L11 0 0 16 -11 0ZM0 -16V16M-11 0H11','M0 -17L5 -5 17 0 5 5 0 17 -5 5 -17 0 -5 -5Z'][t];
+ const k=i-12,t=k===19?2:Math.floor(k/3)%3,c=tones[t],shape=['M0 10Q-21 -6 8 -19Q17 5 0 10ZM0 10L5 -8','M0 -16L11 0 0 16 -11 0ZM0 -16V16M-11 0H11','M0 -17L5 -5 17 0 5 5 0 17 -5 5 -17 0 -5 -5Z'][t];
  return art(extras[k][2],x,i,kit).replace('</svg>', '<g class="zmagic" fill="'+c+'">'+[[24,55],[193,79],[183,174]].map(([a,b],n)=>'<path transform="translate('+a+' '+b+') scale('+(1-n*.21)+')" d="'+shape+'"/>').join('')+'</g></svg>')
  }
  const [id,, ,fur]=species[skin??i],ink='#11192a',cream='#fff0ce',pink='#fb938d',hi=inks[rank(i)],dark='#26334a',a=evo(x);
  const path=(d,c='none',w=3)=>'<path d="'+d+'" fill="'+c+'" stroke-width="'+w+'"/>',o=(cx,cy,rx,ry,c,w=3)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" stroke-width="'+w+'"/>',g=(s,cls='')=>'<g class="'+cls+'">'+s+'</g>',pair=s=>s+'<g transform="translate(220 0) scale(-1 1)">'+s+'</g>';
- const dragon=i===6||i===10,bird=i===5||i===7;
+ const rys=species[skin??i][0]==='ryszard',dragon=i===6||i===10,bird=i===5||i===7;
  let ears='',tail='',face='',crest='',feet='',body='',wings='';
  if([0,3,9].includes(i))ears=path('M52 93 Q39 66 44 31 Q55 27 89 60Z',fur)+path('M55 77L53 45 76 63Z',i===9?'#9aeaff':pink,2);
  if(i===1)ears=path('M75 64Q28 29 24 99Q20 137 50 126L66 91Z','#74442e')+path('M32 102Q31 81 42 70',cream,2);
- if(i===2)ears=o(80,52,19,46,fur)+o(80,49,10,31,pink,0);
+ if(i===2&&!rys)ears=o(80,52,19,46,fur)+o(80,49,10,31,pink,0);
+ // Ryszard: wielkie okrągłe uszy, kita zawinięta w górę, jasny pyszczek i potargana grzywka
+ if(rys){ears=path('M74 84Q36 90 28 56Q25 22 54 20Q86 22 92 62Z',fur)+path('M72 76Q44 79 38 54Q37 32 55 31Q76 34 81 62Z','#f3a9ad',1.5)+path('M48 38Q46 54 58 68M57 36Q57 50 68 63','#0000',1.5);
+ tail=path('M136 188Q160 190 166 172L156 168 167 160 158 151 171 147 165 134 179 135 178 120 191 126 197 113 204 126 215 127 212 139 221 147 213 156 218 167 207 172 208 184 196 186 192 198 180 195 170 205 160 199Q146 204 136 188Z',fur)+path('M184 137L195 132 203 143 200 160 191 175 178 184Q188 164 184 137Z','#7f8ba6',1.5);
+ crest=path('M92 57Q88 44 94 36Q99 42 102 43Q103 31 111 25Q113 36 117 41Q122 36 129 35Q129 48 127 57Z',fur)}
  if(i===4)ears=o(62,70,25,24,dark)+o(61,69,13,13,'#505d74',1);
  if(dragon){
  ears=path('M60 92L30 59 59 62 70 76Z',fur)+path('M65 72Q44 48 61 19Q69 43 90 55Z',cream)+path('M59 40L70 36M61 52L77 46',ink,1.5);
@@ -62,11 +66,13 @@ function art(i,x=0,skin=null,kit={}){
  }
  body=o(110,153,49,44,fur)+'<!--brzuch-->'+o(110,161,30,30,cream,1.5)+'<!--/brzuch-->';
  feet=o(80,187,23,12,bird?'#ffb434':i===4?dark:cream)+path('M73 198L74 192M81 198L81 192',ink,1.5);
+ if(rys)body=path('M110 108Q150 112 162 146L171 153 163 159 168 169 158 173 160 184 148 185Q136 199 110 199Q84 199 72 185L60 184 62 173 52 169 57 159 49 153 58 146Q70 112 110 108Z',fur)+'<!--brzuch-->'+o(110,161,33,32,'#f7f4ee',1.5)+'<!--/brzuch-->';
  let head=path('M44 107C44 69 70 50 110 50S176 69 176 107Q184 152 110 151Q36 152 44 107Z',fur);
  if(i===8){body=path('M44 118Q38 49 112 45Q179 49 176 120Q173 155 195 168Q178 190 152 174Q135 208 108 181Q72 206 62 177Q28 190 25 162Q43 155 44 118Z',fur)+path('M56 93Q61 63 97 59',cream,4);head=feet='';crest=path('M83 47Q78 29 107 17L103 34Q118 25 127 34L116 50',fur)}
  if(i===11){body=path('M110 32Q153 30 163 89C222 229 1 229 57 89Q67 30 110 32Z','#317758')+path('M110 41Q144 41 155 94C208 214 13 214 65 94Q75 41 110 41Z',fur,2)+'<!--brzuch-->'+o(110,156,29,25,'#91452c')+path('M90 154Q95 139 108 139','#ffb16b',3)+'<!--/brzuch-->';crest=path('M109 36Q78 31 77 9Q105 8 109 36Q119 9 143 14Q135 32 109 36Z','#65c683');head=feet=''}
  if([3,5,7,9].includes(i))face=pair(path('M110 101Q94 69 70 92Q61 112 51 115Q62 150 110 149',cream,0));
  if(i===4)face=pair(o(81,106,20,20,dark,0));
+ if(rys)face=pair(path('M110 112Q96 108 82 117Q60 122 57 134Q72 150 110 149Z','#f7f4ee',0)+path('M72 86Q80 80 89 84','#0000',2.5));
  if(i===1)face=o(83,100,26,29,'#905133',0)+o(110,129,29,19,cream,0);
  if(i===0)face=path('M92 54L97 73 103 51M108 51L114 69 121 51M46 107L63 112 46 117M175 107L157 112 175 117','#a85a37',0);
  if(i===9)face+=path('M79 72L101 77 114 60 136 74M106 68L109 60','#719aff',1)+o(101,77,3,3,'white',0);
@@ -84,7 +90,7 @@ function art(i,x=0,skin=null,kit={}){
  const crown=a>=4?path('M87 54L77 25 97 37 110 14 123 37 143 25 133 54Z','#ffc943')+o(110,42,5,5,'#ff6587',1):'';
  const paint=k=>['#ad9476','#4bd9a7','#53aff3','#bd82ff','#ff6854','#ffcb43'][tier(kit[k])],gem=k=>['#7deaff','#ff763d','#cb9bff','#99ffec','#fff496'][kit[k]%5];
  const shine=k=>tier(kit[k])<4?'':'<animate attributeName="opacity" values=".65;1;.65" dur="1.8s" repeatCount="indefinite"/>';
- const w=i===4?1.09:bird?.91:i===8||i===11?1.16:dragon?1.04:1;
+ const w=i===4||rys?1.09:bird?.91:i===8||i===11?1.16:dragon?1.04:1;
  const fit=s=>'<g transform="translate(110 0) scale('+w+' 1) translate(-110 0)">'+s+'</g>';
  const cuirass=kit[2]==null?'':fit(path('M62 145L81 132Q110 151 139 132L158 145 148 178Q110 205 72 178Z',paint(2))+path('M69 150Q110 177 151 150L145 174 110 190 75 174Z','#0a153570',2)+pair(path('M86 147L62 137 48 147 54 160 77 163Z',paint(2),2)+path('M77 170L100 180 94 169Z',gem(2),1))+'<g>'+shine(2)+path('M110 156l11 12-11 13-11-13Z',gem(2),2)+'</g>');
  const shoes=kit[3]==null?'':path(i===8?'M56 172L100 176 91 188 63 187Z':'M60 177Q81 182 99 174L103 193Q95 204 58 198Q48 194 60 177Z',paint(3),2)+path('M61 181L95 183 94 189 60 187Z',gem(3),1);
@@ -193,13 +199,13 @@ function evoCheck(){
 }
 // moc gatunku (klawisz R na mapie, ruch R w pojedynku)
 const PS=[['Ognisty oddech','🔥','Potężny cios ogniem (×3,4).'],['Lodowy pancerz','❄️','Tarcza na 5 s – obrażenia ×0,25.'],['Cień','🌑','Unikasz ataków przez 3 s.'],['Leśne zioła','🌿','Leczy 25% HP teraz i 25% po 2 s.'],['Burza','⚡','Trzy szybkie ciosy błyskawicą.'],['Gwiezdny pył','✨','Cios ×2 i +30 MP.']];
- const PSMAP={dragon:0,ember:0,phoenix:0,sun:0,fox:0,szron:1,zefir:1,penguin:1,panda:1,ghost:2,void:2,onyx:2,luna:2,cat:2,gaj:3,paproc:3,mech:3,avo:3,jade:3,bunny:3,mokka:3,storm:4,wolf:4,time:4,dog:4,kometa:5,kosmos:5,pyl:5,prism:5,zorza:5,gold:5};
+ const PSMAP={dragon:0,ember:0,phoenix:0,sun:0,fox:0,szron:1,zefir:1,penguin:1,panda:1,ghost:2,void:2,onyx:2,luna:2,cat:2,gaj:3,paproc:3,mech:3,avo:3,jade:3,bunny:3,mokka:3,storm:4,wolf:4,time:4,dog:4,kometa:5,kosmos:5,pyl:5,prism:5,zorza:5,gold:5,ryszard:5};
 // cecha gatunku: [mocna, słaba] strona; te same pary i liczby są w bazie (nova_internal.pet_trait)
 const TRAITS=[['Siłacz','ciosy mocniejsze o 12%','ciosy słabsze o 5%'],['Twardziel','zdrowie większe o 14%','zdrowie mniejsze o 5%'],['Szybki','ciosy szybsze o 10%','ciosy wolniejsze o 5%'],['Pancerny','otrzymuje obrażenia mniejsze o 12%','otrzymuje obrażenia większe o 6%'],['Celny','znacznie częściej trafia ciosem ×1,8','rzadziej trafia ciosem ×1,8'],['Zwinny','znacznie częściej unika ciosów','rzadziej unika ciosów']];
 const TRAITOF={dragon:[0,5],ember:[0,1],sun:[0,3],storm:[0,2],wolf:[0,4],panda:[1,2],mokka:[1,5],gaj:[1,0],dog:[1,4],jade:[1,3],bunny:[2,1],kometa:[2,3],fox:[2,0],zefir:[2,4],time:[2,5],penguin:[3,2],gold:[3,5],szron:[3,0],mech:[3,1],onyx:[3,4],cat:[4,1],phoenix:[4,3],zorza:[4,2],pyl:[4,0],prism:[4,5],ghost:[5,1],void:[5,3],luna:[5,0],paproc:[5,2],kosmos:[5,4]};
-const traitText=id=>id==='avo'?['Wszechstronny','po trochu lepszy we wszystkim']:TRAITOF[id]?[TRAITS[TRAITOF[id][0]][0],TRAITS[TRAITOF[id][0]][1]+'. Słaba strona: '+TRAITS[TRAITOF[id][1]][2]]:null;
+const traitText=id=>id==='avo'?['Wszechstronny','po trochu lepszy we wszystkim']:id==='ryszard'?['Puszysty','częściej unika ciosów i otrzymuje obrażenia mniejsze o 4%']:TRAITOF[id]?[TRAITS[TRAITOF[id][0]][0],TRAITS[TRAITOF[id][0]][1]+'. Słaba strona: '+TRAITS[TRAITOF[id][1]][2]]:null;
 // mnożniki: cios, zdrowie, czas ciosu, otrzymane obrażenia; dodatki: krytyk, unik
-function trait(id){if(id==='avo')return [1.02,1.02,.985,.985,.02,.01];const t=[1,1,1,1,0,0],p=TRAITOF[id];if(p){t[p[0]]=[1.12,1.14,.9,.88,.14,.1][p[0]];t[p[1]]=[.95,.95,1.05,1.06,-.05,-.04][p[1]]}return t}
+function trait(id){if(id==='avo')return [1.02,1.02,.985,.985,.02,.01];if(id==='ryszard')return [1,1,1,.96,0,.04];const t=[1,1,1,1,0,0],p=TRAITOF[id];if(p){t[p[0]]=[1.12,1.14,.9,.88,.14,.1][p[0]];t[p[1]]=[.95,.95,1.05,1.06,-.05,-.04][p[1]]}return t}
 const petKind=id=>PSMAP[id]??Math.max(0,idx(id))%6;
 // ---- pojedynek 1 vs 1: pięć tajnych ruchów; walkę liczy baza (nova_internal.duel_fight) ----
 const DUEL={C:['⚔','Cięcie','Najmocniejszy cios. Przebija barierę, ale unik go omija.'],B:['◈','Bariera','Osłabia zwykły cios i odbija unik. Przegrywa z cięciem.'],U:['➤','Unik','Omija całe cięcie i oddaje cios. Słaby na barierę.'],L:['✚','Leczenie','Odzyskujesz jedną czwartą zdrowia. Najwyżej 2 razy.'],R:['','','']};
@@ -330,7 +336,7 @@ function renderCollection(){
  if(home.active){q(missing<=0,'XP kolekcji: '+Math.min(home.total,threshold(i))+' / '+threshold(i));if(bossOf(i)>=0)q(bossDone(i),'Pokonaj: '+bosses[bossOf(i)]+' (świat '+(bossOf(i)+1)+')')}else q(false,'Najpierw wybierz kota, psa albo królika.');
  info.append(el('p','Aby dołączył do ciebie:'),list)}}
  hero.replaceChildren(scene,info);
- $('zcount').textContent=Object.keys(home.pets).length+' / 31 · '+home.total+' XP kolekcji';
+ $('zcount').textContent=Object.keys(home.pets).length+' / 32 · '+home.total+' XP kolekcji';
  $('zmine').hidden=!home.active;
  $('zmine').setAttribute('aria-pressed',String(filter==='mine'));
  grid.replaceChildren();

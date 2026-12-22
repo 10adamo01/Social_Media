@@ -2445,7 +2445,9 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  const nick=nickOf(user);
  const subscribed={v:false},hears=[],hear=(ev,fn)=>hears.push([ev,fn]);
  const ok=p=>Number.isInteger(p)&&p>=0&&p<N*H;
- const spawn=(pid,m)=>{let o=peers.get(pid);if(!o||o.sp!==m.sp){o?.node.remove();const node=actor(m.p,dressed(Math.max(0,idx(m.sp)),Number(m.xp)||0,{}),'peer12');node.append(el('i',String(m.n||'Widz').slice(0,18),'tag12'));o={node,sp:m.sp,p:m.p,q:[],at:0,n:String(m.n||'Widz').slice(0,18)};node.onclick=e=>{e.stopPropagation();peerMenu(pid)};peers.set(pid,o)}o.n=String(m.n||o.n||'Widz').slice(0,18);const gt=/^[A-Z0-9]{2,4}$/.test(m.g||'')?'['+m.g+'] ':'';o.node.querySelector('.tag12').textContent=gt+o.n;return o};
+ // wygląd gracza: pupil, etap ewolucji i założony sprzęt; numery przedmiotów sprawdzamy, bo wpisuje je przeglądarka gracza
+ const worn26=e=>{const g={};if(e&&typeof e==='object')for(let i=0;i<6;i++){const n=e[i];if(Number.isInteger(n)&&n>=0&&n<180&&Math.floor(n%30/5)===i)g[i]=n}return g};
+ const spawn=(pid,m)=>{let o=peers.get(pid);const xp=Number(m.xp)||0,kit=worn26(m.e),look=m.sp+'|'+evo(xp)+'|'+JSON.stringify(kit);if(!o||o.look!==look){const old=o;o?.node.remove();const node=actor(old?.p??m.p,dressed(Math.max(0,idx(m.sp)),xp,kit),'peer12');node.append(el('i',String(m.n||'Widz').slice(0,18),'tag12'));o={node,look,p:old?.p??m.p,q:old?.q||[],at:old?.at||0,mt:old?.mt||0,n:String(m.n||'Widz').slice(0,18)};node.onclick=e=>{e.stopPropagation();peerMenu(pid)};peers.set(pid,o)}o.n=String(m.n||o.n||'Widz').slice(0,18);const gt=/^[A-Z0-9]{2,4}$/.test(m.g||'')?'['+m.g+'] ':'';o.node.querySelector('.tag12').textContent=gt+o.n;return o};
  const sync=()=>{if(dead||!town)return;const st=town.presenceState(),seen=new Set();
  for(const [pid,arr] of Object.entries(st)){if(pid===user.id)continue;const m=last26(arr);if(!m||!ok(m.p))continue;seen.add(pid);if(!peers.has(pid))hello=true;
  const o=spawn(pid,m);if((m.at||0)>=(o.mt||0)&&!o.q.length&&Date.now()-o.at>1500&&dist(o.p,m.p)>2){o.p=m.p;o.node.classList.add('snap12');place(o.node,m.p);requestAnimationFrame(()=>o.node.classList.remove('snap12'))}}
@@ -2515,7 +2517,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  // ktoś nowy na mapie: od razu dostaje moją dokładną pozycję
  if(hello){hello=false;if(!trail.length)trail.push(pos)}
  if(trail.length&&t-(share.sent||0)>=240){share.sent=t;const path=trail.splice(0);Promise.resolve(town.send?.({type:'broadcast',event:'mv',payload:{i:user.id,t:path,at:t}})).catch(()=>{})}
- const me26={p:pos,sp:home.active,xp:home.pets[home.active]?.xp||0,n:nick,g:myGuild?.tag||''},key26=JSON.stringify(me26);
+ const me26={p:pos,sp:home.active,xp:home.pets[home.active]?.xp||0,n:nick,g:myGuild?.tag||'',e:home.game?.gear||{}},key26=JSON.stringify(me26);
  if(key26!==lastT&&t-lastTrack>TRACK26){lastT=key26;lastTrack=t;Promise.resolve(town.track({...me26,at:t})).then(x=>{if(x&&x!=='ok')lastT=''},()=>{lastT=''})}};
  const join26=()=>{if(town)try{sb.removeChannel(town)}catch{}subscribed.v=false;down=0;const c=town=sb.channel('zp-town2-'+k,{config:{presence:{key:user.id},broadcast:{self:false}}});for(const [ev,fn] of hears)c.on('broadcast',{event:ev},x=>{if(c===town)fn(x)});
  c.on('presence',{event:'sync'},()=>{if(c===town)sync()}).subscribe(st=>{if(c!==town)return;subscribed.v=st==='SUBSCRIBED';if(subscribed.v){lastP=pos;lastT='';lastTrack=0;share()}})};

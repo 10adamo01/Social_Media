@@ -301,7 +301,7 @@
         }
         @media(max-width:1099.98px) and (min-height:520px) {
             html.zm-has-dock body { padding-bottom:calc(86px + env(safe-area-inset-bottom)) }
-            html.zm-has-dock .toast { bottom:calc(90px + env(safe-area-inset-bottom)) }
+            html.zm-has-dock .toast.show { bottom:calc(90px + env(safe-area-inset-bottom)) }
             .zm-dock { position:fixed; z-index:920; bottom:calc(9px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:min(480px,calc(100% - 20px)); display:grid; grid-template-columns:repeat(5,1fr); gap:2px; padding:5px; box-sizing:border-box; border-radius:21px; border:1px solid var(--line); background:var(--surface,#18181b); box-shadow:0 8px 28px #0004 }
             .zm-dock a { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-height:54px; text-decoration:none; font:600 11px/1.1 Inter,system-ui,sans-serif; color:var(--text); border-radius:16px }
             .zm-dock a[aria-current],.zm-dock a:hover { background:rgba(var(--accent-rgb,145,71,255),.19) }

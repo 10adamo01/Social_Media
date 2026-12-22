@@ -724,7 +724,7 @@ land.innerHTML=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*siz
  async function raidTick(t){if(!raid.node||dead)return;const near=dist(pos,raid.p)<=2,close=dist(pos,raid.p)<=9;
  if(raid.panel&&!raid.panel.hidden&&!near){raid.panel.hidden=true;raid.auto=false}
  if(near&&raid.panel?.hidden!==false&&raid.st?.max)raidPanel(true);
- if(t>=raid.poll&&(close||!raid.st)){raid.poll=t+4000;try{const r=await raidCall('read');if(!r?.max)throw 0;raid.st=r;if(near)raidPanel(true);raidPaint()}catch{raid.poll=t+15000}}
+ if(t>=raid.poll&&(close||!raid.st)){raid.poll=t+4000;raid.last=t;try{const r=await raidCall('read');if(!r?.max)throw 0;raid.st=r;if(near)raidPanel(true);raidPaint()}catch{raid.poll=t+15000}}
  if(raid.auto&&near&&!fighting&&!raid.busy&&t>=raid.next&&raid.st&&!raid.st.killed){raid.busy=true;raid.next=t+1850;
  try{const r=await raidCall('hit');raid.st=r;pop(raid.node,(r.crit?'✦ ':'')+'−'+r.dmg,r.crit?'#ffe370':'#fff',r.crit?'crit14':'dmg14');sfx(r.crit?'crit':'hit');raid.node.firstElementChild?.animate([{filter:'brightness(2.4)'},{filter:'none'}],200);me.firstElementChild?.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'none'}],220);sendRaid(r);if(r.killed){raid.auto=false;sfx('win');log.textContent='Boss rajdu pokonany! Odbierz nagrodę.'}}
  catch(e){const m=String(e?.message||'');if(m==='killed'){raid.auto=false;raid.poll=0}else if(m==='limit'){raid.auto=false;log.textContent='Limit 150 ciosów w rajdzie na dziś.'}else if(m!=='wait'){raid.auto=false;log.textContent='Nie udało się zaatakować bossa.'}}
@@ -737,7 +737,7 @@ land.innerHTML=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*siz
  liveBar.textContent=small()?(data.live?'🔴 Na żywo ×2'+(data.night?' · 🌙 ×1,25':''):'🌙 Noc · łup ×1,25'):(data.live?'🔴 Zawlox na żywo – bonus ×2 XP i ZC'+(data.night?' · 🌙 noc ×1,25':''):'🌙 Noc – nocne potwory, łup ×1,25 i częstsze przedmioty')}catch{liveAt=t+120000}}
  const gold={node:null,p:null,st:null,at:0,busy:false};
  async function goldTick(t){if(cave||guest||!user||!sb||dead)return;
- if(t>=gold.at){gold.at=t+30000;try{const {data}=await sb.rpc('pet_golden',{cmd:'read',k});if(dead||!data)return;gold.st=data;
+ if(t>=gold.at){gold.at=t+30000;gold.last=t;try{const {data}=await sb.rpc('pet_golden',{cmd:'read',k});if(dead||!data)return;gold.st=data;
  if(data.active&&!data.claimed){if(!gold.node){const free=spots.filter(p=>!mobs.some(m=>m.p===p)&&!chests.some(c=>c.p===p)&&dist(p,start)>5&&X(p)>2&&Y(p)>2&&X(p)<N-3&&Y(p)<H-3);if(free.length){gold.p=free[data.spot%free.length];
  gold.node=actor(gold.p,'<svg viewBox="0 0 64 64" stroke="#5a3b00" stroke-width="3" stroke-linejoin="round"><path fill="#ffd34d" d="M7 45Q8 12 32 12T57 45Q52 56 32 52Q10 57 7 45"/><path d="M18 28l9 5m10 0 9-5M28 42h8" stroke-linecap="round"/><circle cx="23" cy="21" r="3" fill="white" stroke="none"/><path d="M32 2l3 6 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1z" fill="#fff7c2" stroke="none"/></svg>','gold14');gold.node.title='Złoty potwór';
  log.textContent='✨ W okolicy pojawił się złoty potwór! Pierwszy, kto go dopadnie, dostaje 150 ZC.';sfx('chest')}}}
@@ -1281,14 +1281,20 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  talk.append(g1,el('h3','Co chcesz w zamian?'),g2,info,send,btn('Zamknij',()=>talk.close()));if(!talk.open)talk.showModal();
  g2.textContent='Wczytuję przedmioty gracza…';const {data:their}=await sb.rpc('pet_trade',{cmd:'bag',ref:pid});const list=freeItems(their);
  const draw2=()=>{const none=btn('🎁 Nic – prezent',()=>{want=null;draw2();upd()},'tnone14'+(want==null?' on':''));g2.replaceChildren(none,...list.slice(0,40).map(n=>itemTile(n,n===want,()=>{want=n;draw2();upd()})))};draw2()}
- town.on('broadcast',{event:'trade'},msg=>{const m=msg?.payload;if(dead||!m||m.to!==user.id||!m.id)return;if(talk.open)talk.close();release();queue=[];sfx('pop');
+ // wiadomość od gracza to tylko sygnał: treść oferty i wyzwania zawsze z bazy (payload można podrobić)
+ const asked=new Map(),fresh17=id=>{const t=Date.now();if(typeof id!=='string'||t-(asked.get(id)||0)<5000||t-(asked.last||0)<800)return false;asked.set(id,t);asked.last=t;return true};
+ town.on('broadcast',{event:'trade'},async msg=>{const w=msg?.payload;if(dead||!w||w.to!==user.id||!fresh17(w.id))return;
+ const {data:offers}=await sb.rpc('pet_trade',{cmd:'list'});const row=(offers||[]).find(o=>o.id===w.id&&!o.sent&&o.status==='open');if(dead||!row||fighting||busy)return;
+ const m={id:row.id,i:row.rival_id,n:row.rival,gv:row.give,wt:row.want};if(talk.open)talk.close();release();queue=[];sfx('pop');
  talk.className='talk10 trade14d';talk.replaceChildren(el('small','Oferta wymiany'),el('h3',String(m.n||'Gracz').slice(0,18)+' proponuje wymianę'));
  const pair=el('div','','tpair14');const side=(n,l)=>{const d=el('div');d.append(el('b',l));if(n!=null&&Number.isInteger(n)){d.append(itemTile(n,true,()=>{}))}d.append(el('small',itemName(Number.isInteger(n)?n:null)));return d};pair.append(side(m.gv,'Dostajesz'),side(m.wt,'Oddajesz'));talk.append(pair);
  const yes=btn('Akceptuj',async()=>{yes.disabled=true;const {error}=await sb.rpc('pet_trade',{cmd:'accept',ref:m.id});if(error){yes.textContent=({missing:'Gracz nie ma już przedmiotu',want:'Nie masz już tego przedmiotu',expired:'Oferta wygasła'}[error.message]||'Nie udało się');return}
  say('trader',{to:m.i,id:m.id});sfx('chest');await reloadHome();talk.close();log.textContent='Wymiana zakończona! Sprawdź Sprzęt.'},'primary');
  const no=btn('Odrzuć',async()=>{talk.close();await sb.rpc('pet_trade',{cmd:'cancel',ref:m.id});say('trader',{to:m.i,id:m.id,no:true})});talk.append(yes,no);talk.showModal()});
  town.on('broadcast',{event:'trader'},async msg=>{const m=msg?.payload;if(dead||!m||m.to!==user.id)return;if(m.no){log.textContent=String(m.n||'Gracz')+' odrzucił wymianę.';return}sfx('chest');await reloadHome();log.textContent='Wymiana zakończona! Sprawdź Sprzęt.'});
- town.on('broadcast',{event:'duel'},msg=>{const m=msg?.payload;if(dead||!m||m.to!==user.id||!m.id)return;if(talk.open)talk.close();release();queue=[];sfx('boss');
+ town.on('broadcast',{event:'duel'},async msg=>{const w=msg?.payload;if(dead||!w||w.to!==user.id||!fresh17(w.id))return;
+ const {data:duels}=await sb.rpc('pet_duel',{cmd:'list'});const row=(duels||[]).find(o=>o.id===w.id&&!o.sent&&o.status==='open');if(dead||!row||fighting||busy)return;
+ const m={id:row.id,i:row.rival_id,n:row.rival};if(talk.open)talk.close();release();queue=[];sfx('boss');
  talk.className='talk10';talk.replaceChildren(el('small','Wyzwanie na pojedynek'),el('h3',String(m.n||'Gracz').slice(0,18)+' wyzywa cię!'),el('p','Przyjmij, a pupile od razu staną do walki. Możesz też odrzucić.'));
  const yes=btn('Przyjmij',async()=>{yes.disabled=true;const {data,error}=await sb.rpc('pet_duel',{cmd:'accept',ref:m.id});if(error){yes.textContent='Wyzwanie wygasło';return}
  say('duelr',{to:m.i,id:m.id});achLoad();duelShow((data||[]).find(r=>r.id===m.id))},'primary');
@@ -1298,11 +1304,11 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  if(m.no){log.textContent=String(m.n||'Gracz')+' odrzucił wyzwanie.';return}
  const {data}=await sb.rpc('pet_duel',{cmd:'list'});achLoad();const row=(data||[]).find(r=>r.id===m.id);if(row){if(talk.open)talk.close();duelShow(row)}});
  sendGold=()=>say('gold',{k});
- town.on('broadcast',{event:'gold'},msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id||m.k!==k)return;if(gold.node){gold.node.remove();gold.node=null}log.textContent='✨ '+String(m.n||'Gracz').slice(0,18)+' złapał złotego potwora!'});
+ town.on('broadcast',{event:'gold'},msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id||m.k!==k)return;gold.at=Math.min(gold.at,Math.max(Date.now(),(gold.last||0)+3000))});
  // rajd: ciosy innych graczy widać na żywo
  sendRaid=r=>say('rh',{d:r.dmg,c:!!r.crit,hp:r.hp,k:!!r.killed});
- town.on('broadcast',{event:'rh'},msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id||!raid.node)return;pop(raid.node,(m.c?'✦ ':'')+'−'+(Number(m.d)||0),m.c?'#ffe370':'#cfe8ff',m.c?'crit14':'dmg14');
- if(raid.st&&Number.isFinite(m.hp)){raid.st.hp=Math.min(raid.st.hp,Math.max(0,m.hp));if(m.k)raid.st.killed=true;raidPaint()}});
+ town.on('broadcast',{event:'rh'},msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id||!raid.node||raid.st?.killed)return;pop(raid.node,(m.c?'✦ ':'')+'−'+Math.min(9999,Math.max(0,Math.round(Number(m.d)||0))),m.c?'#ffe370':'#cfe8ff',m.c?'crit14':'dmg14');
+ raid.poll=Math.min(raid.poll,Math.max(Date.now(),(raid.last||0)+1500))});
  // emotki innych graczy + wysyłanie własnych
  town.on('broadcast',{event:'em'},msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id)return;const o=peers.get(m.i);if(o&&EMO[m.e])bubble(o.node,EMO[m.e])});
  sendEmote=i=>{if(subscribed.v)Promise.resolve(town.send?.({type:'broadcast',event:'em',payload:{i:user.id,e:i}})).catch(()=>{})};

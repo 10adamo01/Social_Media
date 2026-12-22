@@ -1357,7 +1357,10 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  scale:{mode:Phaser.Scale.NONE,width:Math.max(1,Math.round(VW0*dpr)),height:Math.max(1,Math.round(VH0*dpr)),zoom:1/dpr},
  scene:{create(){const sc=this;PH.scene=sc;const vw0=view.clientWidth,vh0=view.clientHeight;if(vw0&&vh0&&(vw0!==sc.scale.width/dpr||vh0!==sc.scale.height/dpr)){VW0=vw0;VH0=vh0;sc.scale.resize(Math.round(vw0*dpr),Math.round(vh0*dpr));sc.scale.setZoom(1/dpr)}PH.cam=sc.cameras.main;PH.cam.setOrigin(0,0);PH.cam.setZoom(dpr);if(PH.cur)PH.cam.setScroll(-PH.cur[0],-PH.cur[1]);window.__zpPH=PH;
  const key='zpmap'+PH.tag,pw=Math.round(W*low),ph=Math.round(Hh*low);
- (D3?D3.paint(0,0,W,Hh,pw,ph,.11).then(cv=>{if(!dead)sc.textures.addImage(key,cv)}):svgTex(sized(pw,ph),key,pw,ph)).then(()=>{if(dead)return;PH.base=sc.add.image(0,0,key).setOrigin(0).setDisplaySize(W,Hh).setDepth(-1e6);view.classList.add('ready14');wake();spritesOn();nightSet();chunks(true)}).catch(fallback)},
+ (D3?D3.paint(0,0,W,Hh,pw,ph,.11).then(cv=>{if(!dead)sc.textures.addImage(key,cv)}):svgTex(sized(pw,ph),key,pw,ph)).then(()=>{if(dead)return;PH.base=sc.add.image(0,0,key).setOrigin(0).setDisplaySize(W,Hh).setDepth(-1e6);
+ // za brzegiem świata: przyciemnione odbicie terenu
+ for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(i||j)sc.add.image(i*W,j*Hh,key).setOrigin(0).setDisplaySize(W,Hh).setFlip(!!i,!!j).setTint(0x4a5f66).setDepth(-1e6-1);
+ view.classList.add('ready14');wake();spritesOn();nightSet();chunks(true)}).catch(fallback)},
  update(time,delta){frame(Math.min(delta||16,250))}}});
  }catch(e){PH.game=null}}
  function wake(){PH.idle=0;if(!PH.game?.loop?.running)PH.last=0;try{PH.game?.loop.wake()}catch{}}
@@ -1412,7 +1415,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  if(meEnt?.img&&meEnt.placed){x=vw/2-(meEnt.rx-meEnt.dx)-27;y=vh/2-(meEnt.ry-meEnt.dy)-27}
  else if(PH.cur){const k=Math.min(1,(performance.now()-PH.t0)/130);x=PH.from[0]+(PH.to[0]-PH.from[0])*k;y=PH.from[1]+(PH.to[1]-PH.from[1])*k;if(k<1)busy=true}
  else return;
- x=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,x));y=T<=vh?(vh-T)/2:Math.min(0,Math.max(vh-T,y));
+ x=edge26(x,vw,W,rim26[3],rim26[1]);y=edge26(y,vh,T,rim26[0],rim26[2]);
  // w ruchu bez zaokrąglania do pikseli (na zwykłym monitorze dawało to drganie); po zatrzymaniu wracamy na równy piksel, żeby obraz był ostry
  const d=PH.dpr;if(!pc||!going){x=Math.round(x*d)/d;y=Math.round(y*d)/d}
  if(!PH.cur||PH.cur[0]!==x||PH.cur[1]!==y){PH.cur=[x,y];PH.cam.setScroll(-x,-y);land.style.transform='translate3d('+x+'px,'+y+'px,0)';busy=true}
@@ -1664,7 +1667,10 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  card.onclick=()=>{card.remove();invPart='gear';openPanel('sprzet')};screen.append(card);setTimeout(()=>card.remove(),5200);
  log.textContent='Skrzynia: '+ranks[tier(n)]+' • '+label(n)}
  let VW=0,VH=0,camKey='';const dark=el('div','','dark14');view.append(dark);
- function camera(){if(!VW){VW=view.clientWidth;VH=view.clientHeight}if(!VW)return;const vw=VW,vh=VH,W=N*size,T=H*size;let x=vw/2-X(pos)*size-27,y=vh/2-Y(pos)*size-27;x=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,x));y=T<=vh?(vh-T)/2:Math.min(0,Math.max(vh-T,y));const ck=Math.round(x)+','+Math.round(y)+','+pos;if(ck===camKey)return;camKey=ck;if(PH.game){const nx=Math.round(x),ny=Math.round(y);if(!PH.cur){PH.cur=[nx,ny];PH.from=[nx,ny];PH.to=[nx,ny];PH.t0=0;land.style.transform='translate3d('+nx+'px,'+ny+'px,0)';PH.cam?.setScroll(-nx,-ny)}else{PH.from=PH.cur.slice();PH.to=[nx,ny];PH.t0=performance.now();PH.idle=0;try{PH.game.loop.wake()}catch{}}}else land.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)';dark.style.transform='translate3d('+Math.round(x+X(pos)*size+27)+'px,'+Math.round(y+Y(pos)*size+27)+'px,0)'}
+ // przy brzegu świata kamera jedzie dalej o szerokość okienek, żeby nic nie zasłaniało mapy (góra, prawo, dół, lewo)
+ let rim26=[0,0,0,0];const rims=()=>{const z=cz(),q=!small()?[76,262,124,322]:VH>VW?[172,0,196,0]:[64,120,64,150];rim26=q.map(n=>Math.round(n/z))};
+ function edge26(v,view,map,a,b){const lo=view-map-b;return lo>a?(lo+a)/2:Math.max(lo,Math.min(a,v))}
+ function camera(){if(!VW){VW=view.clientWidth;VH=view.clientHeight;rims()}if(!VW)return;const vw=VW,vh=VH,W=N*size,T=H*size;let x=vw/2-X(pos)*size-27,y=vh/2-Y(pos)*size-27;x=edge26(x,vw,W,rim26[3],rim26[1]);y=edge26(y,vh,T,rim26[0],rim26[2]);const ck=Math.round(x)+','+Math.round(y)+','+pos;if(ck===camKey)return;camKey=ck;if(PH.game){const nx=Math.round(x),ny=Math.round(y);if(!PH.cur){PH.cur=[nx,ny];PH.from=[nx,ny];PH.to=[nx,ny];PH.t0=0;land.style.transform='translate3d('+nx+'px,'+ny+'px,0)';PH.cam?.setScroll(-nx,-ny)}else{PH.from=PH.cur.slice();PH.to=[nx,ny];PH.t0=performance.now();PH.idle=0;try{PH.game.loop.wake()}catch{}}}else land.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)';dark.style.transform='translate3d('+Math.round(x+X(pos)*size+27)+'px,'+Math.round(y+Y(pos)*size+27)+'px,0)'}
  let calmAt=0;function track(){
  const dx=X(den)-X(pos),dy=Y(den)-Y(pos),d=dist(pos,den);
  setH(boss,cave||d>6);const place=closest();setH(nearby,!place||fighting||!!queue.length);if(place)setT(nearby,'💬 '+place.name+(small()?'':' · E'));
@@ -2412,7 +2418,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  });
  let arrival=null;misPaint();
  me.append(nearby);screen.append(talk);
- const resize=new ResizeObserver(()=>{VW=view.clientWidth;VH=view.clientHeight;if(VW){VW0=VW;VH0=VH}camKey='';if(PH.game&&VW){const d=PH.dpr;try{PH.game.scale.resize(Math.round(VW*d),Math.round(VH*d));PH.game.scale.setZoom(1/d);PH.idle=0;PH.game.loop.wake()}catch{}}camera();chunks(true)});resize.observe(view);document.addEventListener('keydown',keydown);document.addEventListener('keyup',up);window.addEventListener('blur',release);
+ const resize=new ResizeObserver(()=>{VW=view.clientWidth;VH=view.clientHeight;if(VW){VW0=VW;VH0=VH;rims()}camKey='';if(PH.game&&VW){const d=PH.dpr;try{PH.game.scale.resize(Math.round(VW*d),Math.round(VH*d));PH.game.scale.setZoom(1/d);PH.idle=0;PH.game.loop.wake()}catch{}}camera();chunks(true)});resize.observe(view);document.addEventListener('keydown',keydown);document.addEventListener('keyup',up);window.addEventListener('blur',release);
  function safeTown(p){return !cave&&inTown(X(p),Y(p))}
  function tick(){
  const t=Date.now(),halt=paused();

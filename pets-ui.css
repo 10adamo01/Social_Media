@@ -849,3 +849,5 @@ body:has(.screen9):not(.reading9),:where(body:has(.screen9):not(.reading9)) :whe
  #zoo#zoo .ach14 .zpach-grid{grid-template-columns:1fr 1fr;gap:5px}#zoo#zoo .ach14 .zpach-grid>*{padding:6px 8px;gap:7px;border-radius:9px;min-width:0}#zoo#zoo .ach14 .zpach-grid i{font-size:18px}#zoo#zoo .ach14 .zpach-grid :is(b,strong){font-size:12px}#zoo#zoo .ach14 .zpach-grid :is(small,span){font-size:11px;line-height:1.25}
  #zoo#zoo #drawer button:focus-visible{outline-offset:-3px}
 }
+/* pasek nocy i transmisji na papierowej karcie misji: jasny tekst na ciemnym tle */
+#zoo#zoo .quest9 .live14{color:#eaf1ff;text-shadow:none}#zoo#zoo .quest9 .live14.on{color:#fff}

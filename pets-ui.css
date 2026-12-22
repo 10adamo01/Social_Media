@@ -699,3 +699,10 @@ body.reading9{background:var(--wood-planks),radial-gradient(ellipse at 50% 0,#4a
 @media(prefers-reduced-motion:no-preference){#zoo .ev24.old{animation:ev24old 1.9s ease-in both}#zoo .ev24.new{animation:ev24new 2.6s ease-out both}}
 @keyframes ev24old{0%{opacity:1}45%{opacity:1;filter:brightness(1.6)}85%{opacity:1;filter:brightness(6) saturate(0);transform:scale(1.08)}100%{opacity:0;filter:brightness(9) saturate(0);transform:scale(1.2)}}
 @keyframes ev24new{0%,62%{opacity:0;filter:brightness(9) saturate(0);transform:scale(.86)}76%{opacity:1;filter:brightness(5) saturate(.2);transform:scale(1.12)}100%{opacity:1;filter:none;transform:none}}
+
+/* telefon: dalsza kamera i brak przypadkowego powiększania */
+body:has(.screen9):not(.reading9),:where(body:has(.screen9):not(.reading9)) :where(*){touch-action:pan-x pan-y}
+@media(max-width:760px),(max-height:520px){
+ #zoo .screen9 .wildmap{width:calc(100%/.82);height:calc(100%/.82);transform:scale(.82);transform-origin:0 0}
+ #zoo .wildmap :is(.pin10,.tag12,.rtag14,.nest18 b,.trace19>b){font-size:14px}#zoo .wildmap .local10{font-size:15px}
+}

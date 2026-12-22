@@ -740,3 +740,10 @@ body.reading9{background:var(--wood-planks),radial-gradient(ellipse at 50% 0,#4a
 #zoo .tstat24{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}#zoo .tstat24>span{flex:1 1 150px;padding:8px 10px;border-radius:10px;background:#1a1230aa;color:#fff}#zoo .tstat24 :is(small,b){display:block}#zoo .tstat24 b{font-size:14px}#zoo .tstat24 .ok19 b{color:#9bffe5}#zoo .tstat24 .low19 b{color:#ffb4ad}
 #zoo .tower24 button{margin:12px 0 0}#zoo .ttop24{list-style:none;margin:4px 0 0;padding:0;max-width:340px}#zoo .ttop24:empty{display:none}#zoo .ttop24 li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:#fff;font-size:14px}#zoo .ttop24 .me{color:#ffe27a}#zoo .tower24 div>small:has(+.ttop24){display:block;margin-top:12px}
 @media(max-width:560px){#zoo .tower24{grid-template-columns:1fr;gap:10px;padding:14px}#zoo .tpic24{position:absolute;top:12px;right:14px;width:40px}#zoo .tower24{position:relative}#zoo .tower24 h3,#zoo .tower24 div>small:first-child{padding-right:56px}#zoo .tower24 button{width:100%}}
+
+/* telefon: dalsza kamera i brak przypadkowego powiększania */
+body:has(.screen9):not(.reading9),:where(body:has(.screen9):not(.reading9)) :where(*){touch-action:pan-x pan-y}
+@media(max-width:760px),(max-height:520px){
+ #zoo .screen9 .wildmap{width:calc(100%/.82);height:calc(100%/.82);transform:scale(.82);transform-origin:0 0}
+ #zoo .wildmap :is(.pin10,.tag12,.rtag14,.nest18 b,.trace19>b){font-size:14px}#zoo .wildmap .local10{font-size:15px}
+}

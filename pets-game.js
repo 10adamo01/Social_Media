@@ -2956,8 +2956,15 @@ drawer.onclose=()=>{
  freshGear=-1;
  if(!frame.hidden){const n=shopGear;shopGear=null;frame.src='about:blank';frame.hidden=true;
  const show=()=>{if(n===null||!user)return;invPart='gear';eqFilter=n<0?-1:slot(n);freshGear=n;const bag=$('bag');if(home.active){bag.replaceChildren();drawEq(bag,home.game||{},home.game?.gear||{})}openPanel('sprzet');const t=bag.querySelector('.fresh25');if(t){t.scrollIntoView({block:'center'});t.focus({preventScroll:true})}};
- if(!busy&&!home.game?.trip)init().then(show);else show()}
+ if(!busy&&!home.game?.trip)afterShop().then(show);else show()}
 };
+// po sklepie: nowe saldo i plecak bez budowania mapy od nowa; pełny start tylko, gdy zmieniło się konto albo pupil
+async function afterShop(){
+ const pet=home.active,uid=user?.id;if(!uid||!pet)return init();
+ try{const s=await sb.auth.getSession();if(s.data.session?.user?.id!==uid)return init();
+ const {data,error}=await sb.rpc('pet_quest');if(error||!data)return;
+ if(data.active!==pet||home.active!==pet)return init();
+ home=data;offset=data.clock-Date.now()/1000;if(busy||home.game?.trip)return;if(!softRender())return init();hudRefresh()}catch{}}
 // „Załóż w ekwipunku” w skrzynkach: zamknij sklep i pokaż zdobyty przedmiot w Ekwipunku
 let shopGear=null;
 addEventListener('message',e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data?.typ!=='zp-ekwipunek'||frame.hidden)return;

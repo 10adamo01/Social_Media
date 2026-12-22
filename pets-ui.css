@@ -453,3 +453,16 @@ body.reading9 #zoo .fold9{display:flex!important;align-items:center;justify-cont
 }
 /* niskie okno: przy bossie rajdu jego panel potrzebuje miejsca pod misją */
 @media(min-width:1020px) and (min-height:521px) and (max-height:700px){#zoo .screen9:has(.raid14:not([hidden])) .quest9 .track18{display:none}}
+
+/* minimapa: ostry obraz, przycisk całej mapy i duży widok na PC */
+#zoo .compass9 .mini9{image-rendering:auto}
+#zoo .compass9 .zoom20{position:absolute;top:14px;right:14px;width:32px;height:32px;min-height:0;padding:0;border-radius:10px;border:1px solid var(--ui-line);background:var(--ui-sheet);color:var(--ui-text);font-size:16px;line-height:1}
+@media(max-width:760px),(max-height:520px){#zoo .compass9:not(.big) .zoom20{display:none}#zoo .compass9.big .zoom20{width:44px;height:44px}}
+@media(min-width:761px) and (min-height:521px){
+ #zoo .compass9.big{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:70;padding:14px;box-shadow:0 0 0 100vmax #020812b8}
+ #zoo .compass9.big .mini9{width:min(80vw,calc(100dvh - 150px),720px)}
+ #zoo .compass9.big .legend14{display:flex!important;max-width:min(80vw,calc(100dvh - 150px),720px);font-size:13px}
+ #zoo:has(.compass9.big) #petTabs{visibility:hidden}
+}
+#zoo .d3 .pin10.low20{margin-top:30px}
+#zoo .d3 .pin10 span{width:62px;height:71px}#zoo .d3 .pin10 .mark18{bottom:calc(100% + 70px)}#zoo .d3 .npc18 svg{image-rendering:auto}

@@ -365,5 +365,14 @@ function threaded(o){const map=build(o);let w=null,no=0;const wait=new Map();
  const ask=(...args)=>w?new Promise((ok,bad)=>{const id=++no;wait.set(id,{ok,bad,args});w.postMessage({id,args})}):map.paint(...args);
  return {...map,mini,paint:ask,threaded:()=>!!w,stop(){wait.clear();try{w?.terminate()}catch{}w=null}}}
 if(WORK){let map=null;self.onmessage=async e=>{const m=e.data;if(m.o){map=build(m.o);return}try{const bmp=(await map.paint(...m.args)).transferToImageBitmap();self.postMessage({id:m.id,bmp},[bmp])}catch{self.postMessage({id:m.id})}};return}
-window.ZP3={build:threaded,tex,BOX,npc,worlds:[0,1,2,3,4,5,6,7],caves:true};
+// tło walki z bossem: polana z kamiennym kręgiem, budowlą i roślinami krainy
+async function scene(k,w,h,floor,dpr=1){
+ const z=Math.max(.9,Math.min(1.35,Math.min(w/1000,h/620))),W=w/z,T=h/z,N=Math.ceil(W/S)+2,H=Math.ceil(T/S)+3,ox=(N*S-W)/2,oy=54,cx=ox+W/2,cy=oy+floor/z-16,rx=Math.min(W*.47,480),ry=Math.min(rx*.34,T*.17),r=rng(31+k*17),cells=[],B=TH[k]||TH[0];
+ for(let y=0;y<H;y++)for(let x=0;x<N;x++){const u=x*S+27,v=y*S+27,d=((u-cx)/(rx+60))**2+((v-cy)/(ry+62))**2,far=v<cy-ry-20,side=Math.abs(u-cx)>rx+20;
+  cells.push(d<1?'a':v>cy+ry+20?'g':(far?r()<.62:side&&r()<.45)?(k===4||k===6?(r()<.5?'x':'s'):r()<.86?'t':'s'):'g')}
+ const m=[cx+(W<700?0:-W*.17),cy-ry-46],cell=(x,y)=>Math.floor(y/S)*N+Math.floor(x/S);for(let b=-1;b<=2;b++)for(let a=-2;a<=2;a++){const i=cell(m[0]+a*S,m[1]+b*S);if(cells[i]&&cells[i]!=='a')cells[i]='g'}
+ const map=threaded({N,H,cells,theme:k,seed:4001+k*53,zones:[],arena:[cx,cy,rx,ry],mill:[m[0],m[1],-1],lanterns:[[cx-rx*.93,cy-ry*.62],[cx+rx*.93,cy-ry*.62]],props:[['pillar',0,cx-rx*.7,cy-ry*.98,1.1],['pillar',1,cx+rx*.72,cy-ry*.96,1.1]]});
+ const pw=Math.round(w*dpr),ph=Math.round(h*dpr);try{const cv=await map.paint(ox,oy,W,T,pw,ph),c=cv.getContext('2d');c.setTransform(pw/W,0,0,ph/T,-ox*pw/W,-oy*ph/T);c.imageSmoothingQuality='high';
+  for(const q of map.objs.sort((a,b)=>a.z-b.z))c.drawImage(tex(q.name,q.v,k),q.x-q.w*q.ox,q.y-q.h*q.oy,q.w,q.h);return cv}finally{map.stop()}}
+window.ZP3={build:threaded,scene,tex,BOX,npc,worlds:[0,1,2,3,4,5,6,7],caves:true};
 })();

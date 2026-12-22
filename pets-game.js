@@ -2053,10 +2053,14 @@ function playBattle(a,trip){
  const bar=(cls,name)=>{const d=el('div','',cls),n=el('b',name),v=el('span'),i=el('i');d.append(n,v,i);bars.append(d);return (x,max)=>{setT(v,x+' / '+max);i.style.setProperty('--pct',100*x/max+'%');d.classList.toggle('low',x/max<.3)}};
  const mine=bar('ally19',guest?'Twój pupil':home.pets[id]?.name||'Pupil'),his=bar('foe19',bosses[k]);
  const feedback=el('div','Przygotuj się…','verdict'),pad=el('div','','tracks'),scoreBox=el('div','','scoreBox'),chain=el('strong'),record=el('span'),rage=el('span'),help=el('p','Dotknij toru lub naciśnij A, S, D, gdy pocisk wejdzie w jasne pole. Trafienie to mocny cios i słabszy atak bossa. Czerwone × przepuść.','beatHelp');
- stage.classList.add('battle');stage.append(feedback);box.style.setProperty('--beam',colors[k]);head.append(title,time);scoreBox.append(chain,record,rage);
+ stage.classList.add('battle');stage.append(feedback);box.classList.add('full20');document.documentElement.classList.add('fight20');box.style.setProperty('--beam',colors[k]);head.append(title,time);scoreBox.append(chain,record,rage);
  const foot=el('div','','beatFoot'),back=()=>{if(guest)demoChapter=k;zoneOverride=k;panels()};
  let sure=0,fled=false;const flee=btn(training?'Zakończ trening':'Uciekaj',()=>{if(training)return back();if(!sure){sure=1;flee.textContent='Na pewno? Walka będzie przegrana';setTimeout(()=>{sure=0;flee.textContent='Uciekaj'},3000);return}fled=true;send(false,'flee')});
  foot.append(flee);box.append(head,bars,stage,scoreBox,pad,help,foot);a.append(box);
+ // malowane tło krainy na cały ekran; bez pets-3d.js zostaje prostszy krajobraz
+ let resizeT=0,paintNo=0;function scenery(){if(!window.ZP3?.scene)return;stage.classList.add('painted20');const no=++paintNo,w=innerWidth,h=innerHeight;
+ requestAnimationFrame(()=>{if(dead||no!==paintNo)return;const floor=h-(parseFloat(getComputedStyle(stage).getPropertyValue('--floor20'))||.33)*h;window.ZP3.scene(k,w,h,floor,Math.min(2,devicePixelRatio||1)).then(cv=>{if(dead||no!==paintNo)return;cv.className='scene20';cv.setAttribute('aria-hidden','true');stage.querySelector('.scene20')?.remove();stage.prepend(cv)}).catch(()=>stage.classList.remove('painted20'))})}
+ const resized=()=>{clearTimeout(resizeT);resizeT=setTimeout(scenery,250)};addEventListener('resize',resized);
  let streak=0,peak=0,hits=0,shots=0,done=false,dead=false,sending=null,frame=0,turn=0,shot=null,shown=-1,lastHit=-9;
  const start=performance.now()-(training?0:Math.max(0,Date.now()/1000+offset-trip.t0)*1000);let beat=performance.now()+2700;
  const secs=()=>(performance.now()-start)/1000,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2069,6 +2073,7 @@ function playBattle(a,trip){
  feedback.textContent=label;feedback.style.color=good?'#9bffe5':'#ffb4ad';if(reduced)return;
  stage.querySelector(good?'.enemy':'.ally').animate([{transform:'none'},{transform:'translateX('+(good?12:-12)+'%) rotate(6deg)',filter:'brightness(2)'},{transform:'none'}],{duration:380});
  feedback.animate([{transform:'translateY(8px)',opacity:.5},{transform:'none',opacity:1}],{duration:160});
+ const hero=stage.querySelector(good?'.ally':'.enemy').firstElementChild;hero?.animate([{transform:'none'},{transform:'translateX('+(good?22:-22)+'%) rotate('+(good?7:-7)+'deg)'},{transform:'none'}],{duration:340,easing:'ease-out'});
  if(good){const beam=stage.querySelector('.bolt');beam.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(390%)',opacity:0}],{duration:310})}
  }
  function float(side,txt,big){const n=el('b',txt,'dmg19 '+side+(big?' big':''));stage.append(n);setTimeout(()=>n.remove(),900)}
@@ -2148,8 +2153,8 @@ function playBattle(a,trip){
  }}
  frame=requestAnimationFrame(run)
  }
- endBattle=()=>{dead=true;cancelAnimationFrame(frame);document.removeEventListener('keydown',onKey)};
- document.addEventListener('keydown',onKey);update();run(performance.now());
+ endBattle=()=>{dead=true;cancelAnimationFrame(frame);document.removeEventListener('keydown',onKey);removeEventListener('resize',resized);clearTimeout(resizeT);document.documentElement.classList.remove('fight20')};
+ document.addEventListener('keydown',onKey);update();scenery();run(performance.now());
  if(!$('przygoda').hidden)box.scrollIntoView({block:'nearest',behavior:'instant'})
 }
 let seq=0;

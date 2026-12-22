@@ -477,3 +477,69 @@ body.reading9 #zoo .fold9{display:flex!important;align-items:center;justify-cont
  #zoo .dock9.calm20:not(.hurt20)>*,#zoo .dock9.calm20.hurt20>:not([data-k="3"]){opacity:0;scale:.6;pointer-events:none!important;visibility:hidden}
  #zoo .stick9{opacity:.5;transition:opacity .2s}#zoo .stick9:active{opacity:1}
 }
+
+/* ===== walka z bossem na pełnym ekranie ===== */
+html.fight20,html.fight20 body{overflow:hidden}
+#zoo .beat.full20{--floor20:.35;--boss20:min(33vw,46vh);--pet20:min(24vw,33vh);position:fixed;inset:0;z-index:95;max-width:none;margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(14px + var(--ui-top)) 20px calc(14px + var(--ui-bottom));box-sizing:border-box;overflow:hidden;background:#0b1626;isolation:isolate}
+#zoo .full20>*{position:relative;z-index:2;box-sizing:border-box}
+#zoo .full20>.wild{position:absolute;inset:0;z-index:0;margin:0;aspect-ratio:auto;max-height:none;border-radius:0;overflow:hidden;outline:0;background:#0b1626}
+#zoo .full20 .wild .land{width:100%;height:100%;left:0;transform:none}
+#zoo .full20 .painted20 .land{display:none}
+#zoo .full20 .scene20{position:absolute;inset:0;width:100%;height:100%;animation:scene20 .5s ease-out}
+#zoo .full20 .wild::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#06101fd9,#06101f00 24%,#06101f00 52%,#06101fcc 82%);transition:box-shadow .4s}
+#zoo .full20.rage .wild::after{box-shadow:inset 0 0 130px #ff2f3f99}
+#zoo .full20 .wild .fighter{bottom:calc(var(--floor20)*100%);z-index:1;filter:drop-shadow(0 8px 8px #05091466)}
+#zoo .full20 .wild .fighter::before{content:'';position:absolute;left:8%;right:8%;bottom:-3%;height:12%;border-radius:50%;background:#06101f77;z-index:-1}
+#zoo .full20 .wild .ally{width:var(--pet20);left:calc(50% - min(44vw,470px))}
+#zoo .full20 .wild .enemy{width:var(--boss20);right:calc(50% - min(44vw,470px))}
+#zoo .full20 .wild:not(.won):not(.lost) .fighter>svg{animation:breath20 2.4s ease-in-out infinite;transform-origin:50% 100%}
+#zoo .full20 .wild .ally>svg{animation-duration:1.9s!important}
+#zoo .full20 .caption{display:none}
+#zoo .full20 .bolt{left:32%;bottom:calc(var(--floor20)*100% + 9%);top:auto;height:14px;width:9%;z-index:2}
+#zoo .full20 .verdict{z-index:3;bottom:calc(var(--floor20)*100% + 2%);padding:8px 20px;border-radius:99px;font-size:clamp(16px,2vw,24px)}
+#zoo .full20 .dmg19{font-size:clamp(24px,3.4vw,44px);bottom:calc(var(--floor20)*100% + var(--pet20)*.92)}
+#zoo .full20 .dmg19.mine19{left:calc(50% - min(44vw,470px) + var(--pet20)*.35)}
+#zoo .full20 .dmg19.enemy19{right:calc(50% - min(44vw,470px) + var(--boss20)*.32);bottom:calc(var(--floor20)*100% + var(--boss20)*.8)}
+#zoo .full20 .dmg19.big{font-size:clamp(30px,4.6vw,60px)!important}
+#zoo .full20 .beatHead{order:1;position:absolute;top:calc(14px + var(--ui-top));left:50%;transform:translateX(-50%);flex-direction:column;gap:0;text-align:center;text-shadow:0 2px 6px #000a}
+#zoo .full20 .beatHead strong{font-size:14px;color:#dbe7f5}#zoo .full20 .beatHead b{font-size:26px;line-height:1.15}
+#zoo .full20 .vs19{order:2;width:100%;max-width:1240px;margin:0;grid-template-columns:1fr 1fr;gap:max(170px,16vw)}
+#zoo .full20 .vs19>div{padding:8px 14px 11px;border-radius:14px;background:var(--ui-glass);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow)}
+#zoo .full20 .vs19 b{font-size:17px}#zoo .full20 .vs19 span{color:var(--ui-text);font-size:14px;font-weight:700}#zoo .full20 .vs19 i{height:15px}
+#zoo .full20 .foe19 i{transform:scaleX(-1)}
+#zoo .full20 .scoreBox{order:3;margin-top:auto;width:min(100%,760px);font-weight:700;text-shadow:0 1px 4px #000}
+#zoo .full20 .tracks{order:4;width:min(100%,760px);margin:0;gap:6px}
+#zoo .full20 .track{height:clamp(44px,7.2vh,58px);min-height:44px;border-radius:14px;border:1px solid var(--ui-line);background:#081224e0}
+#zoo .full20 .beatHelp{order:5;margin:0;max-width:760px;text-align:center;font-size:13px;color:#dbe6f4;text-shadow:0 1px 3px #000}
+#zoo .full20:not(.end19) .beatHelp{max-width:min(760px,100% - 250px)}
+#zoo .full20 .result19 .loot14{display:grid;justify-items:center;gap:2px}
+#zoo .full20 .beatFoot{order:6;margin:0;gap:10px;justify-content:center}
+#zoo .full20:not(.end19) .beatFoot{position:absolute;right:20px;bottom:calc(16px + var(--ui-bottom))}
+#zoo .full20.end19 .scoreBox{display:none}
+#zoo .full20.end19 .beatHelp{order:4;margin:0}
+#zoo .full20.end19 .result19{order:3;margin:auto 0 0;width:min(100%,460px);text-align:center;background:var(--ui-sheet);box-shadow:var(--ui-shadow);max-height:52vh;overflow:auto}
+#zoo .full20.end19 .verdict{bottom:auto;top:calc(104px + var(--ui-top));font-size:clamp(20px,3vw,34px);padding:10px 28px}
+#zoo .full20 .wild.lost .ally{transform:rotate(-70deg) translateY(4%);opacity:.6}
+@keyframes breath20{50%{transform:scale(1.025,.97)}}
+@keyframes scene20{from{opacity:0}}
+@media(max-width:760px) and (orientation:portrait){
+ #zoo .beat.full20{--floor20:.42;--boss20:min(54vw,31vh);--pet20:min(37vw,22vh);padding-inline:10px;gap:7px}
+ #zoo .full20 .wild .ally{left:4%}#zoo .full20 .wild .enemy{right:3%}
+ #zoo .full20 .dmg19.mine19{left:16%}#zoo .full20 .dmg19.enemy19{right:20%}
+ #zoo .full20 .vs19{gap:8px;margin-top:46px}#zoo .full20 .vs19>div{padding:6px 10px 9px}#zoo .full20 .vs19 b{font-size:14px}#zoo .full20 .vs19 span{font-size:12px}
+ #zoo .full20 .beatHead{flex-direction:row;gap:12px;align-items:center;white-space:nowrap;top:calc(12px + var(--ui-top));left:14px;transform:none}#zoo .full20 .beatHead b{font-size:20px}
+ #zoo .full20:not(.end19) .beatFoot{right:10px;bottom:auto;top:calc(6px + var(--ui-top))}
+ #zoo .full20:not(.end19) .beatHelp{max-width:none}
+ #zoo .full20 .track{height:clamp(50px,7.6vh,62px)}
+ #zoo .full20.end19 .verdict{top:calc(130px + var(--ui-top))}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #zoo .beat.full20{--floor20:.46;--boss20:min(26vw,40vh);--pet20:min(18vw,29vh);padding:calc(6px + var(--ui-top)) calc(12px + var(--ui-right)) calc(6px + var(--ui-bottom)) calc(12px + var(--ui-left));gap:4px}
+ #zoo .full20 .vs19{gap:150px}#zoo .full20 .vs19>div{padding:3px 10px 5px;grid-template-columns:minmax(0,1fr) auto}#zoo .full20 .vs19 b{font-size:13px}#zoo .full20 .vs19 span{font-size:12px}#zoo .full20 .vs19 i{grid-column:1/-1;height:8px}
+ #zoo .full20 .beatHead{top:calc(4px + var(--ui-top))}#zoo .full20 .beatHead strong{font-size:12px}#zoo .full20 .beatHead b{font-size:18px}
+ #zoo .full20 .track{height:44px;min-height:44px}#zoo .full20 .tracks{gap:3px;width:min(66%,560px)}#zoo .full20 .scoreBox{width:min(66%,560px);font-size:12px}#zoo .full20 .beatHelp{display:none}
+ #zoo .full20 .wild .ally{left:12%}#zoo .full20 .wild .enemy{right:12%}
+ #zoo .full20:not(.end19) .beatFoot{right:calc(12px + var(--ui-right));bottom:calc(8px + var(--ui-bottom));max-width:16%}
+ #zoo .full20.end19{display:flex}#zoo .full20.end19 .wild{max-height:none;margin:0}#zoo .full20.end19 .verdict{display:none}#zoo .full20.end19 .result19{max-height:58vh;padding:8px 12px;margin:auto 0 0}
+}
+@media(prefers-reduced-motion:reduce){#zoo .full20 .fighter>svg,#zoo .full20 .scene20{animation:none!important}}

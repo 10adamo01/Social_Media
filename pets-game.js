@@ -1096,7 +1096,7 @@ if(matchMedia('(pointer:coarse)').matches){let last=0,lx=0,ly=0;const playing=()
  document.addEventListener('touchend',e=>{const t=e.changedTouches[0],n=e.timeStamp;if(!t)return;const twice=n-last<350&&Math.hypot(t.clientX-lx,t.clientY-ly)<40;last=n;lx=t.clientX;ly=t.clientY;
  // przyciski i pola działają dalej przy szybkim stukaniu; blokada dotyczy tła i mapy
  if(twice&&e.cancelable&&playing()&&!e.target.closest?.('button,a,input,select,textarea,label,summary,.wildmap'))e.preventDefault()},{passive:false})}
-const seenBook=new Map();let workOpen=()=>{};function explore(story,a,k,gear,power,guest){
+const seenBook=new Map(),mapZoom=[1,1];let workOpen=()=>{};function explore(story,a,k,gear,power,guest){
  endBattle();
  const view=el('div','','wildmap'),land=el('div','','terrain'),bar=el('div','','radar'),action=btn('Szukaj bossa',()=>{},'primary'),log=el('div','','log'),hp=el('progress');
  const cave=underworld===k;
@@ -1740,12 +1740,12 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  let touch24=false;const show24=o=>{held24=o&&o.name+o.p;if(!o){name24.hidden=true;return}name24.textContent=o.name;name24.hidden=false;const r=mini.clientWidth/mini.width,w=name24.offsetWidth/2,max=compass.clientWidth-4;name24.style.left=Math.max(w+4,Math.min(max-w,mini.offsetLeft+o.x*r))+'px';const top=mini.offsetTop+(o.y-o.r)*r-6;name24.classList.toggle('low',top<30);name24.style.top=(top<30?mini.offsetTop+(o.y+o.r)*r+6:top)+'px'};
  mini.addEventListener('pointerdown',e=>{touch24=e.pointerType==='touch'});
  mini.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')show24(over24(e))});mini.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')show24(null)});
- mini.onclick=e=>{if(small()&&!BIG()){bigMap(true);return}
+ mini.onclick=e=>{if(moved25){moved25=false;return}if(small()&&!BIG()){bigMap(true);return}
  if(touch24){const o=over24(e);if(o&&held24!==o.name+o.p){show24(o);return}}show24(null);
  const r=mini.getBoundingClientRect(),x=Math.floor(MV.x+(e.clientX-r.left)/r.width*MV.w),y=Math.floor(MV.y+(e.clientY-r.top)/r.height*MV.h),p=id(x,y);
  if(x>=0&&y>=0&&x<N&&y<H&&seen.has(p)&&!blocked.has(p)&&!fighting){arrival=null;route(p)}
  if(BIG())bigMap(false)};
- const bigMap=on=>{show24(null);compass.classList.toggle('big',on);zoomB.textContent=on?'✕':'⤢';zoomB.title=on?'Zamknij mapę':'Pokaż całą mapę';zoomB.setAttribute('aria-label',zoomB.title);map(true)};const zoomB=btn('⤢',()=>bigMap(!BIG()),'zoom20');zoomB.title='Pokaż całą mapę';zoomB.setAttribute('aria-label',zoomB.title);compass.append(zoomB);
+ const bigMap=on=>{show24(null);pan25=null;fing.clear();compass.classList.toggle('big',on);zoomB.textContent=on?'✕':'⤢';zoomB.title=on?'Zamknij mapę':'Pokaż całą mapę';zoomB.setAttribute('aria-label',zoomB.title);paint25();map(true)};const zoomB=btn('⤢',()=>bigMap(!BIG()),'zoom20');zoomB.title='Pokaż całą mapę';zoomB.setAttribute('aria-label',zoomB.title);compass.append(zoomB);
  compass.append(name24);mini.setAttribute('aria-label','Mapa. Kliknij odkryte miejsce, aby tam pójść');
  const ctx=mini.getContext('2d'),seen=new Set();
  // odkryte pola, po jednym bicie na pole. Świat pamięta je na stałe, grota do odświeżenia strony, bo codziennie układa się inaczej
@@ -1753,10 +1753,33 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const seenSave=()=>{clearTimeout(seenT);seenT=0;const B=new Uint8Array(Math.ceil(N*H/8));for(const p of seen)B[p>>3]|=1<<(p&7);let t='';for(const b of B)t+=String.fromCharCode(b);const v=N+'x'+H+':'+btoa(t);seenBook.set(seenId,v);if(!cave)try{localStorage.setItem(seenId,v)}catch{}};
  const seenLoad=()=>{let v=seenBook.get(seenId);if(!cave)try{v??=localStorage.getItem(seenId)}catch{}const [d,b]=String(v||'').split(':');if(d!==N+'x'+H||!b)return;try{const t=atob(b);for(let p=0;p<N*H;p++)if(t.charCodeAt(p>>3)>>(p&7)&1){seen.add(p);fogC.clearRect(X(p),Y(p),1,1)}}catch{}};
  let mapAt=0,mapPos=-1;
+ // ---- przybliżanie minimapy: kółko, przyciski + i −, dwa palce; na dużej mapie także przesuwanie ----
+ let pan25=null,moved25=false,sharp=false;
+ const zoomLow=()=>BIG()||cave?1:30/N,zoomOf=()=>Math.max(zoomLow(),Math.min(4,mapZoom[BIG()?1:0]));
+ const plusB=btn('+',()=>zoom25(1.5),'pm25'),minusB=btn('−',()=>zoom25(1/1.5),'pm25');plusB.title='Przybliż mapę';minusB.title='Oddal mapę';plusB.setAttribute('aria-label',plusB.title);minusB.setAttribute('aria-label',minusB.title);
+ const pmBox=el('div','','pmbox25');pmBox.append(plusB,minusB);compass.append(pmBox);
+ // punkt pod kursorem (cx, cy: ułamek szerokości i wysokości) zostaje w miejscu
+ function zoom25(f,cx=.5,cy=.5){const wx=MV.x+MV.w*cx,wy=MV.y+MV.h*cy,old=zoomOf();mapZoom[BIG()?1:0]=Math.max(zoomLow(),Math.min(4,old*f));const q=old/zoomOf();
+ if(BIG())pan25=zoomOf()<=1?null:[wx+MV.w*q*(.5-cx),wy+MV.h*q*(.5-cy)];show24(null);paint25()}
+ let draw25=0;const paint25=()=>{draw25||=requestAnimationFrame(()=>{draw25=0;if(dead)return;map(true);plusB.disabled=zoomOf()>=4;minusB.disabled=zoomOf()<=zoomLow()+.001})};
+ const frac=(x,y)=>{const r=mini.getBoundingClientRect();return[(x-r.left)/r.width,(y-r.top)/r.height]};
+ mini.addEventListener('wheel',e=>{e.preventDefault();zoom25(Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?30:1)))*.0032),...frac(e.clientX,e.clientY))},{passive:false});
+ const fing=new Map();
+ mini.addEventListener('pointerdown',e=>{if(!fing.size)moved25=false;fing.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(BIG())try{mini.setPointerCapture(e.pointerId)}catch{}});
+ mini.addEventListener('pointermove',e=>{const f=fing.get(e.pointerId);if(!f||!BIG())return;const before=[...fing.values()].map(q=>q.slice()),dx=e.clientX-f[0],dy=e.clientY-f[1];
+ if(fing.size===1&&!moved25&&Math.hypot(e.clientX-f[2],e.clientY-f[3])<8)return;moved25=true;f[0]=e.clientX;f[1]=e.clientY;const r=mini.getBoundingClientRect();
+ if(fing.size===1){if(zoomOf()>1){const c=pan25||[MV.x+MV.w/2,MV.y+MV.h/2];pan25=[c[0]-dx/r.width*MV.w,c[1]-dy/r.height*MV.h];show24(null);paint25()}return}
+ const [a,b]=before,[c,d]=[...fing.values()],l0=Math.hypot(a[0]-b[0],a[1]-b[1]),l1=Math.hypot(c[0]-d[0],c[1]-d[1]);if(l0>10&&!draw25)zoom25(l1/l0,...frac((c[0]+d[0])/2,(c[1]+d[1])/2));else if(l0>10){f[0]-=dx;f[1]-=dy}});
+ for(const n of ['pointerup','pointercancel','lostpointercapture'])mini.addEventListener(n,e=>fing.delete(e.pointerId));
+ // przy dużym przybliżeniu podmieniamy podkład na ostrzejszy, raz na świat
+ function sharp25(){if(sharp||!D3)return;sharp=true;D3.mini(N*32,H*32).then(c=>{if(!dead){MV.img=c;map(true)}}).catch(()=>{})}
  function map(force){const t=Date.now();if(!force&&pos===mapPos&&t<mapAt)return;mapAt=t+250;mapPos=pos;
-const big=BIG(),span=cave?N:big?N:30,w=span,h=cave?H:span,px=big?Math.min(16,Math.floor(976/N)):Math.floor(432/span),W2=w*px,H2=h*px;
+const big=BIG(),span=cave?N:big?N:30,tall=cave?H:span,px0=big?Math.min(16,Math.floor(976/N)):Math.floor(432/span),W2=span*px0,H2=tall*px0;
+ // przybliżenie: płótno ma stały rozmiar, zmienia się tylko wycinek świata
+ const Z=zoomOf(),w=span/Z,h=tall/Z,px=px0*Z;
  if(mini.width!==W2||mini.height!==H2){mini.width=W2;mini.height=H2}
- const fx=meEnt?ux/size:X(pos)+.5,fy=meEnt?uy/size:Y(pos)+.5;MV.w=w;MV.h=h;MV.x=Math.max(0,Math.min(N-w,fx-w/2));MV.y=Math.max(0,Math.min(H-h,fy-h/2));
+ const fx=meEnt?ux/size:X(pos)+.5,fy=meEnt?uy/size:Y(pos)+.5,[vx,vy]=big&&pan25||[fx,fy];MV.w=w;MV.h=h;MV.x=Math.max(0,Math.min(N-w,vx-w/2));MV.y=Math.max(0,Math.min(H-h,vy-h/2));
+ if(big&&pan25)pan25=[MV.x+w/2,MV.y+h/2];if(big&&Z>1.7)sharp25();
  const R0=cave?7:9;for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=X(pos)+a,y=Y(pos)+b;if(Math.abs(a)+Math.abs(b)>R0||x<0||y<0||x>=N||y>=H)continue;const p=id(x,y);if(!seen.has(p)){seen.add(p);fogC.clearRect(x,y,1,1);seenT||=setTimeout(seenSave,1200)}}
  const at=(x,y)=>[(x-MV.x)*px,(y-MV.y)*px];
  const [ox,oy]=at(0,0),base=MV.img||terrain();ctx.imageSmoothingEnabled=true;ctx.fillStyle='#0a1a24';ctx.fillRect(0,0,W2,H2);ctx.drawImage(base,ox,oy,N*px,H*px);ctx.drawImage(fog,ox,oy,N*px,H*px);
@@ -1777,7 +1800,7 @@ const big=BIG(),span=cave?N:big?N:30,w=span,h=cave?H:span,px=big?Math.min(16,Mat
  // podkład minimapy: od razu proste barwy terenu, a po chwili malowana miniatura
  const MV={x:0,y:0,w:N,h:H,img:null},fog=el('canvas');fog.width=N;fog.height=H;const fogC=fog.getContext('2d');fogC.fillStyle='#0a1a24';fogC.fillRect(0,0,N,H);seenLoad();
  let flat=null;function terrain(){if(flat)return flat;flat=el('canvas');flat.width=N;flat.height=H;const c=flat.getContext('2d'),ink={g:ground,l:road,p:road,H:roof,h:shadow,r:water,w:water,b:'#bf8852',t:crown,s:'#8d8a96',x:ore,c:'#b9b4c0',e:shadow};for(let p=0;p<N*H;p++){c.fillStyle=ink[cells[p]]||ground;c.fillRect(X(p),Y(p),1,1)}return flat}
- if(D3)setTimeout(()=>{if(!dead)D3.mini(N*16,H*16).then(c=>{if(!dead){MV.img=c;map(true)}}).catch(()=>{})},900);
+ if(D3)setTimeout(()=>{if(!dead)D3.mini(N*16,H*16).then(c=>{if(!dead&&!sharp){MV.img=c;map(true)}}).catch(()=>{})},900);
  let tap=0,direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,keys=new Map(),pending=false,ambushAt=0;
  const paused=()=>talk.open||!!root.querySelector('dialog.duel14d[open],dialog.plan22[open]')||$('drawer').open||document.hidden||document.body.classList.contains('reading9');
  const effects=['Cięcie','Bariera','Unik','Leczenie'],cost=[20,25,15,35],delay=[3,6,4,9];

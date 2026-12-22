@@ -924,6 +924,17 @@ window.addEventListener('keydown',onKey,true);window.addEventListener('keyup',on
 try{stage.focus({preventScroll:true})}catch{}
 frame=requestAnimationFrame(run);return stop
 }
+// Układ osady w każdym świecie, w polach od środka mapy: domy (kowal, Mira, gospoda), warsztat i stragan z miejscem klienta,
+// budowla-znak, krąg rajdu, środek placu [x,y,promień x,promień y], latarnie i staw. Rząd y=0 to droga: nie stawiać tam ścian.
+const TOWNS=[
+ {npc:[[-4,-1],[0,-1],[4,-1]],work:[-6,2,-4,2],stall:[6,2,4,2],mark:[0,4],ring:[5,7],core:[0,0,6,3],lamps:[[-6,-1],[6,-1],[-3,2],[3,2]]},
+ {npc:[[-5,-2],[-5,4],[5,-2]],work:[5,3,3,3],stall:[4,6,2,6],mark:[0,-2],ring:[-6,8],core:[0,1,6.6,5.4],lamps:[[-2,-2],[2,-2],[-2,4],[2,3]]},
+ {npc:[[-6,-1],[-2,-2],[3,-2]],work:[-6,4,-4,5],stall:[6,3,4,3],mark:[7,-2],ring:[6,8],core:[0,2,6.4,4.6],pond:[0,4,2.7,1.4],lamps:[[-4,2],[4,1],[-3,6],[3,6]]},
+ {npc:[[-4,-2],[5,-2],[5,3]],work:[-5,3,-3,3],stall:[1,4,1,5],mark:[8,6],ring:[-4,8],core:[1,1,6.2,3.6],lamps:[[-2,-2],[2,-2],[7,0],[-2,3]]},
+ {npc:[[0,-2],[-5,4],[5,4]],work:[-5,-1,-3,-1],stall:[5,-1,3,-1],mark:[0,5],ring:[0,10],core:[0,1,6,4.6],lamps:[[-2,-1],[2,-1],[-2,3],[2,3]]},
+ {npc:[[-4,-2],[-4,3],[4,-2]],work:[5,6,3,6],stall:[5,2,3,2],mark:[0,7],ring:[-6,8],core:[0,1.5,3.6,6],lamps:[[-2,-3],[2,-3],[-2,2],[2,2]]},
+ {npc:[[-6,3],[-3,7],[3,7]],work:[6,2,4,2],stall:[-5,-2,-3,-2],mark:[4,-2],ring:[0,12],core:[0,2,5.4,5],lamps:[[-2,-2],[2,-1],[-4,4],[4,4]]},
+ {npc:[[-6,-1],[4,-2],[-4,5]],work:[7,3,5,3],stall:[2,4,0,5],mark:[-1,-2],ring:[5,9],core:[0,1,5.6,3.4],lamps:[[-4,2],[1,-2],[4,2],[-1,3]]}];
 let workOpen=()=>{};function explore(story,a,k,gear,power,guest){
  endBattle();
  const view=el('div','','wildmap'),land=el('div','','terrain'),bar=el('div','','radar'),action=btn('Szukaj bossa',()=>{},'primary'),log=el('div','','log'),hp=el('progress');
@@ -939,7 +950,8 @@ let workOpen=()=>{};function explore(story,a,k,gear,power,guest){
  const region=cave?caverns[k]+(caveFloor>1?' · piętro '+caveFloor:''):villages[k],ore=['#84f1ac','#82f4ed','#ffcc57','#97eaff','#ff733c','#cb96ff','#84a4ff','#dcfb44'][k];
  const [ground,crown,shadow,road]=cave?['#293043',ore,'#151931','#474559']:[grass,leaf,shade,path];
  const roof=['#bc5038','#327675','#d78946','#4977ac','#822939','#59416e','#324f97','#66a042'][k];
- const sites=cave?[[13,17,'Wyjście','exit'],[13,3,'Relikt','relic'],[5,5,'Ognisko','fire'],...(caveFloor<5?[[21,11,'Schody ↓','down']]:[]),...(caveFloor>1?[[5,11,'Schody ↑','up']]:[])]:[[9+DX,10+DY,'Kowal','smith'],[13+DX,10+DY,'Mira','guide'],[17+DX,10+DY,'Gospoda','inn'],[13+DX,5+DY,'Grota','gate']];
+ const TOWN=cave?null:TOWNS[k],inTown=(x,y)=>{const a=x-CX,b=y-CY;return !k?Math.abs(a)<=6&&b>=-3&&b<=2:(a/TOWN.core[2])**2+((b-TOWN.core[1])/TOWN.core[3])**2<=1||[...TOWN.npc,TOWN.work,TOWN.stall].some(([u,v])=>Math.abs(a-u)<=2&&b>=v-1&&b<=v+1)};
+ const sites=cave?[[13,17,'Wyjście','exit'],[13,3,'Relikt','relic'],[5,5,'Ognisko','fire'],...(caveFloor<5?[[21,11,'Schody ↓','down']]:[]),...(caveFloor>1?[[5,11,'Schody ↑','up']]:[])]:[...TOWN.npc.map(([x,y],i)=>[CX+x,CY+y,['Kowal','Mira','Gospoda'][i],['smith','guide','inn'][i]]),[13+DX,5+DY,'Grota','gate']];
  const places=sites.map(([x,y,name,type])=>({x,y,p:id(x,y),name,type}));
  const base=cave?id(13,16):id(CX,CY);
  const tile=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
@@ -993,18 +1005,18 @@ let workOpen=()=>{};function explore(story,a,k,gear,power,guest){
  const dens={las:.74,ruiny:.4,laka:.2,jezioro:.42},bloom=['#ff8fb1','#ffe066','#8fd3ff','#ffffff','#c99bff'];
  for(let y=0;y<H;y++)for(let x=0;x<N;x++){
  const p=id(x,y),u=x*54,v=y*54,edge=!x||!y||x===N-1||y===H-1;
- const plaza=x>=7+DX&&x<=19+DX&&y>=8+DY&&y<=13+DY;
+ const plaza=inTown(x,y),pond=!!TOWN.pond&&((x-CX-TOWN.pond[0])/TOWN.pond[2])**2+((y-CY-TOWN.pond[1])/TOWN.pond[3])**2<=1;
  const lane=roadsY.includes(y)||roadsX.includes(x);
  const river=riverAt.some(f=>x>=Math.min(f(y),f(Math.max(0,y-1)))&&x<=Math.max(f(y),f(Math.max(0,y-1))));
- const lake=!plaza&&!lane&&!river&&inLake(x,y);
- const wall=(y===9+DY&&[9,13,17].some(n=>Math.abs(n+DX-x)<=1))||(x===CX&&y===4+DY);
+ const lake=pond||(!plaza&&!lane&&!river&&inLake(x,y));
+ const wall=TOWN.npc.some(([a,b])=>y===CY+b-1&&Math.abs(CX+a-x)<=1)||(x===CX&&y===4+DY);
  const zn=zone(quad(x,y));
  const col=zn==='ruiny'&&!lane&&!plaza&&!river&&!edge&&x%4===2&&y%4===2&&rs()<.6;
  const solid=edge||wall||lake||col||(river&&!roadsY.includes(y))||(!river&&!lane&&!plaza&&x%2===0&&rand()<dens[zn]);
  cells[p]=edge?'e':wall?(y===4+DY?'h':'H'):river?(solid?'r':'b'):lake?'w':col?'c':plaza?'p':lane?'l':'g';
  if(solid)blocked.add(p);
  else if(x%2&&y%2&&!plaza&&dist(base,p)>4&&places.every(s=>dist(s.p,p)>2))spots.push(p);
- if(lane||plaza){
+ if((lane||plaza)&&!pond){
  svg+=tile(u,v,54,54,road);
  for(let r=0;r<2;r++)svg+=tile(u+3+r*25,v+6+r*22,22,14,rand()<.5?'#ffffff10':'#39232710');
  if(lane&&roadsX.includes(x)&&roadsY.includes(y)&&!plaza)signs3.push([u+44,v+20]),svg+=group(u+44,v+14,tile(-2,-2,4,22,'#5b3b2c')+tile(-12,-4,24,9,'#c08a52')+tile(-12,-4,24,2,'#ffe2a0'));
@@ -1045,8 +1057,8 @@ if(!cave){
  '<circle cy="-44" r="37" fill="#9552c1"/><ellipse cy="-44" rx="60" ry="12" stroke="'+ore+'" stroke-width="7" fill="none" transform="rotate(-24 0 -44)"/>',
  '<path fill="#96cc37" stroke="#275430" stroke-width="7" d="M-30-15Q-45-38-11-83Q8-105 29-46Q51 2 0 0Z"/><circle cy="-29" r="19" fill="#a45728"/>'
  ];
- svg+=group(729+DX*54,876+DY*54,landmarks[k]);
- blocked.add(id(13+DX,15+DY));const index=spots.indexOf(id(13+DX,15+DY));if(index>=0)spots.splice(index,1)
+ const [mx,my]=TOWN.mark,mp=id(CX+mx,CY+my);svg+=group((CX+mx)*54+27,(CY+my)*54+66,landmarks[k]);
+ blocked.add(mp);if('tsx'.includes(cells[mp]))cells[mp]='g';const index=spots.indexOf(mp);if(index>=0)spots.splice(index,1)
 }
 function lodge(n){
  let art=tile(-76,-8,152,16,'#111a3055')+tile(-68,-67,136,68,'#482b2c')+tile(-62,-60,124,53,'#e7b87a')+tile(-16,-42,32,42,'#543337')+tile(-11,-37,22,37,'#82513b')+tile(4,-20,5,5,'#ffec93');
@@ -1057,11 +1069,11 @@ function lodge(n){
  if(!n)for(let i=0;i<3;i++)art+='<circle cx="44" cy="-119" r="8" fill="#eee7d0"><animate attributeName="cy" values="-119;-161" dur="3s" begin="-'+i+'s" repeatCount="indefinite"/><animate attributeName="opacity" values=".65;0" dur="3s" begin="-'+i+'s" repeatCount="indefinite"/></circle>';
  return art
 }
-if(!cave)[9,13,17].forEach((x,i)=>svg+=group((x+DX)*54+27,538+DY*54,lodge(i)));
+if(!cave)TOWN.npc.forEach(([x,y],i)=>svg+=group((CX+x)*54+27,(CY+y)*54-2,lodge(i)));
 const arch='<path fill="#495061" stroke="#1b2533" stroke-width="5" d="M-65 0v-32h10v-20h16v-14h20v-12h38v12h19v12h14v22h12V0Z"/><path fill="#111526" d="M-32 0v-31l15-18h34l15 18V0Z"/>'+tile(-18,-69,36,9,ore)+tile(-52,-37,10,26,ore)+tile(42,-37,10,26,ore);
 svg+=group(729+DX*54,cave?929:269+DY*54,arch);
 if(cave)svg+=group(729,157,crystal);
-for(let x of [7+DX,19+DX])for(let y of [10+DY,12+DY]){
+for(const [x,y] of cave?[[7,10],[7,12],[19,10],[19,12]]:TOWN.lamps.map(([a,b])=>[CX+a,CY+b])){
  svg+=group(x*54+27,y*54+30,tile(-3,-34,6,36,'#653e32')+tile(-9,-47,18,18,'#482934')+tile(-6,-44,12,12,'#ffda67')+'<circle cy="-38" r="47" fill="url(#fire10)"/>')
 }
 function face(i){
@@ -1073,7 +1085,7 @@ if(!cave){
  const beaches=[[9,12],[52,12],[9,48],[52,48]];
  const locate=type=>[0,1,2,3].find(q=>['las','ruiny','laka','jezioro'][(q+k)%4]===type);
  const point=type=>{const q=locate(type);return [q%2?46:15,q<2?17:44]};
- [beaches[locate('jezioro')],point('ruiny'),point('las'),point('laka'),[CX-4,CY+2],[CX+4,CY+2]].forEach(([x,y],skill)=>{
+ [beaches[locate('jezioro')],point('ruiny'),point('las'),point('laka'),[CX+TOWN.work[2],CY+TOWN.work[3]],[CX+TOWN.stall[2],CY+TOWN.stall[3]]].forEach(([x,y],skill)=>{
  const dest=id(x,y),p=[...reach].filter(n=>places.every(s=>dist(s.p,n)>2)&&dist(base,n)>2).sort((a,b)=>dist(a,dest)-dist(b,dest))[0];
  if(p==null)return;
  places.push({x:X(p),y:Y(p),p,skill,type:'work',name:['🎣 Łowisko','⛏ Żyła','🪓 Wyrąb','🌿 Zioła','⚒ Warsztat','⚖ Kupiec'][skill]});
@@ -1089,18 +1101,20 @@ if(!cave){
 // nowa grafika 2,5D (pets-3d.js); bez tego pliku zostaje mapa z kafli
  const with3=!!(window.ZP3&&window.Phaser&&(cave?window.ZP3.caves:window.ZP3.worlds.includes(k)));
  // warsztat i stragan stoją przy swoich punktach, po zewnętrznej stronie placu
- const stalls3=with3&&!cave?[['work',CX-6],['stall',CX+6]].map(([name,x])=>{for(const d of [-1,0,1]){const p=id(x+d,CY+2);blocked.add(p);cells[p]='H'}for(const b of [3,4])for(let d=-2;d<=2;d++){const p=id(x+d,CY+b);if('tsx'.includes(cells[p])){blocked.delete(p);cells[p]='g'}}return{name,x:x*54+27,y:(CY+2)*54+44}}):[];
+ const stalls3=with3&&!cave?['work','stall'].map(name=>{const x=CX+TOWN[name][0],y=CY+TOWN[name][1];for(const d of [-1,0,1]){const p=id(x+d,y);blocked.add(p);cells[p]='H'}for(const b of [1,2])for(let d=-2;d<=2;d++){const p=id(x+d,y+b);if('tsx'.includes(cells[p])){blocked.delete(p);cells[p]='g'}}return{name,x:x*54+27,y:y*54+44}}):[];
+ // przed domami i przed budowlą-znakiem też nic nie rośnie
+ if(with3&&!cave&&k)for(const [x,y] of [...TOWN.npc,[TOWN.mark[0],TOWN.mark[1]+1]])for(let b=0;b<=2;b++)for(let d=-2;d<=2;d++){const p=id(CX+x+d,CY+y+b);if('tsx'.includes(cells[p])){blocked.delete(p);cells[p]='g'}}
  // krąg bossa rajdu: osobne miejsce na południowy wschód od placu, ze ścieżką
- const ring3=with3&&!cave?[CX+5,CY+7]:null;
+ const ring3=with3&&!cave?[CX+TOWN.ring[0],CY+TOWN.ring[1]]:null;
  if(ring3){const [rx,ry]=ring3,open=(x,y,c)=>{const p=id(x,y);if(c||'tsxc'.includes(cells[p])){blocked.delete(p);cells[p]=c||'g'}};
- for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<6)open(rx+a,ry+b,'a');for(let y=CY+3;y<ry-1;y++)open(rx-2,y,'l');for(const b of [3,4])for(let a=-2;a<=2;a++)open(rx+a,ry+b);
+ for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<6)open(rx+a,ry+b,'a');{const lx=!k?rx-2:rx+(rx<CX?2:rx>CX?-2:0);for(let y=CY+3;y<ry-1;y++)if(!k||'gtsxc'.includes(cells[id(lx,y)]))open(lx,y,'l')}for(const b of [3,4])for(let a=-2;a<=2;a++)open(rx+a,ry+b);
  for(let i=spots.length-1;i>=0;i--)if(dist(spots[i],id(rx,ry))<=4)spots.splice(i,1)}
  // przed postaciami i miejscami pracy nie rosną drzewa, żeby ich nie zasłaniać
  if(with3&&!cave)for(const o of places)if(o.type==='npc'||o.type==='work')for(let b=1;b<=2;b++)for(let d=-1;d<=1;d++){const p=id(o.x+d,o.y+b);if(cells[p]&&'tsx'.includes(cells[p])){blocked.delete(p);cells[p]='g'}}
  const D3=with3?window.ZP3.build(cave?{N,H,cells,theme:8+k,seed:9001+k*37+caveFloor*131,zones:[],lanterns:[7,19].flatMap(x=>[10,12].map(y=>[x*54+27,y*54+30])),exit:[13*54+27,17*54+30],relic:[13*54+27,157]}
  :{N,H,cells,theme:k,seed:7001+k*37,zones:Array.from({length:N*H},(_,p)=>zoneOf(X(p),Y(p))),
- houses:[9,13,17].map((x,i)=>({v:i,x:(x+DX)*54+27,y:538+DY*54})),stalls:stalls3,arena:[ring3[0]*54+27,ring3[1]*54+27,134,112],props:[['pillar',0,ring3[0]*54-88,ring3[1]*54-70],['pillar',1,ring3[0]*54+142,ring3[1]*54-70]],lanterns:[...[[7,10],[19,10],[10,13],[16,13]].map(([x,y])=>[(x+DX)*54+27,(y+DY)*54+30]),[ring3[0]*54-104,ring3[1]*54+116],[ring3[0]*54+158,ring3[1]*54+116]],
- signs:signs3,gate:[729+DX*54,269+DY*54],mill:[729+DX*54,876+DY*54,id(13+DX,15+DY)]}):null;
+ houses:TOWN.npc.map(([x,y],i)=>({v:i,x:(CX+x)*54+27,y:(CY+y)*54-2})),stalls:stalls3,arena:[ring3[0]*54+27,ring3[1]*54+27,134,112],props:[['pillar',0,ring3[0]*54-88,ring3[1]*54-70],['pillar',1,ring3[0]*54+142,ring3[1]*54-70]],lanterns:[...TOWN.lamps.map(([x,y])=>[(CX+x)*54+27,(CY+y)*54+30]),[ring3[0]*54-104,ring3[1]*54+116],[ring3[0]*54+158,ring3[1]*54+116]],
+ signs:signs3,gate:[729+DX*54,269+DY*54],mill:[(CX+TOWN.mark[0])*54+27,(CY+TOWN.mark[1])*54+66,id(CX+TOWN.mark[0],CY+TOWN.mark[1])]}):null;
 if(D3)view.classList.add('d3');
 const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+'px';
  const stage=el('div','','pstage14');view.append(stage,land);
@@ -1159,7 +1173,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  // potwory, skrzynie i ślady też nie mogą ginąć za koroną drzewa
  const low3=[];for(const e of SPR.values())if(e!==meEnt&&e.img?.visible&&!e.node.classList.contains('peer12')&&Math.abs(e.rx-mx)<VW0&&Math.abs(e.ry-my)<VH0)low3.push([e.rx-e.dx+27,e.ry-e.dy]);
  for(const [o,im] of BODY){if(o.spin){if(!CALM){im.setRotation(now/2600);spin=true}}
- if(o.tall){let want=my<o.z&&o.y-my-20<o.h*.98&&Math.abs(mx-o.x)<o.w*.42?.42:1;if(want===1)for(const [sx,sy] of low3)if(sy<o.z&&o.y-sy-20<o.h*.92&&Math.abs(sx-o.x)<o.w*.4){want=.55;break}if(im.alpha!==want){const a=im.alpha+(want-im.alpha)*Math.min(1,delta/110);im.setAlpha(Math.abs(a-want)<.02?want:a);busy=true}}}
+ if(o.tall){let want=my<o.z&&o.y-my-20<o.h*.98&&Math.abs(mx-o.x)<o.w*.42?.42:1;if(want===1)for(const [sx,sy] of low3)if(sy<o.z&&o.y-sy-20<o.h*.92&&Math.abs(sx-o.x)<o.w*.4){want='house work stall mark'.includes(o.name)?.8:.55;break}if(im.alpha!==want){const a=im.alpha+(want-im.alpha)*Math.min(1,delta/110);im.setAlpha(Math.abs(a-want)<.02?want:a);busy=true}}}
  return busy?2:spin?1:0}
  // ---- klatka: płynny ruch postaci + kamera przyklejona do pupila ----
  let meEnt=null;
@@ -2068,7 +2082,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  let arrival=null;misPaint();
  me.append(nearby);screen.append(talk);
  const resize=new ResizeObserver(()=>{VW=view.clientWidth;VH=view.clientHeight;if(VW){VW0=VW;VH0=VH}camKey='';if(PH.game&&VW){const d=Math.min(2,window.devicePixelRatio||1);try{PH.game.scale.resize(Math.round(VW*d),Math.round(VH*d));PH.game.scale.setZoom(1/d);PH.idle=0;PH.game.loop.wake()}catch{}}camera();chunks(true)});resize.observe(view);document.addEventListener('keydown',keydown);document.addEventListener('keyup',up);window.addEventListener('blur',release);
- function safeTown(p){return X(p)>=7+DX&&X(p)<=19+DX&&Y(p)>=8+DY&&Y(p)<=13+DY}
+ function safeTown(p){return !cave&&inTown(X(p),Y(p))}
  function tick(){
  const t=Date.now(),halt=paused();
  if(halt!==PH.zz){PH.zz=halt;wake()}

@@ -714,10 +714,12 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  svgTex(sized(pw,ph),key,pw,ph).then(()=>{if(dead)return;PH.base=sc.add.image(0,0,key).setOrigin(0).setDisplaySize(W,Hh).setDepth(-1e6);view.classList.add('ready14');wake();spritesOn();nightSet();chunks(true)}).catch(fallback)},
  update(time,delta){frame(Math.min(delta||16,250))}}});
  }catch(e){PH.game=null}}
- function wake(){PH.idle=0;try{PH.game?.loop.wake()}catch{}}
+ function wake(){PH.idle=0;if(!PH.game?.loop?.running)PH.last=0;try{PH.game?.loop.wake()}catch{}}
  // ---- klatka: płynny ruch postaci + kamera przyklejona do pupila ----
  let meEnt=null;
  function frame(delta){if(!PH.cam||dead)return;let busy=false,idleAnim=false;const now14=performance.now();
+ // własny pomiar czasu klatki: Phaser uśrednia deltę, co po przycięciu dawało zwalnianie
+ delta=Math.min(120,now14-(PH.last||now14-16));PH.last=now14;stepMove(Date.now());
  for(const e of SPR.values()){if(!e.img)continue;
  // oddychanie i mruganie tylko u postaci widocznych na ekranie
  const seen14=!!PH.cur&&e.img.visible&&e.rx>-PH.cur[0]-90&&e.rx<-PH.cur[0]+VW0+90&&e.ry>-PH.cur[1]-90&&e.ry<-PH.cur[1]+VH0+90;
@@ -747,10 +749,13 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  const lid=src.replace(/<g class="zeyes">/,'<g class="zeyes" transform="translate(0 97) scale(1 .08)">'),bk='bl'+id;if(lid!==src&&!CALM)jobs.push(rasterize(lid,ent.w,ent.h,bk));
  return Promise.all(jobs).then(()=>{ent.key=key;ent.blink=jobs.length>1?bk:null})}
  function moveEnt(e,delta){let moving=false;
- if(e.rx!==e.tx||e.ry!==e.ty){const dx=e.tx-e.rx,dy=e.ty-e.ry,d=Math.hypot(dx,dy),st=e.spd*delta;
- if(st>=d||d<.3){e.rx=e.tx;e.ry=e.ty}else{e.rx+=dx/d*st;e.ry+=dy/d*st}moving=true;e.ph+=delta;if(Math.abs(dx)>.5&&e.walker)e.img.setFlipX(dx<0)}
+ // stałe tempo po kolejnych polach; gdy postać zostanie w tyle, łagodnie przyspiesza zamiast przeskakiwać
+ if(e.path.length){let left=0,px=e.rx,py=e.ry;for(const [x,y] of e.path){left+=Math.hypot(x-px,y-py);px=x;py=y}
+ let st=size/(e.walkMs()*1.08)*Math.min(3,Math.max(1,1+(left/size-1)*.6))*delta;moving=true;e.ph+=delta;
+ while(e.path.length){const [x,y]=e.path[0],dx=x-e.rx,dy=y-e.ry,d=Math.hypot(dx,dy);if(Math.abs(dx)>.5&&e.walker)e.img.setFlipX(dx<0);
+ if(st>=d){e.rx=x;e.ry=y;st-=d;e.path.shift()}else{e.rx+=dx/d*st;e.ry+=dy/d*st;break}}}
  else if(e.ph){e.ph=0}
- const cyc=moving&&e.walker&&!CALM?Math.sin(e.ph/(e.step||140)*Math.PI):0,bob=Math.abs(cyc)*4;
+ const cyc=moving&&e.walker&&!CALM?Math.sin(e.ph/140*Math.PI):0,bob=Math.abs(cyc)*4;
  e.img.setPosition(e.rx+e.w/2+e.ox,e.ry+e.h+e.oy+(e.by||0)-bob);e.img.setRotation(cyc*.07);
  const base=e.ry-e.dy;e.img.setDepth(base+e.bonus);
  const ox=Math.round((e.rx-e.tx)*10)/10,oy=Math.round((e.ry-e.ty)*10)/10,tr=(ox||oy)?ox+'px '+oy+'px':'';if(tr!==e.trs){e.trs=tr;e.node.style.translate=tr}
@@ -775,16 +780,17 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  if(node.classList.contains('open14')&&!ent.opened){ent.opened=true;PH.scene.tweens.add({targets:img,alpha:0,scaleX:img.scaleX*1.25,scaleY:img.scaleY*1.25,duration:600})}
  applyLook(ent);wake()}
  const tf=node.style.transform;if(tf===ent.tf&&!instant)return;ent.tf=tf;
- const [px,py]=posOf(node),tx=px+ent.dx,ty=py+ent.dy,now=performance.now();
- if(instant||!ent.placed||node.classList.contains('snap12')||Math.hypot(tx-ent.rx,ty-ent.ry)>size*2.6){ent.rx=tx;ent.ry=ty}
- else{const gap=now-ent.lastAt;if(gap<900){const g=Math.min(700,Math.max(55,gap));ent.step=ent.step?ent.step*.55+g*.45:g}ent.spd=Math.hypot(tx-ent.rx,ty-ent.ry)/((ent.step||ent.def)*1.3)}
- ent.tx=tx;ent.ty=ty;ent.lastAt=now;ent.placed=true;wake()}
+ const [px,py]=posOf(node),tx=px+ent.dx,ty=py+ent.dy;
+ // przeskok tylko przy prawdziwym przeniesieniu (np. powrót do obozu), liczonym od poprzedniego pola
+ if(instant||!ent.placed||node.classList.contains('snap12')||Math.hypot(tx-ent.tx,ty-ent.ty)>size*2.6){ent.rx=tx;ent.ry=ty;ent.path=[]}
+ else if(tx!==ent.tx||ty!==ent.ty)ent.path.push([tx,ty]);
+ ent.tx=tx;ent.ty=ty;ent.placed=true;wake()}
  function adopt(node){if(!PH.scene||SPR.has(node)||!node.isConnected||!node.classList.contains('sprite'))return;const svg=node.querySelector(':scope>svg');if(!svg)return;
  const wasH=node.hidden;if(wasH)node.hidden=false;const nr=node.getBoundingClientRect(),sr=svg.getBoundingClientRect();if(wasH)node.hidden=true;
  if(!sr.width||!sr.height)return;const dx=sr.left-nr.left,dy=sr.top-nr.top,w=sr.width,h=sr.height,src=svg.outerHTML;
  const cl=node.classList,isMe=node===me,peer=cl.contains('peer12'),mon=cl.contains('monster');
- const ent={node,img:null,dx,dy,w,h,placed:false,ring:null,rx:0,ry:0,tx:0,ty:0,spd:0,step:0,lastAt:0,ph:0,ox:0,oy:0,trs:'',tf:null,st:'',
- def:isMe?140:peer?115:mon?260:200,walker:isMe||peer||mon,bonus:(cl.contains('player')?.5:0)+(cl.contains('raidboss14')?.3:0)};SPR.set(node,ent);
+ const ent={node,img:null,dx,dy,w,h,placed:false,ring:null,rx:0,ry:0,tx:0,ty:0,path:[],ph:0,ox:0,oy:0,trs:'',tf:null,st:'',
+ walkMs:isMe?stepMs:()=>peer?115:mon?600:200,walker:isMe||peer||mon,bonus:(cl.contains('player')?.5:0)+(cl.contains('raidboss14')?.3:0)};SPR.set(node,ent);
  const bs=getComputedStyle(node,'::before');if(bs.content&&bs.content!=='none'&&parseFloat(bs.borderTopWidth)>0&&parseFloat(bs.width)>0){const bw=parseFloat(bs.borderTopWidth),bb=bs.boxSizing==='border-box',ow=parseFloat(bs.width)+(bb?0:2*bw),oh=parseFloat(bs.height)+(bb?0:2*bw),bot=parseFloat(bs.bottom)||0;
  ent.ringSpec={cx:node.offsetWidth/2,cy:node.offsetHeight-bot-oh/2,w:ow-bw,h:oh-bw,bw,stroke:col(bs.borderTopColor),fill:col(bs.backgroundColor)};node.classList.add('ring14')}
  const art=document.createElement('i');art.className='art14';art.style.cssText='position:absolute;left:'+dx+'px;top:'+dy+'px;width:'+w+'px;height:'+h+'px;display:block';
@@ -1038,7 +1044,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  function dot(p,c,r){ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(p)*cs+cs/2,Y(p)*cs+cs/2,Math.max(1.6,r*cs/6),0,7);ctx.fill()}
  mobs.forEach(m=>{if(!m.node.hidden&&dist(pos,m.p)<=(cave?7:9))dot(m.p,'#ff815e',2.4)});for(const s of places)dot(s.p,s.type==='gate'||s.type==='exit'?'#bc9fff':'#94fff5',3);chests.forEach(c=>{if(!c.done&&seen.has(c.p))dot(c.p,'#ffa94d',3.2)});if(raid.node&&!raid.st?.killed)dot(raid.p,'#ff4d8d',5.5);if(gold.node)dot(gold.p,'#ffe14d',5);if(!boss.hidden||(!cave&&revealed.has(key)))dot(den,'#ffcf41',5);dot(pos,'#fff',4)
  }
- let direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,held='',pending=false,ambushAt=0;
+ let tap=0,direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,keys=new Map(),pending=false,ambushAt=0;
  const paused=()=>talk.open||$('drawer').open||document.hidden||document.body.classList.contains('reading9');
  const effects=['Cięcie','Bariera','Unik','Leczenie'],cost=[20,25,15,35],delay=[3,6,4,9];
  let psBtn=null;
@@ -1074,22 +1080,27 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  }
  function save(){try{localStorage.setItem(saveKey,pos)}catch{}}
  function walk(n){if(!blocked.has(pos+n)&&!fighting){pos+=n;place(me,pos);camera();save()}}
+ // jeden krok co stały czas, liczony z klatek gry (tick jest zapasem, gdy rysowanie śpi)
+ function stepMs(){return (home.game?.work?.buff?.[7]||0)>now()?70:125}
+ function stepMove(t){if(fighting||t<nextMove||paused())return;const go=tap||direction;tap=0;
+ if(!go&&!queue.length)return;
+ nextMove=(t-nextMove<100?nextMove:t)+stepMs();walk(go||queue.shift()-pos)}
  stick.append(handle);
  let stickR=null;function steer(e){if(!stick.hasPointerCapture(e.pointerId))return;const r=stickR||(stickR=stick.getBoundingClientRect()),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y);
  const reach=Math.max(24,r.width*.3);direction=l<reach*.3?0:Math.abs(x)>Math.abs(y)?Math.sign(x):Math.sign(y)*N;
  handle.style.transform='translate('+x/Math.max(1,l/reach)+'px,'+y/Math.max(1,l/reach)+'px)'}
  stick.onpointerdown=e=>{queue=[];stickR=stick.getBoundingClientRect();stick.setPointerCapture(e.pointerId);steer(e)};stick.onpointermove=steer;
- function release(){direction=0;held='';handle.style.transform='none'}
+ function release(){direction=tap=0;keys.clear();handle.style.transform='none'}
  stick.onlostpointercapture=release;stick.onpointercancel=release;stick.onpointerup=release;
  function keydown(e){if(paused()||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea'))return;
  const key=e.key.toLowerCase(),n=({w:-N,a:-1,s:N,d:1,arrowup:-N,arrowdown:N,arrowleft:-1,arrowright:1})[key];
- if(n){e.preventDefault();if(!e.repeat&&!fighting){arrival=null;held=key;queue=[];direction=n;walk(n);nextMove=Date.now()+170;track()}}
+ if(n){e.preventDefault();if(!e.repeat&&!fighting){arrival=null;keys.delete(key);keys.set(key,n);queue=[];direction=tap=n;stepMove(Date.now());wake();track()}}
  else if(!e.repeat&&/^[1-4]$/.test(key))cast(+key-1);
  else if(!e.repeat&&/^[5-90]$/.test(key))emote((+key+5)%10);
  else if(!e.repeat&&key==='r')petSkill();
  else if(e.key===' '&&!e.repeat){e.preventDefault();action.click()}
  else if(key==='e'&&!e.repeat&&!fighting){const c=closest();if(c){e.preventDefault();visit(c)}}}
- function up(e){if(e.key.toLowerCase()===held)release()}
+ function up(e){if(keys.delete(e.key.toLowerCase()))direction=[...keys.values()].pop()||0}
  async function rpc(op,m,token){const {error,data}=await sb.rpc('pet_quest',{op,choice:k,target:cave&&op==='hunt'?m.i+'@'+caveFloor:String(m.i),token});if(error)throw error;return data}
  action.onclick=async()=>{
  if(!focus||fighting||busy||queue.length)return;
@@ -1406,7 +1417,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  const t=Date.now(),halt=paused();
  if(halt!==PH.zz){PH.zz=halt;wake()}
  if(halt){release();return}
- if(!fighting&&t>=nextMove){if(direction)walk(direction);else if(queue.length)walk(queue.shift()-pos);nextMove=t+((home.game?.work?.buff?.[7]||0)>now()?70:125)}
+ stepMove(t);
  if(arrival&&!queue.length){const s=arrival;arrival=null;if(pos===s.p)visit(s)}if(t>=regen){regen=t+1000;v.mp=Math.min(mpMax,v.mp+(fighting?3:7));if(!fighting&&!cave)v.hp=Math.min(max,v.hp+Math.ceil(max*.04));paint()}
  for(const m of mobs)setH(m.node,m===enemy?pending:m.back>now());
  if(t>=patrol&&!fighting){

@@ -331,7 +331,7 @@ function renderCollection(){
  }else if(pet)row.append(btn('Ustaw jako aktywnego',()=>act('switch'),'primary'));
  else if(canAdopt(i))row.append(form(false));
  if(!active)info.append(row);
- if(!pet){if(canAdopt(i))info.append(el('p',home.active?'Możesz już dodać tego pupila do kolekcji. Zacznie z poziomem równym 80% poziomu twojego najsilniejszego pupila.':'Pierwszy pupil jest za darmo. Następne odblokujesz, zdobywając XP.'));
+ if(!pet){if(canAdopt(i))info.append(el('p',home.active?'Możesz już dodać tego pupila do kolekcji. Zacznie od 1. poziomu, a nowy poziom zdobędziesz najłatwiej w pierwszym świecie.':'Pierwszy pupil jest za darmo. Następne odblokujesz, zdobywając XP.'));
  else{const list=el('ul','','req19'),q=(ok,t)=>list.append(el('li',(ok?'✓ ':'')+t,ok?'ok':''));
  if(home.active){q(missing<=0,'XP kolekcji: '+Math.min(home.total,threshold(i))+' / '+threshold(i));if(bossOf(i)>=0)q(bossDone(i),'Pokonaj: '+bosses[bossOf(i)]+' (świat '+(bossOf(i)+1)+')')}else q(false,'Najpierw wybierz kota, psa albo królika.');
  info.append(el('p','Aby dołączył do ciebie:'),list)}}
@@ -2899,7 +2899,7 @@ async function act(action,pet_name=null){
   if(action==='switch'||action==='adopt')await spoils.wait();
   const {data,error}=await sb.rpc('pet_home',{action,species:speciesId,pet_name});if(error)throw error;
   const wore=Object.keys(home.game?.gear||{}).length;home={...home,...data};if(data.gear&&home.game)home.game={...home.game,gear:data.gear};const off=data.gear&&home.game?wore-Object.keys(data.gear).length:0;selected=species.findIndex(x=>x[0]===home.active);if(!['feed','play','rename'].includes(action)||!softRender())render();
-  msg.textContent=({feed:'Smacznego! +15 XP',play:'Udana zabawa! +15 XP',rename:'Imię zapisane.',switch:'Aktywny pupil zmieniony.',adopt:'Pupil dołączył do kolekcji!'})[action]+(off>0?' Zdjęto sprzęt za mocny dla tego poziomu ('+off+' szt.). Leży w Ekwipunku.':'');
+  msg.textContent=({feed:'Smacznego! +15 XP',play:'Udana zabawa! +15 XP',rename:'Imię zapisane.',switch:'Aktywny pupil zmieniony.',adopt:'Pupil dołączył do kolekcji i zaczyna od 1. poziomu!'})[action]+(off>0?' Zdjęto sprzęt za mocny dla tego poziomu ('+off+' szt.). Leży w Ekwipunku.':'');
   if(['play','feed'].includes(action)){
    const stage=hero.querySelector('.zscene');stage.classList.add(action);stage.append(el('b',action==='play'?'★':'♥','zpop'))
   }

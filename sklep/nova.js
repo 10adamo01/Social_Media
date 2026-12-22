@@ -235,7 +235,7 @@ function shop(api){
  const q=s=>root.querySelector(s),roll=q('.nv-roll'),strip=q('.nv-strip'),result=q('.nv-result'),info=q('.nv-info'),actions=q('.nv-actions');
 
  const packs=[['nova','Nova',100,odds],['kuznia','Smocza Kuźnia',350,[0,0,45,34,17,4]],['glebiny','Głębiny',750,[0,0,30,40,22,8]]];
- if(gear)packs[index]=['pet'+k,['Drewniana','Starożytna','Smoczy skarbiec','Kosmiczna'][k],[100,300,750,1500][k],grades.map((_,g)=>[60,30,10][g-k]||0)];
+ if(gear)packs[index]=['pet'+k,['Drewniana','Starożytna','Smoczy skarbiec','Kosmiczna'][k],[150,450,1200,3000][k],grades.map((_,g)=>[60,30,10][g-k]||0)];
  let pack=packs[0],stock=all;
  const chest=q('.nv-box'),original=chest.innerHTML;
  function choose(i){

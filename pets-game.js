@@ -1861,7 +1861,9 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  }
  call('finish17',n,task.id+':'+p+':'+band,result)
  };save()
- },task?.seed)
+ },task?.seed);
+ // wyjście w każdej chwili: bez nagrody, składniki zostają
+ const leave=btn('Opuść minigierkę',()=>{if(seq===generation17)draw()},'leave24');leave.title='Bez nagrody, składniki zostają';body.append(leave)
  }
  if(guest17)begin({});else call('start17',n,n===0&&bait17?'bait':'',begin)
  }

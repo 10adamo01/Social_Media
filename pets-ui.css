@@ -674,3 +674,6 @@ body.reading9{background:var(--wood-planks),radial-gradient(ellipse at 50% 0,#4a
 @media(max-width:700px){#zoo .room24>svg{height:230px}#zoo .say24{display:block}#zoo .restbar24{flex-direction:column;align-items:stretch;gap:10px}#zoo .restbar24>button{flex:none;width:100%}#zoo .notes24{grid-template-columns:repeat(2,minmax(0,1fr))}#zoo .board24{padding:10px 8px;border-width:5px}#zoo .note24{padding:16px 9px 10px}}
 @media(max-height:520px){#zoo .room24>svg{height:190px}}
 #zoo dialog.inn24:focus{outline:none}
+
+/* wyjście z minigierki */
+#zoo .session17 .leave24{display:block;width:auto;min-height:44px;margin:14px auto 0;padding:6px 18px}

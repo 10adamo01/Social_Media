@@ -438,7 +438,7 @@ function petPoses(src){
  return list}
 const bosses=['Król mchów','Strażnik korzeni','Wąż piasków','Lodowy golem','Smok popiołu','Cień twierdzy','Pożeracz gwiazd','Król Awokado'],colors=['#88ed80','#3ee0ae','#ffbf6a','#85eaff','#ff7149','#bf96ff','#879cff','#bdf651'];
 // statystyki bossów; te same liczby są w bazie (pet_quest: start i strike). moc i poz to poziom, przy którym walka jest wyrównana
-const BOSS={hp:[950,1270,1710,2240,2990,4010,5380,7010],arm:[11,15,19,25,32,40,49,61],atk:[8,10,12,15,19,25,32,42],moc:[1260,2100,3020,4170,5560,7180,9030,11210],poz:[12,19,26,34,43,53,64,77]},ALL=15;
+const BOSS={hp:[1550,2550,3150,4500,5800,8100,9850,15500],arm:[11,16,20,26,31,40,46,59],atk:[11,16,19,26,33,45,55,82],moc:[1920,3330,4390,6040,7570,9770,11480,14810],poz:[13,19,26,34,43,53,64,77]},ALL=15;
 const realms=['Zielona polana','Zaczarowany las','Pustynia','Lodowa kraina','Wulkan','Mroczna twierdza','Kosmos','Kraina Awokado'];
 const spells=['Deszcz zarodników','Ciernisty splot','Jadowity kolec','Lodowa iglica','Ognisty oddech','Widmowe ostrze','Puls supernowej','Pestka zagłady'];
 function foe(k){
@@ -1952,7 +1952,7 @@ const big=BIG(),span=cave?N:big?N:30,tall=cave?H:span,px0=big?Math.min(16,Math.f
  const t=Date.now();if(t>=hitAt){hurt(1);hitAt=t+pace(speed)}
  if(m.hp>0&&t>=retaliate){
  land.__act?.(m.node,'a',(X(pos)-X(m.p))*26,(Y(pos)-Y(m.p))*22);const dodge=t<evade||Math.random()<dodgeP(speed);
- const damage=dodge?0:Math.max(1,Math.round(BAL.dmg[k]*(1+.1*m.type)*(m.nest?.8:m.elite?.85:1)*(cave?1.1*(1+.12*(caveFloor-1)):1)*armor(def)*(t<shield?.25:1)));
+ const damage=dodge?0:Math.max(1,Math.round(BAL.dmg[k]*(1+.1*m.type)*(m.nest?.8:m.elite?.85:1)*(cave?1.1*(1+.18*(caveFloor-1)):1)*armor(def)*(t<shield?.25:1)));
  v.hp=Math.max(0,v.hp-damage);pop(me,dodge?'Unik!':'−'+damage,dodge?'#96f4ff':'#ff948a',dodge?'':'hurt14');if(!dodge){sfx('hurt');me.firstElementChild?.animate([{filter:'drop-shadow(0 0 10px #ff4d4d) brightness(1.6)'},{filter:'none'}],260)}retaliate=t+1500
  }
  log.textContent=foeName(m)+' · '+m.hp+' HP  ·  '+(retaliate-t<700?'Nadchodzi atak!':'Atak automatyczny');paint();
@@ -2167,7 +2167,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  for(const s of places)if(s.mark){const t=npcMark(s.n);s.mark.hidden=!t;s.mark.className='mark18'+(t==='ready'||t==='busy'?' '+t:'')}
  const st=misOf(k),m=misDef(k,st.n),F=last19();track18.hidden=guest||nextLocked()||!m&&(!F||!!home.game?.boss?.[k]);if(track18.hidden)return;
  const go=btn('Wskazówka',misHint,'go18');if(hint24&&hint24.key!==hintKey()){hint24=null;hintTxt=''}const tip24=el('small',hintTxt,'tip24');tip24.hidden=!hintTxt;
- if(!m){track18.replaceChildren(el('b','Finał: '+F.title),el('span','Pokonaj bossa: '+bosses[k]),tip24,go);return}
+ if(!m){track18.replaceChildren(el('b','Finał: '+F.title),el('span',prepDone(k)?'Pokonaj bossa: '+bosses[k]:'Zapasy na wyprawę: '+NPC[F.npc].name),tip24,go);return}
  const ready=misReady(k),have=misHave(k,m),who=NPC[m.npc];track18.replaceChildren(el('b',(st.on?'Misja: ':'Nowa misja: ')+m.title),el('span',!st.on?'Porozmawiaj: '+who.name+' '+zoneName[who.strefa]:ready?'Gotowe! Wróć do: '+who.name:m.todo+(m.need>1?' · '+have+'/'+m.need:'')));
  if(st.on){const b=el('i','','mis18bar');b.style.setProperty('--pct',100*have/m.need+'%');track18.append(b)}
  track18.append(heatEl,tip24,go);heat24();
@@ -2189,7 +2189,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  function misHint(){
  if(fighting||busy)return;const st=misOf(k),m=misDef(k,st.n),F=last19();if(!m&&!F)return;
  const at=(t,l)=>{const s=byType(t);if(s)hint(s.p,l)},alive=()=>near(mobs.filter(o=>!o.nest&&!o.elite&&o.back<=now()&&(m.type!=='type'||o.type===m.arg)));
- if(!m){if(revealed.has(surfaceKey)||plot.relikt){if(cave)return at('exit','Wyjście z groty');revealed.add(surfaceKey);track();return hint(den,'Boss '+bosses[k])}
+ if(!m){if(revealed.has(surfaceKey)||plot.relikt){if(cave)return at('exit','Wyjście z groty');revealed.add(surfaceKey);track();const s=!prepDone(k)&&places.find(s=>s.type==='npc'&&s.n===F.npc);if(s)return hint(s.p,NPC[F.npc].name);return hint(den,'Boss '+bosses[k])}
  return at(cave?'relic':'gate',cave?'Relikt':'Grota')}
  const want=st.on&&!misReady(k)?floorOf(m):0,person=n=>{const s=places.find(s=>s.type==='npc'&&s.n===n);if(s)hint(s.p,NPC[n].name)};
  const foe=t=>t?hint(t.p,'Najbliższe potwory',5):void(log.textContent='Potwory zaraz wrócą.');
@@ -2231,10 +2231,17 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  // rozmowa przed walką z bossem: statystyki obu stron i warunki wejścia
  function bossStats(){const box=el('div','','boss19'),pic=el('span');pic.innerHTML=foe(k);const t=el('div');t.append(el('b',bosses[k]),el('small','Życie '+BOSS.hp[k]+' · Atak '+BOSS.atk[k]+' · Pancerz '+BOSS.arm[k]));
  const row=(l,mine,his)=>{const ok=mine>=his,e=el('p',(ok?'✓ ':'')+l+': '+mine+' (zalecane '+his+')',ok?'ok19':'low19');t.append(e)};row('Twoja moc',power,BOSS.moc[k]);row('Poziom pupila',lv,BOSS.poz[k]);box.append(pic,t);return box}
+ function prepCard(again){
+ const c=el('div','','mis18 on'),need=el('div','','matneed24'),F=window.ZPF.finales[k],lacks=PREP[k].filter(([i,n])=>haveGood(i)<n);
+ c.append(el('h4','Zapasy na wyprawę'),el('p',F.zapasy));need.append(el('span','Potrzeba:'));PREP[k].forEach(([i,n])=>need.append(goodNeed(i,haveGood(i),n)));c.append(need);
+ const go=btn('Spakuj zapasy',async()=>{go.disabled=true;if(await misCall('prep',k)){sfx('win');log.textContent='Zapasy spakowane. '+bosses[k]+' czeka!'}talk.close();again()},'primary');if(!lacks.length)c.append(go);
+ else c.append(el('small','Brakuje: '+lacks.map(([i,n])=>goods[i]+' ('+(n-haveGood(i))+')').join(', ')+'. Zrobisz je w Profesjach albo kupisz na Rynku.','warn14'),btn('Otwórz Profesje',()=>{talk.close();$('petTabs').querySelector('[data-tab="jobs"]')?.click()},'primary'));
+ return c}
  function bossGate(){
  if(busy||fighting||dead)return;release();queue=[];talk.className='talk10';talk.replaceChildren(el('small',region+' · boss'),el('h3',bosses[k]),bossStats());
  const say=t=>talk.append(el('p',t)),wait=(home.game?.rest||0)-Math.floor(now());
  if(!bossReady(k)){const n=misOf(k).n;say('Droga jest zamknięta. Najpierw pomóż mieszkańcom: ukończone misje '+n+' / '+ALL+'.');const b=el('i',n+' / '+ALL,'mis18bar');b.style.setProperty('--pct',100*n/ALL+'%');talk.append(b,btn('Wskazówka do misji',()=>{talk.close();misHint()},'primary'))}
+ else if(!prepDone(k))talk.append(prepCard(bossGate));
  else if(wait>0)say('Pupil odpoczywa po ostatniej walce. Spróbuj za '+wait+' s.');
  else{say(power<BOSS.moc[k]*.85?'Boss jest wyraźnie silniejszy. Zdobądź poziomy i lepszy sprzęt albo spróbuj trafiać prawie bezbłędnie.':'Każdy pocisk to jedna runda. Trafiony wzmacnia twój cios i osłabia cios bossa. Pudło boli.');talk.append(btn('Walcz',async()=>{talk.close();const err=await quest('start',k);if(err)log.textContent=msg.textContent},'primary'));say('Po 75 sekundach boss wpada w szał. Przegrana nic nie zabiera, pupil odpoczywa 2 minuty.')}
  talk.append(btn('Trening bez nagród',()=>{talk.close();areaId=k;playBattle(a,null)}),btn('Zamknij',()=>talk.close()));talk.showModal()}
@@ -2246,7 +2253,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  if(guest){say(o.hello);say('Misje są dla graczy z pupilem.');offer('Wybierz pupila',()=>openPanel('kolekcja'));return}
  if(nextLocked()){say(o.hello);say('Najpierw ukończ wcześniejsze światy.');return}
  if(!m){const F=last19(),won=!!home.game?.boss?.[k];
- if(F&&F.npc===s.n){say(won?F.done:F.intro);if(!won){const c=el('div','','mis18 on');c.append(el('h4','Finał · '+F.title),bossStats());c.append(btn('Gdzie jest boss?',()=>{talk.close();misHint()},'primary'));talk.append(c)}return}
+ if(F&&F.npc===s.n){say(won?F.done:F.intro);if(!won){const c=el('div','','mis18 on');c.append(el('h4','Finał · '+F.title),bossStats());c.append(btn('Gdzie jest boss?',()=>{talk.close();misHint()},'primary'));talk.append(prepDone(k)?c:prepCard(()=>visit(s)))}return}
  say(o.hello);say(won||!F?'Wszystkie misje w tym świecie są ukończone.':'Teraz czeka na ciebie '+NPC[F.npc].name+' '+zoneName[NPC[F.npc].strefa]+'.');return}
  const card=el('div','','mis18'+(st.on?' on':'')),again=()=>{talk.close();visit(s)},act=(t,fn)=>{const b=btn(t,async()=>{b.disabled=true;await fn();b.disabled=false},'primary');card.append(b)};
  if(st.on&&m.type==='visit'&&m.arg===s.n&&!st.c){say(window.ZPF.pytania?.[k+':'+st.n]?o.hello:m.odp||o.hello);card.append(el('h4',m.title),el('p','Przychodzisz od: '+NPC[m.npc].name+'.'));deliver24(s,m,st,card,act,again);talk.append(card);return}
@@ -2333,7 +2340,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  talk.append(note,wrap);
  function draw(){
  tiles.forEach((b,id)=>b.setAttribute('aria-pressed',String(id===cur)));
- const n=smithItem=cur,lv=bonus(n),cost=1+Math.floor(lv/2),cr=Math.max(0,lv-4),needLv=cr*3,craft=Math.min(100,1+Math.floor((home.game?.work?.xp?.[6]||0)/100)),haveCr=home.game?.work?.inv?.[1]||0,count=bag[n],gain=[1,2,4,7,11,16][tier(n)],wear=gear[slot(n)]===n,delta=value(n)-value(gear[slot(n)]);
+ const n=smithItem=cur,lv=bonus(n),cost=1+Math.floor(lv/2),cr=Math.max(0,lv-1),needLv=Math.max(1,(lv-4)*3),craft=Math.min(100,1+Math.floor((home.game?.work?.xp?.[6]||0)/100)),haveCr=home.game?.work?.inv?.[1]||0,count=bag[n],gain=[1,2,4,7,11,16][tier(n)],wear=gear[slot(n)]===n,delta=value(n)-value(gear[slot(n)]);
  card.replaceChildren();card.style.setProperty('--quality',inks[tier(n)]);
  const row=el('div','','smithRow'),title=el('div');
  title.append(el('strong',ranks[tier(n)]+'  ·  +'+lv+' / 15'),el('div',label(n)),el('small',wear?'Na wyposażeniu':(delta>=0?'+':'')+delta*12+' mocy po założeniu'));
@@ -2545,9 +2552,9 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
 // odświeża postać, statystyki i plecak na działającej mapie; zwraca false, gdy mapy nie ma
 let gearSync=()=>false;
 // walka: te same wzory liczy baza (pet_quest, op hunt)
-const BAL={hp:[55,105,155,220,320,460,660,940],dmg:[7,9,11,14,18,23,30,39]};
+const BAL={hp:[60,150,240,350,500,700,980,1350],dmg:[8,13,17,22,28,36,46,60]};
 const TR=()=>trait(home.active),blow=(atk,lv)=>(10+.9*atk+.6*lv)*TR()[0],vital=(h,lv)=>Math.round((110+2*h+3*lv)*TR()[1]),pace=sp=>Math.max(420,830-sp*3)*TR()[2],armor=d=>80/(80+d)*TR()[3],dodgeP=sp=>.05+Math.min(.3,sp*.0015)+TR()[5],critP=c=>Math.min(.6,.08+c*.004)+TR()[4];
-const foeHp=(k,type,floor=0,m={})=>Math.round(BAL.hp[k]*(1+.08*type)*(1+.2*Math.max(0,floor-1))*(m.nest?4:m.elite?2.2:1));
+const foeHp=(k,type,floor=0,m={})=>Math.round(BAL.hp[k]*(1+.08*type)*(1+.3*Math.max(0,floor-1))*(m.nest?4:m.elite?2.2:1));
 const pct=x=>(Math.round(x*1000)/10).toLocaleString('pl-PL')+'%';
 function effects18(gear,lv){const M=setOf(gear).mult,[a,d,h,sp,l,c]=slots.map((_,i)=>gear[i]!=null?Math.round(value(gear[i])*M):0),ul=el('ul','','eff18');
  [['Cios '+Math.round(blow(a,lv)),'Miecz dodaje '+Math.round(.9*a)+' z tych obrażeń'],['−'+pct(Math.max(0,1-armor(d))),'O tyle słabsze są ciosy potworów'],[vital(h,lv)+' HP','Zbroja dodaje '+2*h+' zdrowia'],[(pace(sp)/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' s','Tyle trwa jeden cios · unik '+pct(dodgeP(sp))],['+'+pct(Math.min(.1,l*.001)),'Szansa na przedmiot · sakiewka +'+pct(Math.min(.15,l*.0015))+' · mana +'+Math.floor(l/2)],[pct(critP(c)),'Szansa na cios ×1,8']]
@@ -2556,6 +2563,9 @@ function effects18(gear,lv){const M=setOf(gear).mult,[a,d,h,sp,l,c]=slots.map((_
 const misPrize=(k,s)=>({xp:Math.round([18,28,44,64,84,108,132,160][k]*(80+3*s)/100),zc:(10+8*k+2*s)*(s===ALL-1?2:1),ore:1+Math.floor(k/4),tier:s%5===4?Math.min(4,Math.floor(k/2)+(s===ALL-1?1:0)):null});
 const misOf=k=>home.game?.mis?.[k]||{n:0,on:false,c:0},misDef=(k,s)=>window.ZPF?.missions?.[k]?.[s];
 const misHave=(k,m=misDef(k,misOf(k).n))=>!m?0:Math.min(m.need,m.type==='give'?home.game?.work?.inv?.[m.arg]||0:misOf(k).c||0);
+// zapasy na bossa: te same liczby co w bazie (pet_quest, op prep); [materiał, sztuki]
+const PREP=[[[5,2],[4,1]],[[5,3],[4,2]],[[5,3],[7,2]],[[5,4],[9,2]],[[6,3],[7,2]],[[5,4],[6,3]],[[6,4],[8,2],[10,2]],[[5,5],[6,4],[9,3]]];
+const prepDone=k=>!!home.game?.boss?.[k]||!!home.game?.prep?.[k];
 const bossReady=k=>!!home.game?.boss?.[k]||misOf(k).n>=ALL;
 const misReady=k=>{const m=misDef(k,misOf(k).n);return !!m&&misOf(k).on&&misHave(k,m)>=m.need};
 const petPower=()=>{const g=home.game?.gear||{},m=setOf(g).mult;return 50+(level(home.pets[home.active]?.xp||0)-1)*90+slots.reduce((s,_,i)=>s+Math.round(value(g[i])*m)*12,0)};
@@ -2629,7 +2639,7 @@ function playBattle(a,trip){
  endBattle();a.replaceChildren();
  const training=!trip,floor=trip?.floor||0,k=training?areaId:trip.zone,rival=floor?'Strażnik piętra '+floor:bosses[k],id=training?(home.active||'cat'):trip.pet,guest=!home.active;
  // gość ćwiczy z pupilem o sile dobranej do bossa
- const demo=guest?Object.fromEntries([0,1,2,3,4,5].map(i=>[i,[0,1,30,31,60,90,91,120][k]+5*i+i%2])):home.game?.gear||{};
+ const demo=guest?Object.fromEntries([0,1,2,3,4,5].map(i=>[i,30*[1,2,2,3,3,4,4,5][k]+5*i+[2,2,4,2,4,1,2,1][k]])):home.game?.gear||{};
  const mate=training?sparring(k,demo,guest?BOSS.poz[k]+2:level(home.pets[home.active].xp)):null,full=training?{p:mate.pmax,b:mate.bmax}:{p:trip.pmax,b:trip.bmax};
  let php=training?full.p:Math.ceil(trip.php),bhp=training?full.b:Math.ceil(trip.bhp);
  const stage=battlefield(k,id,trip?.kit??(guest?{}:home.game?.gear)),box=el('section','','beat'),sym=['✿','⌁','◆','❄','☄','⚔','✦','●'][k];
@@ -2778,7 +2788,7 @@ async function quest(op,choice=0,target=''){
  recap=null;
  offset=data.clock-Date.now()/1000;home=data;selected=idx(home.active);if(!['equip','remove','best_set'].includes(op)||!softRender())render();
  msg.textContent=op==='start'?'':'Zestaw zapisany.'
- }catch(e){msg.textContent=({limit:'Dzienny limit 40 walk z bossem. Wróć jutro.',missions:'Najpierw ukończ misje mieszkańców.',rest:'Pupil jeszcze odpoczywa po walce.',locked:'Najpierw pokonaj wcześniejszego bossa.'})[e.message]||'Odśwież stronę i sprawdź stan konta.';return e.message||'x'}
+ }catch(e){msg.textContent=({limit:'Dzienny limit 40 walk z bossem. Wróć jutro.',missions:'Najpierw ukończ misje mieszkańców.',supplies:'Najpierw spakuj zapasy na wyprawę.',rest:'Pupil jeszcze odpoczywa po walce.',locked:'Najpierw pokonaj wcześniejszego bossa.'})[e.message]||'Odśwież stronę i sprawdź stan konta.';return e.message||'x'}
  finally{busy=root.inert=false}
 }
 let eqFilter=-1;

@@ -211,7 +211,7 @@ body:has(.screen9):not(.reading9) #zoo :is(.hud9,.quest9,.compass9,.dock9,.targe
 /* tablet i wąskie okno */
 @media(min-width:761px) and (max-width:1060px) and (min-height:521px){
  #zoo .quest9{left:16px;top:188px;transform:none;width:288px;min-width:0;max-width:none;text-align:left}#zoo .quest9 .radar{justify-content:flex-start}
- #zoo .target9{top:auto;bottom:112px}
+ #zoo .screen9{--qb:auto!important}#zoo .target9{top:auto;bottom:112px}
  body:has(.screen9):not(.reading9) #petTabs{bottom:112px}
 }
 
@@ -754,3 +754,5 @@ body:has(.screen9):not(.reading9),:where(body:has(.screen9):not(.reading9)) :whe
 #zoo .pm25{width:30px;height:30px;min-height:0;margin:0;padding:0;border-radius:9px;border:1px solid var(--ui-line);background:var(--ui-sheet);color:var(--ui-text);font-size:19px;font-weight:800;line-height:1}#zoo .pm25:disabled{opacity:.45}
 #zoo .compass9.big .pmbox25{right:24px;top:auto;bottom:84px}
 @media(max-width:760px),(max-height:520px){#zoo .compass9:not(.big) .pmbox25{display:none}#zoo .compass9.big .pm25{width:44px;height:44px;font-size:24px}}
+
+#zoo .item13.fresh25{outline:3px solid #ffd98d;outline-offset:2px}

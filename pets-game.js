@@ -965,7 +965,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  land.classList.add('phaser14');VW0=view.clientWidth||360;VH0=view.clientHeight||640;
  PH.game=new Phaser.Game({type:(/[?&]render=canvas/.test(location.search)?Phaser.CANVAS:Phaser.AUTO),parent:stage,transparent:true,antialias:true,banner:false,audio:{noAudio:true},
  scale:{mode:Phaser.Scale.NONE,width:Math.max(1,Math.round(VW0*dpr)),height:Math.max(1,Math.round(VH0*dpr)),zoom:1/dpr},
- scene:{create(){const sc=this;PH.scene=sc;PH.cam=sc.cameras.main;PH.cam.setOrigin(0,0);PH.cam.setZoom(dpr);if(PH.cur)PH.cam.setScroll(-PH.cur[0],-PH.cur[1]);window.__zpPH=PH;
+ scene:{create(){const sc=this;PH.scene=sc;const vw0=view.clientWidth,vh0=view.clientHeight;if(vw0&&vh0&&(vw0!==sc.scale.width/dpr||vh0!==sc.scale.height/dpr)){VW0=vw0;VH0=vh0;sc.scale.resize(Math.round(vw0*dpr),Math.round(vh0*dpr));sc.scale.setZoom(1/dpr)}PH.cam=sc.cameras.main;PH.cam.setOrigin(0,0);PH.cam.setZoom(dpr);if(PH.cur)PH.cam.setScroll(-PH.cur[0],-PH.cur[1]);window.__zpPH=PH;
  const key='zpmap'+PH.tag,pw=Math.round(W*low),ph=Math.round(Hh*low);
  svgTex(sized(pw,ph),key,pw,ph).then(()=>{if(dead)return;PH.base=sc.add.image(0,0,key).setOrigin(0).setDisplaySize(W,Hh).setDepth(-1e6);view.classList.add('ready14');wake();spritesOn();nightSet();chunks(true)}).catch(fallback)},
  update(time,delta){frame(Math.min(delta||16,250))}}});

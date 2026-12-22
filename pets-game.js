@@ -1446,7 +1446,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  // skrzynie z wyposażeniem pupila – 4 na świat, odnowienie co 30 min, losowe miejsca
  const chestNames=['Drewniana skrzynia','Starożytna skrzynia','Smoczy skarbiec','Kosmiczna skrzynia'],chestInk=['#c98a4b','#5fd6c4','#ff7a59','#b98cff'];
  const chestArt=t=>'<svg viewBox="0 0 64 64" stroke="#1a1426" stroke-width="3" stroke-linejoin="round"><path d="M9 30h46v22H9z" fill="'+chestInk[t]+'"/><path d="M9 30Q9 13 32 13T55 30z" fill="'+chestInk[t]+'"/><path d="M9 30h46M20 15v37M44 15v37" stroke-width="2.5" opacity=".55"/><rect x="27" y="26" width="10" height="12" rx="2" fill="#ffd766"/>'+(t?'<path d="M32 4l2 5 5 1-5 2-2 5-2-5-5-2 5-1z" fill="#fff6c8" stroke="none" opacity=".9"/>':'')+'</svg>';
- const traces=[],dz=home.game?.dz||{},chests=[];let chestBusy=false;
+ const heatEl=el('em','','heat24');heatEl.hidden=true;let hint24=null,hintTxt='';const traces=[],dz=home.game?.dz||{},chests=[];let chestBusy=false;
  if(!cave&&!guest&&Array.isArray(dz.ch)){
  let cseed=7;for(const c of String(dz.d)+':'+k+':'+(user?.id||''))cseed=(cseed*33+c.charCodeAt(0))>>>0;
  const crand=()=>((cseed=Math.imul(cseed,1664525)+1013904223>>>0)/4294967296);
@@ -1510,7 +1510,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  if(chestBusy||c.done||c.lock)return;chestBusy=true;release();queue=[];
  const {data:r,error}=await sb.rpc('pet_quest',{op:'chest',choice:k,target:String(c.i)});chestBusy=false;
  if(error){const m=String(error.message||'');if(m.includes('done')){c.done=true;c.node.hidden=true;c.ready=now()+1800}else log.textContent='Nie udało się otworzyć skrzyni.';return}
- c.done=true;c.node.classList.add('open14');sfx('chest');setTimeout(()=>c.node.hidden=true,700);
+ c.done=true;c.lock24=false;c.node.classList.add('open14');sfx('chest');setTimeout(()=>c.node.hidden=true,700);
  home=r;offset=r.clock-Date.now()/1000;renderLazy();hudRefresh();
  const n=r.loot;c.ready=r.game.dz.ready[k+':'+c.i];c.next=r.game.dz.ch[k*4+c.i];
  screen.querySelector('.loot14t')?.remove();const card=el('button','','loot14t');card.type='button';card.style.setProperty('--q',inks[tier(n)]);const ic=el('span');ic.append(gearIcon(n,46));
@@ -1526,7 +1526,8 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  for(const c of chests)if(c.done&&c.ready<=now()&&dist(pos,c.p)>1){
  c.done=false;c.t=c.next;c.node.remove();c.node=actor(c.p,chestArt(c.t),'chest14 tier'+c.t);c.node.title=chestNames[c.t];
  }
- const ch=chests.find(c=>!c.done&&!c.lock&&dist(pos,c.p)<=1);if(ch&&!fighting&&!queue.length)openChest(ch);
+ for(const c of chests)if(c.skip&&dist(pos,c.p)>1)c.skip=false;const ch=chests.find(c=>!c.done&&!c.lock&&!c.skip&&dist(pos,c.p)<=1);if(ch&&!fighting&&!queue.length&&!talk.open){const st=misOf(k);if(!guest&&!ch.lock24&&st.on&&misDef(k,st.n)?.type==='chest'&&!misReady(k))lockPick(ch);else openChest(ch)}
+ if(traces.length)heat24();
  const tr=traces.find(o=>dist(pos,o.p)<=1);if(tr&&!fighting&&!queue.length)findTrace(tr);
  const by=mobs.filter(m=>m.back<=now()&&dist(pos,m.p)<=1),m=by.find(m=>!m.nest)||by[0],gl=m?.nest?guards(m):0;
  focus=!cave&&d<=1?'boss':m;
@@ -1576,7 +1577,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  ['.quest9','Pierwszy rozdział','Sprawdź bieżący cel. Porozmawiaj w Gospodzie, szukaj śladów i podążaj za wskazówkami do bossa. W panelu Światy wybierzesz rozdział.'],
  ['.dock9','Pierwsza walka','Podejdź do potwora i wybierz „Atakuj”. Pilnuj many i używaj umiejętności pupila.'+(small()?'':' Skróty klawiaturowe to 1–4 i R.')+' Polowania dają XP i Z Coins.'],
  ['.compass9','Skrzynie na mapie','Podejdź do pomarańczowej kropki, żeby zebrać sprzęt. W każdym świecie są cztery skrzynie. Każda odnawia się po 30 minutach.'],
- ['.quest9','Misje mieszkańców','W każdym świecie mieszkają trzy osoby z misjami. Szukaj znaku „!” nad postacią. Bieżącą misję widać w ramce zadania, a „Prowadź” wskaże drogę.'],
+ ['.quest9','Misje mieszkańców','W każdym świecie mieszkają trzy osoby z misjami. Szukaj znaku „!” nad postacią. Bieżącą misję widać w ramce zadania, a „Wskazówka” powie, w którą stronę iść. Resztę znajdź samodzielnie.'],
  ['.compass9','Gniazda potworów','Duży czerwony punkt to gniazdo. Pokonaj czterech strażników, potem zniszcz gniazdo. Zawsze zostawia przedmiot, rudę i więcej Z Coins.'],
  ['[data-tab="sprzet"]','Ubierz pupila','Otwórz Ekwipunek i wybierz część Sprzęt. Porównaj statystyki i załóż najlepsze przedmioty. Zbędny sprzęt możesz rozłożyć na rudę do ulepszeń. W zakładce Skrzynki kupisz kolejne przedmioty za ZC.'],
  ['[data-tab="jobs"]','Zacznij od zbierania','W Profesjach wybierz łowisko, kopalnię, las lub zioła. Użyj „Prowadź na miejsce”. Możesz rozwijać wszystkie siedem profesji na jednym koncie.'],
@@ -1639,10 +1640,10 @@ const big=BIG(),span=cave?N:big?N:30,w=span,h=cave?H:span,px=big?Math.min(16,Mat
  function mark(p,c,r,icon,keep){let [x,y]=at(X(p)+.5,Y(p)+.5);const m=r*u+3,out=x<0||y<0||x>W2||y>H2;if(out&&!keep)return;x=Math.max(m,Math.min(W2-m,x));y=Math.max(m,Math.min(H2-m,y));if(out)ctx.globalAlpha=.85;
  ctx.beginPath();ctx.arc(x,y,r*u,0,7);ctx.fillStyle=icon?'#0b1a2d':c;ctx.fill();ctx.lineWidth=(icon?3.5:2)*u;ctx.strokeStyle=icon?c:'#0b1a2dcc';ctx.stroke();
  if(icon){ctx.fillStyle=c;ctx.font='800 '+Math.round(r*1.25*u)+'px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(icon,x,y+u)}ctx.globalAlpha=1}
- for(const m of mobs)if(!m.node.hidden&&(m.nest||m.elite?seen.has(m.p):dist(pos,m.p)<=R0))m.nest?mark(m.p,'#ff5a3c',13,'✹'):m.elite?mark(m.p,'#fff176',14,'!',true):mark(m.p,'#ff815e',6);
+ for(const m of mobs)if(!m.node.hidden&&(m.nest||m.elite?seen.has(m.p)&&(m.seen||=dist(pos,m.p)<=R0):dist(pos,m.p)<=R0))m.nest?mark(m.p,'#ff5a3c',13,'✹'):m.elite?mark(m.p,'#fff176',14,'!',true):mark(m.p,'#ff815e',6);
  const jobs=['🎣','⛏','🪓','🌿','⚒','⚖'];
  for(const s of places){const n=s.type==='npc'&&npcMark(s.n);n?mark(s.p,'#fff176',15,'!',true):tiny&&s.type!=='gate'&&s.type!=='exit'&&s.type!=='down'&&s.type!=='up'?0:s.type==='npc'?mark(s.p,'#94fff5',11,'☻'):s.type==='work'?mark(s.p,'#ffe4a3',12,jobs[s.skill]):['gate','exit','down','up'].includes(s.type)?mark(s.p,'#cfb4ff',13,{gate:'∩',exit:'∩',down:'↓',up:'↑'}[s.type],true):s.type==='fire'?mark(s.p,'#ffa94d',12,'♨'):s.type==='relic'?mark(s.p,'#94fff5',12,'◆'):mark(s.p,'#94fff5',11,{smith:'⚔',guide:'✦',inn:'☕'}[s.type]||'•')}
- traces.forEach(o=>mark(o.p,'#fff176',14,'?',true));chests.forEach(c=>{if(!c.done&&seen.has(c.p))mark(c.p,'#ffa94d',11,'▣')});if(raid.node&&!raid.st?.killed)mark(raid.p,'#ff6fa4',15,'♛',true);if(gold.node)mark(gold.p,'#ffe14d',13,'★',true);if(!boss.hidden||(!cave&&revealed.has(key)))mark(den,'#ffcf41',16,'☠',true);
+ traces.forEach(o=>o.seen&&mark(o.p,'#fff176',14,'?',true));if(hint24){const [a,b]=at(hint24.x+.5,hint24.y+.5),R=hint24.r*px;if(a<-R||b<-R||a>W2+R||b>H2+R)mark(id(hint24.x,hint24.y),'#fff176',15,'➤',true);else{ctx.beginPath();ctx.arc(a,b,R,0,7);ctx.fillStyle='#fff17633';ctx.fill();ctx.setLineDash([8*u,6*u]);ctx.lineWidth=3*u;ctx.strokeStyle='#fff176';ctx.stroke();ctx.setLineDash([])}}chests.forEach(c=>{if(!c.done&&seen.has(c.p))mark(c.p,'#ffa94d',11,'▣')});if(raid.node&&!raid.st?.killed)mark(raid.p,'#ff6fa4',15,'♛',true);if(gold.node)mark(gold.p,'#ffe14d',13,'★',true);if(!boss.hidden||(!cave&&revealed.has(key)))mark(den,'#ffcf41',16,'☠',true);
  const [mx,my]=at(fx,fy);ctx.fillStyle='#7af2dc55';ctx.beginPath();ctx.arc(mx,my,15*u,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.strokeStyle='#0b1a2d';ctx.lineWidth=3*u;ctx.beginPath();ctx.arc(mx,my,8*u,0,7);ctx.fill();ctx.stroke()
  }
  // podkład minimapy: od razu proste barwy terenu, a po chwili malowana miniatura
@@ -1785,7 +1786,7 @@ const big=BIG(),span=cave?N:big?N:30,w=span,h=cave?H:span,px=big?Math.min(16,Mat
  questBox.addEventListener('click',()=>{if(small()||matchMedia('(max-height:520px)').matches)questBox.classList.toggle('qopen')});
  view.addEventListener('pointerdown',()=>{if(BIG())bigMap(false);screen.classList.remove('menuopen');questBox.classList.remove('qopen')});if(!cave&&ready)setTimeout(()=>{if(!dead&&!talk.open&&!document.querySelector('dialog.starter13[open]'))tutorial(false)},1400);story.prepend(screen);if(!ready)log.textContent='Brak połączenia. Otwórz panel Pupil.';else if(!guest&&nextLocked())log.textContent='Polowania wymagają ukończenia poprzednich krain.';function nextLocked(){return !home.game?.boss?.[k]&&realms.some((_,i)=>i<k&&!home.game?.boss?.[i])}
  const talk=el('dialog','','talk10');talk.setAttribute('aria-label','Rozmowa');talk.addEventListener('click',e=>{if(e.target===talk){const r=talk.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)talk.close()}});const nearby=btn('',()=>visit(closest()),'local10');
-let misSeen='',misInit=false;
+let misSeen='',misInit=false;const forgot24=new Set();
 let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,rank17=0,bait17=false,cache17={},message17='',generation17=0;
  function tradeWindow(site){
  if(dead||busy||fighting)return;queue=[];release();stop16();talk.className='talk10 atlas17';message17='';generation17++;
@@ -1966,40 +1967,75 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  updGoal();goals19();
  for(const s of places)if(s.mark){const t=npcMark(s.n);s.mark.hidden=!t;s.mark.className='mark18'+(t==='ready'||t==='busy'?' '+t:'')}
  const st=misOf(k),m=misDef(k,st.n),F=last19();track18.hidden=guest||nextLocked()||!m&&(!F||!!home.game?.boss?.[k]);if(track18.hidden)return;
- const go=btn('➤ Prowadź',misGuide,'go18');
- if(!m){track18.replaceChildren(el('b','Finał: '+F.title),el('span','Pokonaj bossa: '+bosses[k]),go);return}
+ const go=btn('Wskazówka',misHint,'go18');if(hint24&&hint24.key!==hintKey()){hint24=null;hintTxt=''}const tip24=el('small',hintTxt,'tip24');tip24.hidden=!hintTxt;
+ if(!m){track18.replaceChildren(el('b','Finał: '+F.title),el('span','Pokonaj bossa: '+bosses[k]),tip24,go);return}
  const ready=misReady(k),have=misHave(k,m),who=NPC[m.npc];track18.replaceChildren(el('b',(st.on?'Misja: ':'Nowa misja: ')+m.title),el('span',!st.on?'Porozmawiaj: '+who.name+' '+zoneName[who.strefa]:ready?'Gotowe! Wróć do: '+who.name:m.todo+(m.need>1?' · '+have+'/'+m.need:'')));
  if(st.on){const b=el('i','','mis18bar');b.style.setProperty('--pct',100*have/m.need+'%');track18.append(b)}
- track18.append(go);
+ track18.append(heatEl,tip24,go);heat24();
  if(ready&&misSeen!==k+':'+st.n){misSeen=k+':'+st.n;if(misInit){sfx('level');pop(me,'Misja gotowa!','#7af2dc','crit14')}}misInit=true}
  const goTo=s=>{if(!s)return;if(dist(pos,s.p)<=1){visit(s);return}route(s.p);arrival=s},near=l=>l.sort((a,b)=>dist(a.p,pos)-dist(b.p,pos))[0],byType=t=>places.find(s=>s.type===t);
  const beside=t=>{const step=[t.p+N,t.p-1,t.p+1,t.p-N].filter(p=>!blocked.has(p)).sort((a,b)=>dist(a,pos)-dist(b,pos))[0];route(step??t.p)};
- function misGuide(){
+// podpowiedź: kierunek, odległość i obszar na minimapie; pupila prowadzi gracz
+ const way24=(x,y)=>{const a=Math.atan2(y-Y(pos),x-X(pos));return['na wschód','na południowy wschód','na południe','na południowy zachód','na zachód','na północny zachód','na północ','na północny wschód'][(Math.round(a/Math.PI*4)+8)%8]};
+ const hintKey=()=>{const st=misOf(k);return[st.n,st.on,st.c,(st.f||[]).length,misReady(k)].join()};
+ function hint(p,what,r=0,n=0){if(p==null)return;let x=X(p),y=Y(p);
+ // obszar: cel jest w kole, ale nie na środku
+ if(r){const h=lore(n+40),q=r-3;x+=h%(2*q+1)-q;y+=(h>>>8)%(2*q+1)-q;x=Math.max(1,Math.min(N-2,x));y=Math.max(1,Math.min(H-2,y))}
+ const d=Math.round(Math.abs(x-X(pos))+Math.abs(y-Y(pos)));hint24={x,y,r:r||1.6,key:hintKey()};
+ hintTxt=r&&Math.hypot(x-X(pos),y-Y(pos))<=r?what+': gdzieś w pobliżu. Rozejrzyj się.':what+': idź '+way24(x,y)+', około '+Math.max(1,d)+(d>1&&d%10>1&&d%10<5&&(d%100<12||d%100>14)?' kroki.':d<=1?' krok.':' kroków.');
+ log.textContent=hintTxt+(r?' Szukaj w kole na minimapie.':'');misPaint();map(true)}
+ // im bliżej śladu, tym cieplej
+ function heat24(){const o=near(traces.slice());for(const t of traces){const far=dist(t.p,pos)>4&&!t.seen;if(!far)t.seen=true;if(t.node.hidden!==far)t.node.hidden=far}
+ const d=o?dist(o.p,pos):0,h=!o?'':d<=6?'🔥 Gorąco':d<=13?'Ciepło':d<=22?'Chłodno':'Zimno';if(heatEl.hidden!==!o)heatEl.hidden=!o;if(heatEl.dataset.h!==h){heatEl.dataset.h=h;heatEl.textContent='Ślad: '+h}}
+ function misHint(){
  if(fighting||busy)return;const st=misOf(k),m=misDef(k,st.n),F=last19();if(!m&&!F)return;
- const alive=()=>near(mobs.filter(o=>!o.nest&&!o.elite&&o.back<=now()));
- if(!m){if(revealed.has(surfaceKey)||plot.relikt){if(cave)return goTo(byType('exit'));revealed.add(surfaceKey);track();map(true);route(den);log.textContent='Boss: '+bosses[k]+'. Droga prowadzi do złotego punktu.';return}
- return goTo(byType(cave?'relic':'gate'))}
- const want=st.on&&!misReady(k)?floorOf(m):0,npc=n=>places.find(s=>s.type==='npc'&&s.n===n);
+ const at=(t,l)=>{const s=byType(t);if(s)hint(s.p,l)},alive=()=>near(mobs.filter(o=>!o.nest&&!o.elite&&o.back<=now()&&(m.type!=='type'||o.type===m.arg)));
+ if(!m){if(revealed.has(surfaceKey)||plot.relikt){if(cave)return at('exit','Wyjście z groty');revealed.add(surfaceKey);track();return hint(den,'Boss '+bosses[k])}
+ return at(cave?'relic':'gate',cave?'Relikt':'Grota')}
+ const want=st.on&&!misReady(k)?floorOf(m):0,person=n=>{const s=places.find(s=>s.type==='npc'&&s.n===n);if(s)hint(s.p,NPC[n].name)};
+ const foe=t=>t?hint(t.p,'Najbliższe potwory',5):void(log.textContent='Potwory zaraz wrócą.');
  if(cave){
- if(!want)return goTo(byType('exit'));
- if(want<caveFloor&&m.type!=='cave')return goTo(byType('up'));
- if(want>caveFloor){if((home.game?.depth?.[k]||1)>caveFloor)return goTo(byType('down'));const n=home.game?.cavek?.[k+':'+caveFloor]||0,t=alive();log.textContent='Schody na dół odsłonią się po pokonaniu 8 potworów ('+Math.min(n,8)+'/8).';if(t)beside(t);return}
- const t=m.type==='trace'?near(traces.slice()):m.type==='elite'?mobs.find(o=>o.elite):alive();
- if(t)beside(t);else log.textContent='Potwory zaraz wrócą.';return}
- if(want)return m.type==='trace'||m.type==='elite'||m.type==='cave'?goTo(byType('gate')):null;
- if(!st.on||misReady(k))return goTo(npc(m.npc));
- if(m.type==='visit')return goTo(npc(m.arg));
- if(m.type==='give'||m.type==='job'){const w=m.type==='give'&&m.arg>=4?4:Math.min(4,m.arg);return goTo(places.find(s=>s.skill===w))}
- const t=m.type==='trace'?near(traces.slice()):m.type==='elite'?mobs.find(o=>o.elite):m.type==='chest'?near(chests.filter(c=>!c.done)):m.type==='nest'?near(mobs.filter(o=>o.nest&&o.back<=now())):near(mobs.filter(o=>!o.nest&&!o.elite&&o.back<=now()&&(m.type!=='type'||o.type===m.arg)));
- if(!t){log.textContent=m.type==='nest'?'Gniazda odradzają się po 20 minutach.':m.type==='chest'?'Skrzynie odnawiają się po 30 minutach.':'Potwory zaraz wrócą.';return}
- beside(t)}
+ if(!want)return at('exit','Wyjście z groty');
+ if(want<caveFloor&&m.type!=='cave')return at('up','Schody w górę');
+ if(want>caveFloor){if((home.game?.depth?.[k]||1)>caveFloor)return at('down','Schody w dół');foe(alive());log.textContent='Schody na dół odsłonią się po pokonaniu 8 potworów ('+Math.min(home.game?.cavek?.[k+':'+caveFloor]||0,8)+'/8).';return}
+ if(m.type==='cave')return foe(alive())}
+ else if(want)return at('gate','Grota');
+ else if(!st.on||misReady(k))return person(m.npc);
+ else if(m.type==='visit')return person(m.arg);
+ else if(m.type==='give'||m.type==='job'){const w=m.type==='give'&&m.arg>=4?4:Math.min(4,m.arg),s=places.find(s=>s.skill===w);if(s)hint(s.p,s.name);return}
+ if(m.type==='trace'){const t=near(traces.slice());return t&&hint(t.p,'Ślady',cave?6:9,t.n)}
+ if(m.type==='elite'){const t=mobs.find(o=>o.elite);return t&&hint(t.p,m.foe,cave?6:9)}
+ if(m.type==='chest'){const c=near(chests.filter(c=>!c.done));return c?hint(c.p,'Skrzynia',8,c.i):void(log.textContent='Skrzynie odnawiają się po 30 minutach.')}
+ if(m.type==='nest'){const t=near(mobs.filter(o=>o.nest&&o.back<=now()));return t?hint(t.p,'Gniazdo',8,3):void(log.textContent='Gniazda odradzają się po 20 minutach.')}
+ foe(alive())}
+ // skrzynia z misji ma zamek: trzeba trafić w trzy zapadki
+ function lockPick(c){
+ release();queue=[];c.skip=true;let left=3,at=0,zone=50,half=13,raf=0,wait=0;talk.className='talk10 lock24';
+ const bar=el('div','','lockbar24'),z=el('i'),pin=el('b'),dots=el('p','','lockdots24'),tip=el('p','Zatrzymaj wskaźnik na zielonym polu. Trzy zapadki i skrzynia puści. Po pudle jedna zapadka wraca.'),hit=btn('Zatrzymaj',()=>{
+ if(Date.now()<wait)return;wait=Date.now()+350;
+ if(Math.abs(at-zone)<=half){left--;sfx('pop');tip.textContent=left?'Kliknęło. Zostało zapadek: '+left+'.':'Zamek puścił!';if(!left){cancelAnimationFrame(raf);hit.disabled=true;paintDots();setTimeout(()=>{if(dead)return;talk.close();c.lock24=true;openChest(c)},450);return}half-=2.5}
+ else{left=Math.min(3,left+1);half=[0,8,10.5,13][left];sfx('miss');tip.textContent='Pudło. Zapadka wróciła na miejsce.'}
+ zone=half+4+Math.random()*(92-2*half);draw()},'primary');
+ const paintDots=()=>{dots.textContent='';for(let i=0;i<3;i++)dots.append(el('i','',i<3-left?'ok':''));dots.setAttribute('aria-label','Otwarte zapadki: '+(3-left)+' z 3')},draw=()=>{z.style.left=zone-half+'%';z.style.width=2*half+'%';paintDots()};
+ bar.append(z,pin);talk.replaceChildren(el('small',region+' · misja'),el('h3','Zamek w skrzyni'),dots,bar,tip,hit,btn('Zostaw',()=>talk.close()));draw();
+ const t0=performance.now(),step=t=>{if(!talk.open||dead||!bar.isConnected)return;const u=((t-t0)/(700+left*230))%2;at=100*(u>1?2-u:u);pin.style.left=at+'%';raf=requestAnimationFrame(step)};
+ talk.showModal();hit.focus({preventScroll:true});raf=requestAnimationFrame(step)}
+ // wiadomość trzeba przekazać własnymi słowami: pytanie o to, co mówił zleceniodawca
+ function deliver24(s,m,st,card,act,again){
+ const Q=window.ZPF.pytania?.[k+':'+st.n],key=k+':'+st.n,who=NPC[m.npc];
+ const send=async()=>{if(await misCall('mission_visit',st.n)){log.textContent='Przekazano. Wróć do: '+who.name+'.';if(Q&&m.odp){card.replaceChildren(el('h4','Wiadomość przekazana'),el('p',m.odp),el('p','Wróć teraz do: '+who.name+' '+zoneName[who.strefa]+'.'));const x=talk.querySelector('.npc18+p');if(x)x.remove()}else talk.close()}else again()};
+ if(!Q)return act('Przekaż wiadomość',send);
+ if(forgot24.has(key)){card.append(el('p','To nie to miałeś przekazać. Wróć do: '+who.name+' '+zoneName[who.strefa]+' i posłuchaj jeszcze raz.'));return}
+ const lose=()=>{forgot24.add(key);talk.close();log.textContent='Coś się nie zgadza. Zapytaj jeszcze raz: '+who.name+'.'};
+ card.append(el('p',Q[0],'ask24'));Q.slice(1).map((t,i)=>[lore(i*3+1),t,!i]).sort((a,b)=>a[0]-b[0]).forEach(([,t,ok])=>{const b=btn(t,async()=>{card.querySelectorAll('button').forEach(x=>x.disabled=true);if(ok)await send();else lose()},'ans24');card.append(b)});
+ card.append(btn('Nie pamiętam',lose))}
  // rozmowa przed walką z bossem: statystyki obu stron i warunki wejścia
  function bossStats(){const box=el('div','','boss19'),pic=el('span');pic.innerHTML=foe(k);const t=el('div');t.append(el('b',bosses[k]),el('small','Życie '+BOSS.hp[k]+' · Atak '+BOSS.atk[k]+' · Pancerz '+BOSS.arm[k]));
  const row=(l,mine,his)=>{const ok=mine>=his,e=el('p',(ok?'✓ ':'')+l+': '+mine+' (zalecane '+his+')',ok?'ok19':'low19');t.append(e)};row('Twoja moc',power,BOSS.moc[k]);row('Poziom pupila',lv,BOSS.poz[k]);box.append(pic,t);return box}
  function bossGate(){
  if(busy||fighting||dead)return;release();queue=[];talk.className='talk10';talk.replaceChildren(el('small',region+' · boss'),el('h3',bosses[k]),bossStats());
  const say=t=>talk.append(el('p',t)),wait=(home.game?.rest||0)-Math.floor(now());
- if(!bossReady(k)){const n=misOf(k).n;say('Droga jest zamknięta. Najpierw pomóż mieszkańcom: ukończone misje '+n+' / '+ALL+'.');const b=el('i',n+' / '+ALL,'mis18bar');b.style.setProperty('--pct',100*n/ALL+'%');talk.append(b,btn('Prowadź do misji',()=>{talk.close();misGuide()},'primary'))}
+ if(!bossReady(k)){const n=misOf(k).n;say('Droga jest zamknięta. Najpierw pomóż mieszkańcom: ukończone misje '+n+' / '+ALL+'.');const b=el('i',n+' / '+ALL,'mis18bar');b.style.setProperty('--pct',100*n/ALL+'%');talk.append(b,btn('Wskazówka do misji',()=>{talk.close();misHint()},'primary'))}
  else if(wait>0)say('Pupil odpoczywa po ostatniej walce. Spróbuj za '+wait+' s.');
  else{say(power<BOSS.moc[k]*.85?'Boss jest wyraźnie silniejszy. Zdobądź poziomy i lepszy sprzęt albo spróbuj trafiać prawie bezbłędnie.':'Każdy pocisk to jedna runda. Trafiony wzmacnia twój cios i osłabia cios bossa. Pudło boli.');talk.append(btn('Walcz',async()=>{talk.close();const err=await quest('start',k);if(err)log.textContent=msg.textContent},'primary'));say('Po 75 sekundach boss wpada w szał. Przegrana nic nie zabiera, pupil odpoczywa 2 minuty.')}
  talk.append(btn('Trening bez nagród',()=>{talk.close();areaId=k;playBattle(a,null)}),btn('Zamknij',()=>talk.close()));talk.showModal()}
@@ -2011,10 +2047,10 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  if(guest){say(o.hello);say('Misje są dla graczy z pupilem.');offer('Wybierz pupila',()=>openPanel('kolekcja'));return}
  if(nextLocked()){say(o.hello);say('Najpierw ukończ wcześniejsze światy.');return}
  if(!m){const F=last19(),won=!!home.game?.boss?.[k];
- if(F&&F.npc===s.n){say(won?F.done:F.intro);if(!won){const c=el('div','','mis18 on');c.append(el('h4','Finał · '+F.title),bossStats());c.append(btn('Prowadź do bossa',()=>{talk.close();misGuide()},'primary'));talk.append(c)}return}
+ if(F&&F.npc===s.n){say(won?F.done:F.intro);if(!won){const c=el('div','','mis18 on');c.append(el('h4','Finał · '+F.title),bossStats());c.append(btn('Gdzie jest boss?',()=>{talk.close();misHint()},'primary'));talk.append(c)}return}
  say(o.hello);say(won||!F?'Wszystkie misje w tym świecie są ukończone.':'Teraz czeka na ciebie '+NPC[F.npc].name+' '+zoneName[NPC[F.npc].strefa]+'.');return}
  const card=el('div','','mis18'+(st.on?' on':'')),again=()=>{talk.close();visit(s)},act=(t,fn)=>{const b=btn(t,async()=>{b.disabled=true;await fn();b.disabled=false},'primary');card.append(b)};
- if(st.on&&m.type==='visit'&&m.arg===s.n&&!st.c){say(m.odp||o.hello);card.append(el('h4',m.title),el('p','Wróć teraz do: '+NPC[m.npc].name+' '+zoneName[NPC[m.npc].strefa]+'.'));act('Przekaż wiadomość',async()=>{if(await misCall('mission_visit',st.n)){talk.close();log.textContent='Przekazano. Wróć do: '+NPC[m.npc].name+'.'}else again()});talk.append(card);return}
+ if(st.on&&m.type==='visit'&&m.arg===s.n&&!st.c){say(window.ZPF.pytania?.[k+':'+st.n]?o.hello:m.odp||o.hello);card.append(el('h4',m.title),el('p','Przychodzisz od: '+NPC[m.npc].name+'.'));deliver24(s,m,st,card,act,again);talk.append(card);return}
  if(m.npc!==s.n){say(o.hello);say('Teraz szuka cię '+NPC[m.npc].name+' '+zoneName[NPC[m.npc].strefa]+'.');return}
  const have=misHave(k,m),ready=st.on&&have>=m.need;
  say(ready?m.done:m.intro);card.append(el('h4','Misja '+(st.n+1)+' z '+ALL+' · '+m.title),el('p',m.todo));
@@ -2025,8 +2061,8 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  talk.replaceChildren(el('small',region),el('h3','Misja ukończona!'));const c=el('div','','mis18 done');c.append(el('h4',m.title),prizes({xp:r.gain,zc:r.coins,ore:r.oreGain,tier:null}));
  if(r.loot!=null){const l=el('div','','loot14');l.style.setProperty('--q',inks[tier(r.loot)]);const ic=el('span');ic.append(gearIcon(r.loot,64));l.append(ic,el('b',ranks[tier(r.loot)]),el('p',label(r.loot)));c.append(l)}
  talk.append(c,el('p',nx?'Ciąg dalszy: '+NPC[nx.npc].name+' '+zoneName[NPC[nx.npc].strefa]+'.':home.game?.boss?.[k]?'To była ostatnia misja w tym świecie.':'To była ostatnia misja. Droga do bossa jest otwarta: '+bosses[k]+'. Najpierw porozmawiaj: '+NPC[window.ZPF.finales[k].npc].name+'.'));
- if(nx||!home.game?.boss?.[k])talk.append(btn(nx?'Prowadź dalej':'Prowadź do bossa',()=>{talk.close();misGuide()},'primary'));talk.append(btn('Zamknij',()=>talk.close()))});
- else act('Prowadź do celu',async()=>{talk.close();misGuide()});
+ if(nx||!home.game?.boss?.[k])talk.append(btn(nx?'Gdzie teraz?':'Gdzie jest boss?',()=>{talk.close();misHint()},'primary'));talk.append(btn('Zamknij',()=>talk.close()))});
+ else{forgot24.delete(k+':'+st.n);act('Pokaż wskazówkę',async()=>{talk.close();misHint()})}
  talk.append(card)}
  function closest(){return places.find(s=>dist(s.p,pos)<=1)}
  function enter(place,floor){

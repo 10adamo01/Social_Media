@@ -315,5 +315,19 @@ const nests=[
 ];
 const nestArt=k=>'<svg viewBox="0 0 96 96" stroke="'+D+'" stroke-width="3" stroke-linejoin="round" aria-hidden="true">'+o(48,88,42,6,'#0004',NS)+nests[k]()+'</svg>';
 
-window.ZPF={npcs,missions,finales,monsters,npcArt,monsterArt,monsterPoses,nestArt,nestNames};
+// wiadomości (misje visit): pytanie, dobra odpowiedź, dwie złe; klucz świat:misja od zera
+const pytania={
+ '0:2':['Od kogo jest list?','Od Tymka, z królewską pieczęcią','Od Jagny, z przepisem na miód','Od wójta, z rachunkiem za łódź'],
+ '0:14':['Po co przychodzisz z gwizdkiem?','Ambroży pyta, czy gwizdek jeszcze gra','Ambroży oddaje gwizdek na zawsze','Gwizdek ma odstraszyć pszczoły'],
+ '1:4':['Na co mi ta lampka?','Na grzyby','Na strach','Na tego pana, który o ciebie pytał'],
+ '2:4':['Co mówił Nuri, kiedy dawał ci wodę?','Że to po prostu woda dla ciebie','Że bardzo się o ciebie martwi','Że dług trzeba oddać dzisiaj'],
+ '2:12':['O co pyta Safira?','Jakie zwierzę było w wozie tamtej nocy','Kto ukradł szczotkę z wozu','Ile kosztuje nowa szczotka'],
+ '3:4':['Co widziała Halszka?','Jedną latarnię na środku jeziora','Trzy sanie pod portem','Światło w pustej chacie'],
+ '3:5':['Co proponuje kapitanka?','Wolną koję i piec, także dla psów','Wolną koję, ale bez psów','Pracę przy rąbaniu lodu'],
+ '4:4':['Co mam ci odczytać z popiołu?','Spaloną kartkę o dziewiątej obroży','Spaloną mapę kuźni','Kartkę o pierwszej obroży'],
+ '5:4':['O którą noc pytasz?','O noc, kiedy rozbito Pestkę','O noc, kiedy spłonęła biblioteka','O ostatnią noc na warcie'],
+ '6:4':['Kto cię przysłał i po co?','Bip-7. Widzi, że nie śpisz i patrzysz w okno','Bip-7. Kończy ci się tlen','Dowództwo. Masz wrócić na wartę'],
+ '7:10':['Co mówił Hilary, kiedy to pakował?','Że sam masz powiedzieć, kim jesteś','Że od dawna zna twoje imię i je ogłosi','Że chce za to nagrodę'],
+ '7:12':['Co to za lista?','Osiem nazwisk gońców, już bez wosku','Siedem nazwisk zdrajców','Osiem dań na kolację']};
+window.ZPF={pytania,npcs,missions,finales,monsters,npcArt,monsterArt,monsterPoses,nestArt,nestNames};
 })();

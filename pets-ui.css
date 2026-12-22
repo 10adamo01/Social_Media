@@ -677,3 +677,9 @@ body.reading9{background:var(--wood-planks),radial-gradient(ellipse at 50% 0,#4a
 
 /* wyjście z minigierki */
 #zoo .session17 .leave24{display:block;width:auto;min-height:44px;margin:14px auto 0;padding:6px 18px}
+/* ===== Misje: wskazówka, pytania i zamek skrzyni ===== */
+#zoo .heat24{font-style:normal;font-weight:700;font-size:var(--ui-f1);color:var(--ui-main)}#zoo .heat24[hidden],#zoo .tip24[hidden]{display:none!important}
+#zoo .mis18 .ask24{font-weight:700}#zoo .mis18 .ans24{display:block;width:100%;margin-top:6px;text-align:left;white-space:normal;height:auto;min-height:44px}
+#zoo .lockbar24{position:relative;height:38px;margin:14px 0;border:3px solid #6b4a26;border-radius:10px;background:#20150c;overflow:hidden}
+#zoo .lockbar24>i{position:absolute;top:0;bottom:0;background:#4fae5b}#zoo .lockbar24>b{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#ffe08a}
+#zoo .lockdots24{display:flex;gap:10px;justify-content:center;margin:8px 0}#zoo .lockdots24>i{width:18px;height:18px;border-radius:50%;border:3px solid #6b4a26;background:#20150c}#zoo .lockdots24>i.ok{background:#4fae5b}

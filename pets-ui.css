@@ -543,3 +543,19 @@ html.fight20,html.fight20 body{overflow:hidden}
  #zoo .full20.end19{display:flex}#zoo .full20.end19 .wild{max-height:none;margin:0}#zoo .full20.end19 .verdict{display:none}#zoo .full20.end19 .result19{max-height:58vh;padding:8px 12px;margin:auto 0 0}
 }
 @media(prefers-reduced-motion:reduce){#zoo .full20 .fighter>svg,#zoo .full20 .scene20{animation:none!important}}
+/* bossowie w walce: ruch rąk, skrzydeł, korony i mruganie */
+#zoo .full20 :is(.fhand,.fwing,.fcrown,.feyes){transform-box:fill-box}
+#zoo .full20 .wild:not(.won) .fhand{transform-origin:90% 15%;animation:hand20 1.9s ease-in-out infinite}
+#zoo .full20 .wild:not(.won) .fwing{transform-origin:95% 95%;animation:wing20 1.5s ease-in-out infinite}
+#zoo .full20 .wild:not(.won) .fcrown{transform-origin:50% 100%;animation:hand20 2.4s ease-in-out infinite;--turn20:-3deg}
+#zoo .full20 .feyes{transform-origin:50% 60%;animation:eyes20 4.3s infinite}
+#zoo .full20 .starwheel{transform-box:fill-box;transform-origin:50% 50%;animation:wheel20 14s linear infinite}
+#zoo .full20.rage :is(.fhand,.fwing){animation-duration:.6s!important}
+@keyframes hand20{50%{transform:rotate(var(--turn20,9deg)) translateY(-4px)}}
+@keyframes wing20{50%{transform:rotate(-7deg) scale(1.05)}}
+@keyframes eyes20{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+@keyframes wheel20{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#zoo .full20 :is(.fhand,.fwing,.fcrown,.feyes,.starwheel){animation:none!important}}
+/* potwory na mapie trochę większe, żeby było widać ich ruch */
+#zoo .monster>svg{width:64px;height:64px;margin:-12px 0 0 -5px}
+#zoo .sprite.gold14>svg{width:64px;height:64px;margin:-12px 0 0 -5px}

@@ -1401,7 +1401,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  if(!sr.width||!sr.height)return;const dx=(sr.left-nr.left)/z,dy=(sr.top-nr.top)/z,w=sr.width/z,h=sr.height/z,src=svg.outerHTML;
  const cl=node.classList,isMe=node===me,peer=cl.contains('peer12'),mon=cl.contains('monster');
  const ent={node,img:null,dx,dy,w,h,placed:false,ring:null,rx:0,ry:0,tx:0,ty:0,path:[],ph:0,ox:0,oy:0,trs:'',tf:null,st:'',set:null,fr:'',act:null,gait:'',dist:Math.random()*40,still:0,ax:0,ay:0,wx:0,wy:0,gx:0,gy:0,nextGo:performance.now()+Math.random()*5000,roam:mon||cl.contains('gold14'),off:Math.random()*6.28,
- walkMs:isMe?stepMs:()=>peer?115:mon?600:200,walker:isMe||peer||mon,bonus:(cl.contains('player')?.5:0)+(cl.contains('raidboss14')?.3:0)};SPR.set(node,ent);
+ walkMs:isMe?stepMs:()=>peer?138:mon?600:200,walker:isMe||peer||mon,bonus:(cl.contains('player')?.5:0)+(cl.contains('raidboss14')?.3:0)};SPR.set(node,ent);
  const bs=getComputedStyle(node,'::before');if(bs.content&&bs.content!=='none'&&parseFloat(bs.borderTopWidth)>0&&parseFloat(bs.width)>0){const bw=parseFloat(bs.borderTopWidth),bb=bs.boxSizing==='border-box',ow=parseFloat(bs.width)+(bb?0:2*bw),oh=parseFloat(bs.height)+(bb?0:2*bw),bot=parseFloat(bs.bottom)||0;
  ent.ringSpec={cx:node.offsetWidth/2,cy:node.offsetHeight-bot-oh/2,w:ow-bw,h:oh-bw,bw,stroke:col(bs.borderTopColor),fill:col(bs.backgroundColor)};node.classList.add('ring14')}
  const art=document.createElement('i');art.className='art14';art.style.cssText='position:absolute;left:'+dx+'px;top:'+dy+'px;width:'+w+'px;height:'+h+'px;display:block';
@@ -1769,7 +1769,7 @@ const big=BIG(),span=cave?N:big?N:30,w=span,h=cave?H:span,px=big?Math.min(16,Mat
  const cellAt=()=>id(Math.floor(ux/size),Math.floor(uy/size));
  function settle(){const p=cellAt();me.style.transform='translate('+(ux-27).toFixed(2)+'px,'+(uy-27).toFixed(2)+'px)';sync(me,true);if(p!==pos&&!blocked.has(p)){pos=p;camera();save()}}
  // jeden krok co stały czas, liczony z klatek gry (tick jest zapasem, gdy rysowanie śpi)
- function stepMs(){return (home.game?.work?.buff?.[7]||0)>now()?70:125}
+ function stepMs(){return (home.game?.work?.buff?.[7]||0)>now()?85:150}
  function stepMove(t){if(fighting||t<nextMove||paused())return;const go=tap||direction;tap=0;
  if(!go&&!queue.length)return;
  nextMove=(t-nextMove<100?nextMove:t)+stepMs();walk(go||queue.shift()-pos)}
@@ -2367,7 +2367,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  // odbiór trasy: kolejka pól, które postać przechodzi po kolei
  town.on('broadcast',{event:'mv'},msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id)return;const o=peers.get(m.i);if(!o||!Array.isArray(m.t))return;o.at=Date.now();
  for(const p of m.t.slice(0,12))if(ok(p)&&p!==(o.q[o.q.length-1]??o.p))o.q.push(p);if(o.q.length>10)o.q.splice(0,o.q.length-4)});
- stepTimer=setInterval(()=>{if(dead)return;for(const o of peers.values()){if(!o.q.length)continue;const n=o.q.shift(),far=Math.max(Math.abs(X(o.p)-X(n)),Math.abs(Y(o.p)-Y(n)))>1;o.p=n;if(far)o.node.classList.add('snap12');place(o.node,n);if(far)requestAnimationFrame(()=>o.node.classList.remove('snap12'))}},Math.round(125*0.92));
+ stepTimer=setInterval(()=>{if(dead)return;for(const o of peers.values()){if(!o.q.length)continue;const n=o.q.shift(),far=Math.max(Math.abs(X(o.p)-X(n)),Math.abs(Y(o.p)-Y(n)))>1;o.p=n;if(far)o.node.classList.add('snap12');place(o.node,n);if(far)requestAnimationFrame(()=>o.node.classList.remove('snap12'))}},Math.round(150*0.92));
  // wysyłka: pola przebyte od ostatniej wiadomości, co 250 ms; presence rzadko (wejście/wyjście, stan dla nowych)
  let lastP=-1,lastT=-1,lastTrack=0,trail=[];
  const share=()=>{if(dead||!town||!subscribed.v)return;

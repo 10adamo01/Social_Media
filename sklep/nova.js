@@ -160,6 +160,8 @@ body:has(.case-view[open]){overflow:hidden}
 .nv-samples span{display:grid;place-items:center;aspect-ratio:1;border-radius:7px;background:linear-gradient(0deg,color-mix(in srgb,var(--ink) 18%,#151628),#101220);border-bottom:2px solid var(--ink)}
 .nv-samples img{width:100%;height:auto;max-width:44px}
 .case-view .nv-samples{display:none}
+.nv.nv-locked .nv-box{filter:grayscale(.75) brightness(.62)}
+.nv.nv-locked .nv-buy:disabled{opacity:1;filter:none;background:#3a3f55;color:#ffe2a8;cursor:not-allowed}
 .case-view .nv-gear{object-fit:contain;display:block}
 .case-view .nv-grid .nv-cell{content-visibility:auto;contain-intrinsic-size:auto 166px}
 .case-view .nv-grid .nv-tier-3,.case-view .nv-grid .nv-tier-4,.case-view .nv-grid .nv-tier-5,.case-view .nv-result .nv-gear{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--ink) 42%,transparent))}
@@ -238,6 +240,8 @@ function shop(api){
 
  const packs=[['nova','Nova',100,odds],['kuznia','Smocza Kuźnia',350,[0,0,45,34,17,4]],['glebiny','Głębiny',750,[0,0,30,40,22,8]]];
  if(gear)packs[index]=['pet'+k,['Drewniana','Starożytna','Smoczy skarbiec','Kosmiczna'][k],[150,450,1200,3000][k],grades.map((_,g)=>[60,30,10][g-k]||0)];
+ // poziom najsilniejszego pupila, od którego można kupić skrzynkę wyposażenia (te same liczby w bazie: pet_quest, op buy)
+ const need=gear?[10,25,45,65][k]:0,locked=()=>gear&&!pending&&api.me()?.petLevel!=null&&api.me().petLevel<need;
  let pack=packs[0],stock=all;
  const chest=q('.nv-box'),original=chest.innerHTML;
  function choose(i){
@@ -352,23 +356,25 @@ let seriesRun=null;
  }
 
  actions.replaceChildren();
+ const lock=locked();root.classList.toggle('nv-locked',lock);
  const count=gear?'': ' · '+stock.filter(x=>owned().has(x.id)).length+'/'+stock.length;
- info.textContent=m?'Saldo: '+m.balance+' ZC'+count+(!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' ZC':''):'Zaloguj się przez Discord poniżej, aby kupić.';
+ info.textContent=m?'Saldo: '+m.balance+' ZC'+count+(lock?' · Najwyższy poziom Twoich pupili: '+(m.petLevel||0):!a.length?' · Brak dostępnych nagród':m.balance<price?' · Brakuje '+(price-m.balance)+' ZC':''):'Zaloguj się przez Discord poniżej, aby kupić.';
  if(dialog.open){
  if(seriesRun){exit.disabled=true;return}
  exit.disabled=false;
  if(!previewMode&&m){
  const buy=button(pending?'Ponów zakup':'Otwórz · '+price+' ZC',()=>open(false),'nv-buy');
- buy.disabled=!pending&&(!a.length||m.balance<price);actions.append(buy);
+ if(lock)buy.textContent='🔒 Od '+need+'. poziomu pupila';
+ buy.disabled=lock||!pending&&(!a.length||m.balance<price);actions.append(buy);
  const limit=Math.floor(m.balance/price);
- if(!pending&&limit>0&&a.length){
+ if(!pending&&!lock&&limit>0&&a.length){
  const auto=button('Otwieraj do końca · '+limit+' × '+price+' = '+(limit*price)+' ZC',()=>runSeries(limit),'nv-auto');
  actions.append(auto)
  }
  }
  actions.append(button(previewMode?'Otwórz na próbę · 0 ZC':'Próba bez opłat',()=>open(true),previewMode?'nv-buy':''));
  }else{
- if(m)actions.append(button(pending?'Ponów zakup':'Kup i otwórz · '+price+' ZC',()=>show(false,0),'nv-buy'));
+ if(m){const go=button(lock?'🔒 Od '+need+'. poziomu pupila':pending?'Ponów zakup':'Kup i otwórz · '+price+' ZC',()=>show(false,0),'nv-buy');go.disabled=lock;actions.append(go)}
  actions.append(button('Podgląd otwarcia',()=>show(true,m?1:0)))
  }
  q('.nv-odds').replaceChildren(...w.map((n,g)=>{const label=element('small','',grades[g]+' '+(sum?n*100/sum:0).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%');label.style.color=(gear?pet.inks:inks)[g];return label}).filter((_,i)=>w[i]));
@@ -421,7 +427,7 @@ let seriesRun=null;
  }
  }
  return true;
- }catch(e){result.textContent=e.message==='starter'?'Najpierw adoptuj pupila w zakładce Zwierzaki.':e.message?.includes('funds')?'Za mało Z Coins.':e.message?.includes('empty_pool')?'Brak dostępnych nagród':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
+ }catch(e){result.textContent=e.message==='starter'?'Najpierw adoptuj pupila w zakładce Zwierzaki.':e.message==='level'?'Ta skrzynka otwiera się od '+need+'. poziomu pupila.':e.message?.includes('funds')?'Za mało Z Coins.':e.message?.includes('empty_pool')?'Brak dostępnych nagród':pending?'Nie udało się potwierdzić wyniku. Kliknij „Ponów zakup”, aby ponowić bez podwójnej opłaty.':'Odśwież stronę, aby sprawdzić kolekcję.'}
  finally{if(!pending)try{sessionStorage.removeItem(storageKey())}catch{}exit.disabled=!!seriesRun;busy=false;root.classList.remove('nv-running');roll.hidden=true;strip.replaceChildren();if(!seriesRun)refresh();result.scrollIntoView({block:"nearest"})}
  }
  refresh();return refresh;

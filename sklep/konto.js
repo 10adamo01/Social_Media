@@ -204,13 +204,15 @@
         $('dupes')?.addEventListener('change',renderItems);
         async function reload() {
             const account=user?.id;
-            const [prof, list] = await Promise.all([
+            const [prof, list, pets] = await Promise.all([
                 sb.rpc('my_profile'),
-                sb.from('shop_items').select('id, kind, name, description, price, min_level, sort, buyable, how').eq('active', true).order('sort')
+                sb.from('shop_items').select('id, kind, name, description, price, min_level, sort, buyable, how').eq('active', true).order('sort'),
+                sb.rpc('pet_home', { action: 'read' }).then(r => r, () => ({}))   // poziom pupila odblokowuje skrzynki wyposażenia
             ]);
             if(!account||user?.id!==account)return;
             if (prof.error || prof.data?.uid!==account || list.error) { gate('Sklepik jeszcze nie działa', 'Właściciel strony musi najpierw włączyć sklepik w bazie.'); return; }
             me = prof.data;
+            me.petLevel = !pets.data ? null : Math.max(0, ...Object.values(pets.data.pets || {}).map(p => Math.min(100, Math.max(1, Math.floor((Math.sqrt(3025 + 20 * (p.xp || 0)) - 45) / 10)))));
             me.points = Number(me.points) || 0; me.balance = Number(me.balance) || 0;
             items = list.data || [];
             $('gate').hidden = true; $('shop').hidden = false;

@@ -706,3 +706,10 @@ body:has(.screen9):not(.reading9),:where(body:has(.screen9):not(.reading9)) :whe
  #zoo .screen9 .wildmap{width:calc(100%/.82);height:calc(100%/.82);transform:scale(.82);transform-origin:0 0}
  #zoo .wildmap :is(.pin10,.tag12,.rtag14,.nest18 b,.trace19>b){font-size:14px}#zoo .wildmap .local10{font-size:15px}
 }
+
+/* przybliżanie minimapy */
+#zoo .mini9{touch-action:none!important}#zoo .compass9.big .mini9{cursor:grab}
+#zoo .pmbox25{position:absolute;right:14px;top:146px;display:grid;gap:4px;opacity:0;transition:opacity .15s}#zoo .compass9:is(:hover,:focus-within,.big) .pmbox25{opacity:1}
+#zoo .pm25{width:30px;height:30px;min-height:0;margin:0;padding:0;border-radius:9px;border:1px solid var(--ui-line);background:var(--ui-sheet);color:var(--ui-text);font-size:19px;font-weight:800;line-height:1}#zoo .pm25:disabled{opacity:.45}
+#zoo .compass9.big .pmbox25{right:24px;top:auto;bottom:84px}
+@media(max-width:760px),(max-height:520px){#zoo .compass9:not(.big) .pmbox25{display:none}#zoo .compass9.big .pm25{width:44px;height:44px;font-size:24px}}

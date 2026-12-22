@@ -1661,6 +1661,75 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  const gn=gold.node;gold.node=null;pop(gn,'+60 ZC','#ffe370','crit14');gn.classList.add('open14');setTimeout(()=>gn.remove(),700);sfx('win');sendGold();const fresh=await sb.rpc('pet_quest');if(fresh.data){home=fresh.data;renderLazy();hudRefresh()}log.textContent='Złapałeś złotego potwora! +60 ZC · +40 XP'}
  catch(e){log.textContent=e?.message==='taken'?'Ktoś był szybszy – złoty potwór już złapany.':'Złoty potwór uciekł.';gold.node?.remove();gold.node=null}gold.busy=false}}
  let sendGold=()=>{};
+ // ---- sekrety i zakątki z dala od dróg; widać je dopiero z bliska (pets-sekrety.js, nagrody w pet_swiat) ----
+ const S30=!cave&&M&&window.ZPS?window.ZPS.make(k,{N,H,cells,spots,start,places:places.map(s=>s.p),nests},(user?.id||'')+':'+dz.d):null,finds=[],matName=['Ławica w zatoczce','Kryształowa żyła','Omszały pień','Kwitnąca polanka'];
+ const world=(cmd,n=0)=>sb.rpc('pet_swiat',{cmd,k,n}).then(({data,error})=>{if(error)throw error;return data});
+ let findBusy=false,findAt=0;
+ if(S30&&user&&!guest&&dz.d){
+ const day=(Number(String(dz.d).slice(8,10))+k)%2,got=dz.se||[],nooks=home.game?.kat?.[k]||[];
+ S30.secret.forEach((p,n)=>{if(got.includes(k+':'+n))return;const mat=n===1?1:2+day;finds.push({p,n,cmd:'secret',name:n?matName[mat]:'Ukryta skrzynia',node:actor(p,n?window.ZPS.rareArt(mat):window.ZPS.hiddenArt,'find30')})});
+ S30.nook.forEach((p,n)=>{const node=actor(p,window.ZPS.nookArt(k,n),'find30 nook30');node.append(el('b',window.ZPS.nooks[k][n][0]));node.title=window.ZPS.nooks[k][n][0];finds.push({p,n,cmd:'nook',name:window.ZPS.nooks[k][n][0],node,done:nooks.includes(n)})});
+ finds.forEach(o=>o.node.hidden=true)}
+ const findNote=el('small','','find30n');
+ function findCount(){if(!finds.length){findNote.hidden=true;return}findNote.textContent='Zakątki '+(home.game?.kat?.[k]||[]).length+'/3 · sekrety dziś '+(home.game?.dz?.se||[]).filter(s=>s.startsWith(k+':')).length+'/3'}
+ function takeHome(r){home=r.home;offset=r.clock-Date.now()/1000;renderLazy();hudRefresh();findCount()}
+ const gains=r=>[r.coins>0&&'+'+r.coins+' ZC',r.gain&&'+'+r.gain+' XP',r.oreGain&&'+'+r.oreGain+' rudy',r.qty&&items17[r.mat]+' ×'+r.qty,r.points&&'+'+r.points+' XP profesji'].filter(Boolean).join(' · ');
+ const lootCard=id=>{const card=el('div','','loot14');card.style.setProperty('--q',inks[tier(id)]);const ic=el('span');ic.append(gearIcon(id,64));card.append(ic,el('b',ranks[tier(id)]),el('p',label(id)));return card};
+ function findTick(){for(const o of finds){if(o.gone)continue;const d=dist(o.p,pos);if(!o.seen&&d<=4)o.seen=true;const hide=!o.seen&&d>4;if(o.node.hidden!==hide)o.node.hidden=hide;
+ // z kilku kroków słychać tylko, w którą stronę zboczyć
+ if(!o.told&&!o.seen&&!o.done&&d<=9){o.told=true;sfx('pop');pop(me,'✨','#fff176','crit14');log.textContent='Coś tu jest. Rozejrzyj się '+way24(X(o.p),Y(o.p))+'.'}}
+ const o=finds.find(o=>!o.gone&&!o.done&&dist(o.p,pos)<=1);if(o&&!fighting&&!queue.length&&!talk.open&&!findBusy&&Date.now()>=findAt)takeFind(o)}
+ async function takeFind(o){findBusy=true;try{const r=await world(o.cmd,o.n);if(dead)return;takeHome(r);sfx('chest');pop(o.node,o.cmd==='nook'?'Odkryto!':'Znaleziono!','#fff176','crit14');
+ if(o.cmd==='nook'){o.done=true;release();queue=[];talk.className='talk10';talk.replaceChildren(el('small','Zakątek · '+region),el('h3',o.name));const pic=el('div','','nookpic30');pic.innerHTML=window.ZPS.nookArt(k,o.n);talk.append(pic,el('p',window.ZPS.nooks[k][o.n][1]),el('strong',gains(r),'ok14'));
+ if(r.all)talk.append(el('p','Znasz już wszystkie zakątki tego świata. Oto nagroda dla odkrywcy:'),lootCard(r.loot));talk.append(btn('Idę dalej',()=>talk.close(),'primary'));talk.showModal()}
+ else{o.gone=true;o.node.classList.add('open14');setTimeout(()=>o.node.hidden=true,700);log.textContent=o.name+': '+[r.loot!=null&&ranks[tier(r.loot)]+' • '+label(r.loot),gains(r)].filter(Boolean).join(' · ');if(r.loot!=null)pop(me,label(r.loot),inks[tier(r.loot)],'crit14')}}
+ catch(e){const m=String(e?.message||'');findAt=Date.now()+(m==='wait'?1500:6000);if(m==='done'){o.cmd==='nook'?o.done=true:(o.gone=true,o.node.hidden=true)}else if(m!=='wait')log.textContent=m==='locked'?'Najpierw ukończ wcześniejsze światy.':'Nie udało się zapisać znaleziska. Podejdź jeszcze raz.'}finally{findBusy=false}}
+ // ---- wydarzenia: o :05 kupiec na 15 minut, o :35 bestia na 15 minut; godzina i miejsce są wspólne dla wszystkich ----
+ const ev30={key:'',kind:'',p:null,node:null,st:null,busy:false,auto:false,next:0,poll:0,last:0,wave:0,beat:0,panel:null,near:false},ready30=S30&&user&&!guest&&sb;
+ const chip30=btn('',()=>{if(ev30.p!=null&&!fighting){hint(ev30.p,ev30.kind==='kupiec'?'Wędrowny kupiec':'Bestia');questBox.classList.remove('qopen')}},'chip30');chip30.hidden=true;
+ const span30=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),beast30=()=>window.ZPS.beasts[Math.floor(now()/3600)%8];
+ function evClear(){ev30.node?.remove();ev30.node=null;ev30.p=null;ev30.kind='';ev30.st=null;ev30.auto=false;if(ev30.panel)ev30.panel.hidden=true}
+ function evTick(t){if(!ready30||dead)return;const s=Math.floor(now()),slot=Math.floor(s/3600),sec=s%3600,won=ev30.kind==='bestia'&&ev30.st?.killed&&!ev30.st.my.claimed&&ev30.st.my.hits>=10;
+ const kind=sec>=300&&sec<1200?'kupiec':sec>=2100&&(sec<3000||won)?'bestia':'',key=kind&&kind+slot;
+ if(key!==ev30.key){const was=ev30.kind;evClear();ev30.key=key;ev30.kind=kind;if(!kind){if(was)log.textContent=was==='kupiec'?'Wędrowny kupiec ruszył w dalszą drogę.':'Bestia zniknęła w dziczy.'}
+ else{ev30.p=S30.event(kind,slot);ev30.near=false;ev30.poll=0;
+ if(kind==='kupiec'){ev30.node=actor(ev30.p,window.ZPS.merchantArt,'kupiec30');ev30.node.append(el('b','Wędrowny kupiec'));log.textContent='🛒 Na mapie stanął wędrowny kupiec. Odjedzie za '+span30(1200-sec)+'.'}
+ else{ev30.node=actor(ev30.p,window.ZPF.monsterArt(slot%8,2),'raidboss14 bestia30');ev30.bar=el('i','','rbar14');ev30.tag=el('b',beast30(),'rtag14');ev30.node.append(el('u','','stomp30'),ev30.tag,ev30.bar);log.textContent='🐾 '+beast30()+' grasuje w okolicy! Zbierzcie się i pokonajcie bestię razem.'}
+ sfx('chest');const p=ev30.p;ev30.node.onclick=e=>{e.stopPropagation();if(fighting)return;if(dist(pos,p)>1){beside({p})}else if(kind==='kupiec')shop30();else beastPanel(true)}}map(true)}
+ const left=kind==='kupiec'?1200-sec:kind==='bestia'?3000-sec:0,soon=sec<300?300-sec:sec>=1800&&sec<2100?2100-sec:0;
+ const hide=!kind&&!soon;if(chip30.hidden!==hide)chip30.hidden=hide;chip30.disabled=!kind;setT(chip30,kind==='kupiec'?'🛒 Kupiec · '+span30(left):kind==='bestia'?'🐾 '+beast30()+(ev30.st?.killed?' · pokonany':' · '+span30(left)):soon?(sec<300?'🛒 Kupiec za ':'🐾 Bestia za ')+span30(soon):'');
+ if(!kind)return;const d=dist(pos,ev30.p),near=d<=(kind==='bestia'?2:1);
+ if(near&&!ev30.near&&!queue.length&&!fighting&&!talk.open){ev30.near=true;if(kind==='kupiec')shop30();else beastPanel(true)}if(d>2){ev30.near=false;if(ev30.panel&&!ev30.panel.hidden){ev30.panel.hidden=true}}
+ if(kind==='bestia')beastTick(t,s,sec,d)}
+ // bestia: wspólne życie we wszystkich światach, co 9 sekund tupnięcie, przed którym trzeba odskoczyć albo się osłonić
+ function beastPaint(){const st=ev30.st;if(!ev30.node||!st)return;const pct=100*st.hp/st.max;ev30.bar.style.setProperty('--pct',pct+'%');setT(ev30.tag,(st.killed?'✓ ':'')+beast30());ev30.node.classList.toggle('dead14',!!st.killed);const P=ev30.panel;if(!P)return;
+ P.querySelector('.rname14').textContent='🐾 '+beast30()+' · bestia godziny';P.querySelector('.rhp14').style.setProperty('--pct',pct+'%');P.querySelector('.rhp14 span').textContent=st.killed?'POKONANA':st.hp+' / '+st.max+' HP';
+ P.querySelector('.rme14').textContent=st.killed?'Twoje obrażenia: '+st.my.dmg+' · uczestnicy: '+st.n:'Odskocz z czerwonego kręgu. W grupie bijecie o 25% mocniej. Ciosy: '+st.my.hits+(st.my.hits<10?' (min. 10 do nagrody)':'')+' · uczestnicy: '+st.n;
+ P.querySelector('.rtop14').replaceChildren(...(st.top||[]).map((x,i)=>el('span',['🥇','🥈','🥉'][i]+' '+x.nick+' · '+x.dmg)));
+ const go=P.querySelector('.rgo14'),full=(home.game?.dz?.be||0)>=3;go.disabled=st.killed&&(st.my.claimed||st.my.hits<10||full);go.textContent=st.killed?st.my.claimed?'Nagroda odebrana ✓':st.my.hits<10?'Za mało ciosów na nagrodę':full?'Masz już 3 nagrody za dzisiaj':'🎁 Odbierz nagrodę':ev30.auto?'⏸ Przestań bić':'⚔ Bij bestię!'}
+ function beastPanel(show){if(!ev30.panel){const P=el('div','','raid14');P.append(el('strong','','rname14'),el('div','','rhp14'),el('small','','rme14'),el('div','','rtop14'));P.querySelector('.rhp14').append(el('span'));
+ P.append(btn('',()=>{if(!ev30.st)return;if(ev30.st.killed){beastPrize();return}ev30.auto=!ev30.auto;ev30.next=0;beastPaint()},'primary rgo14'));screen.append(P);ev30.panel=P}
+ ev30.panel.hidden=!show||!ev30.st;beastPaint()}
+ async function beastPrize(){if(ev30.busy)return;ev30.busy=true;try{const r=await world('claim');if(dead)return;ev30.st=r;takeHome(r);sfx('win');talk.className='talk10 chest14d';talk.replaceChildren(el('small','Bestia · '+beast30()),el('h3','Bestia pokonana!'),lootCard(r.loot),el('p',gains(r)),btn('Zamknij',()=>talk.close()));talk.showModal()}
+ catch(e){log.textContent=e?.message==='limit'?'Masz już 3 nagrody za bestie na dziś.':'Nie udało się odebrać nagrody.'}ev30.busy=false;beastPaint()}
+ async function beastTick(t,s,sec,d){const near=d<=2;
+ if(t>=ev30.poll&&(d<=12||!ev30.st)&&!ev30.busy){ev30.poll=t+4000;ev30.last=t;const key=ev30.key;try{const r=await world('read');if(dead||ev30.key!==key)return;if(!ev30.busy)ev30.st=r;if(near)beastPanel(true);beastPaint()}catch{ev30.poll=t+15000}}
+ if(!ev30.st||ev30.st.killed||sec>=3000){ev30.node?.classList.remove('warn30');return}
+ // fala co 9 s, przez ostatnie 2 s widać krąg
+ const beat=Math.floor(s/9),warn=s%9>=7&&d<=9;if(ev30.node.classList.contains('warn30')!==warn){ev30.node.classList.toggle('warn30',warn);if(warn&&near)sfx('pop')}
+ if(ev30.wave!==beat){const first=!ev30.wave;ev30.wave=beat;if(!first&&d<=9){land.__act?.(ev30.node,'a',0,8);if(near&&(ev30.auto||ev30.st.my.hits)){const t0=Date.now(),miss=t0<evade,dmg=miss?0:Math.round(max*.6*(t0<shield?.25:1));v.hp=Math.max(0,v.hp-dmg);pop(me,miss?'Unik!':'−'+dmg,miss?'#96f4ff':'#ff948a',miss?'':'hurt14');if(!miss)sfx('hurt');paint();
+ if(!v.hp){ev30.auto=false;ev30.panel&&(ev30.panel.hidden=true);queue=[];release();pos=start;save();place(me,pos);camera();v.hp=Math.ceil(max*.5);paint();log.textContent='Bestia cię powaliła. Odskakuj, gdy ziemia robi się czerwona.';return}}}}
+ if(ev30.auto&&near&&!fighting&&!ev30.busy&&t>=ev30.next){ev30.busy=true;ev30.next=t+1850;const key=ev30.key;
+ try{const r=await world('hit');if(dead||ev30.key!==key)return;ev30.st=r;pop(ev30.node,(r.crit?'✦ ':'')+'−'+r.dmg,r.crit?'#ffe370':'#fff',r.crit?'crit14':'dmg14');sfx(r.crit?'crit':'hit');land.__act?.(ev30.node,'h');me.firstElementChild?.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'none'}],220);sendBeast(r);if(r.killed){ev30.auto=false;sfx('win');log.textContent=beast30()+' pokonany! Odbierz nagrodę.'}}
+ catch(e){const m=String(e?.message||'');if(m==='killed')ev30.poll=0;if(m!=='wait'){ev30.auto=false;if(m!=='killed')log.textContent=m==='gone'?'Bestia zniknęła w dziczy.':'Nie udało się zaatakować bestii.'}}finally{ev30.busy=false}beastPaint()}}
+ let sendBeast=()=>{};
+ // kupiec: cztery towary na godzinę, każdy do kupienia raz
+ async function shop30(){release();queue=[];talk.className='talk10 shop30';const close=btn('Zamknij',()=>talk.close());talk.replaceChildren(el('small','Tylko przez chwilę'),el('h3','Wędrowny kupiec'),el('p','Patrzy na mapę i mruczy pod nosem…'),close);if(!talk.open)talk.showModal();const list=el('div','','offers30');
+ const show=r=>{if(!talk.open||!talk.classList.contains('shop30'))return;const best=Math.max(0,...Object.values(home.pets).map(p=>level(p.xp)));list.replaceChildren(...r.oferta.map((o,n)=>{const row=el('div','','offer30'),pic=el('span'),gone=(r.kup||[]).includes(k+':'+n),need=o.t==='gear'?[1,1,10,25,45,65][tier(o.i)]:1;
+ if(o.t==='gear'){pic.append(gearIcon(o.i,46));row.style.setProperty('--q',inks[tier(o.i)])}else pic.innerHTML=goodArt(o.t==='ore'?12:o.i);
+ const b=btn(gone?'Kupione':need>best?'Od poz. '+need:o.c+' ZC',async()=>{b.disabled=true;try{const q=await world('buy',n);if(dead)return;takeHome(q);sfx('chest');log.textContent='Kupiono: '+nm+'.';show(q)}catch(e){const m=String(e?.message||'');note.textContent=m==='funds'?'Masz za mało Z Coins.':m==='gone'?'Kupiec już odjechał.':m==='level'?'Twój pupil ma za niski poziom.':'Nie udało się kupić. Spróbuj ponownie.';b.disabled=false}},gone||need>best?'':'primary');
+ b.disabled=gone||need>best;const nm=o.t==='gear'?ranks[tier(o.i)]+' • '+label(o.i):(o.t==='ore'?'Ruda':items17[o.i])+' ×'+o.n;row.append(pic,el('b',nm),b);return row}));note.textContent='Masz '+home.balance+' ZC. Każdą rzecz kupisz raz.'};
+ const note=el('p','','hint20');try{const r=await world('read');if(dead||!talk.open||!talk.classList.contains('shop30'))return;talk.replaceChildren(el('small','Tylko przez chwilę'),el('h3','Wędrowny kupiec'),el('p','„Dziś tu, za chwilę gdzie indziej. Wybieraj szybko, dwa razy nie proponuję.”'),list,note,close);show(r)}catch{if(talk.open)talk.querySelector('p').textContent='Kupiec jest zajęty. Podejdź jeszcze raz za chwilę.'}}
  async function openChest(c){
  if(chestBusy||c.done||c.lock)return;chestBusy=true;release();queue=[];
  const {data:r,error}=await sb.rpc('pet_quest',{op:'chest',choice:k,target:String(c.i)});chestBusy=false;
@@ -1690,7 +1759,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  const by=mobs.filter(m=>m.back<=now()&&dist(pos,m.p)<=1),m=by.find(m=>!m.nest)||by[0],gl=m?.nest?guards(m):0;
  focus=!cave&&d<=1?'boss':m;
  // telefon: umiejętności tylko przy zagrożeniu; leczenie zostaje, gdy brakuje zdrowia
- if(small()){const near=fighting||!!focus||mobs.some(m=>!m.node.hidden&&dist(pos,m.p)<=4)||!!raid.node&&!raid.st?.killed&&dist(pos,raid.p)<=3||!!document.querySelector('.tut14');if(near)calmAt=Date.now()+1500;const calm=Date.now()>calmAt;if(calm!==dock.classList.contains('calm20'))dock.classList.toggle('calm20',calm);const hurt=(vitals.get(statusKey)?.hp??max)<max;if(hurt!==dock.classList.contains('hurt20'))dock.classList.toggle('hurt20',hurt)}
+ if(small()){const near=fighting||!!focus||mobs.some(m=>!m.node.hidden&&dist(pos,m.p)<=4)||!!raid.node&&!raid.st?.killed&&dist(pos,raid.p)<=3||ev30.kind==='bestia'&&!ev30.st?.killed&&dist(pos,ev30.p)<=4||!!document.querySelector('.tut14');if(near)calmAt=Date.now()+1500;const calm=Date.now()>calmAt;if(calm!==dock.classList.contains('calm20'))dock.classList.toggle('calm20',calm);const hurt=(vitals.get(statusKey)?.hp??max)<max;if(hurt!==dock.classList.contains('hurt20'))dock.classList.toggle('hurt20',hurt)}
  const dis=!focus||fighting||!!queue.length;if(action.disabled!==dis)action.disabled=dis;
  setT(action,fighting?'Walka…':focus==='boss'?(guest||bossReady(k)?'Walcz z bossem':'Boss · misje '+misOf(k).n+'/'+ALL):gl?'Najpierw strażnicy: '+gl:m?'Atakuj · '+foeName(m):'Podejdź do celu');
  if(gl)action.disabled=true;
@@ -1744,6 +1813,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  ['[data-tab="jobs"]','Pierwsze ulepszenie','Zbierz 3 kryształy i 3 drewna. Otwórz Profesje → Narzędzia i wybierz „Wytwórz”. Ulepszenia do +4 zwiększają zbiory. Na telefonie przewijaj zakładki w bok.'],
  ['[data-tab="jobs"]','Warsztat','Alchemia wymaga właściwej kolejności składników, gotowanie kontroli temperatury, a kowalstwo celnych uderzeń. Zdobądź co najmniej 20%. Przy słabszym wyniku zachowasz składniki.'],
  ['[data-tab="jobs"]','Zarób pierwsze Z Coins','W Magazynie i w Ekwipunku sprawdzisz zapasy. Na Rynku sprzedasz kupcowi do 10 sztuk naraz lub wystawisz ofertę dla innych. W Mistrzostwie znajdziesz zamówienie dnia za 60 ZC.'],
+ ['.compass9','Sekrety i wydarzenia','Zejdź ze ścieżki. Z dala od dróg czekają co dzień trzy sekrety, a w każdym świecie są trzy zakątki do odkrycia. Pięć minut po pełnej godzinie przyjeżdża wędrowny kupiec, a 35 minut po niej pojawia się bestia, którą najlepiej bić w kilka osób.'],
  ['.compass9','Co dalej?','Złoty punkt to boss. Wpuści cię dopiero po 15 misjach mieszkańców. Fioletowy punkt prowadzi do groty, różowy oznacza wspólny rajd. Sprawdź też Arenę i wyzwij innego gracza. Do przewodnika wrócisz przyciskiem „?”.']
  ];
  let i=0;
@@ -1773,8 +1843,8 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  function bubble(node,txt){node.querySelector('.say14')?.remove();const b=el('span',txt,'say14');node.append(b);setTimeout(()=>b.remove(),2600)}
  function emote(i){if(Date.now()<emoAt||!EMO[i])return;emoAt=Date.now()+1500;bubble(me,EMO[i]);sfx('pop');sendEmote(i)}
  const compass=el('div','','compass9');const BIG=()=>compass.classList.contains('big');
- const legend=el('div','','legend14');[['#fff','Ty'],['#3d8bff','Gracze'],['#94fff5','Postacie'],['#bc9fff',cave?'Schody':'Grota'],['#ffcf41','Boss'],['#ff815e','Potwory'],['#ff5a3c','Gniazda'],['#fff176',cave?'Cel misji':'Misje'],['#ffa94d','Skrzynie'],['#ff4d8d','Rajd']].forEach(([c,t])=>{const i=el('span',t);i.style.setProperty('--c',c);legend.append(i)});
- compass.append(mini,el('b',region),legend);
+ const legend=el('div','','legend14');[['#fff','Ty'],['#3d8bff','Gracze'],['#94fff5','Postacie'],['#bc9fff',cave?'Schody':'Grota'],['#ffcf41','Boss'],['#ff815e','Potwory'],['#ff5a3c','Gniazda'],['#fff176',cave?'Cel misji':'Misje'],['#ffa94d','Skrzynie'],['#ff4d8d','Rajd'],...(S30?[['#8dffb8','Sekrety'],['#ffb0f0','Wydarzenia']]:[])].forEach(([c,t])=>{const i=el('span',t);i.style.setProperty('--c',c);legend.append(i)});
+ compass.append(mini,el('b',region),findNote,legend);
  const smallMQ=matchMedia('(max-width:760px),(max-height:520px) and (orientation:landscape)'),small=()=>smallMQ.matches;
  // nazwa znacznika: myszą po najechaniu, palcem po dotknięciu na dużej mapie; drugie dotknięcie prowadzi na miejsce
  const dots24=[],name24=el('span','','name24');name24.hidden=true;let held24=null;
@@ -1838,7 +1908,7 @@ const big=BIG(),span=cave?N:big?N:30,tall=cave||big?H:span,px0=big?Math.min(16,M
  for(const m of mobs)if(!m.node.hidden&&(m.nest||m.elite?seen.has(m.p)&&(m.seen||=dist(pos,m.p)<=R0):dist(pos,m.p)<=R0))m.nest?mark(m.p,'#ff5a3c',13,'✹',false,foeName(m)):m.elite?mark(m.p,'#fff176',14,'!',true,foeName(m)):mark(m.p,'#ff815e',6,'',false,foeName(m));
  const jobs=['🎣','⛏','🪓','🌿','⚒','⚖'];
  for(const s of places){const n=s.type==='npc'&&npcMark(s.n);if(!n&&!seen.has(s.p))continue;n?mark(s.p,'#fff176',15,'!',true,s.name):tiny&&s.type!=='gate'&&s.type!=='exit'&&s.type!=='down'&&s.type!=='up'?0:s.type==='npc'?mark(s.p,'#94fff5',11,'☻',false,s.name):s.type==='work'?mark(s.p,'#ffe4a3',12,jobs[s.skill],false,s.name):['gate','exit','down','up'].includes(s.type)?mark(s.p,'#cfb4ff',13,{gate:'∩',exit:'∩',down:'↓',up:'↑'}[s.type],true,s.name):s.type==='fire'?mark(s.p,'#ffa94d',12,'♨',false,s.name):s.type==='relic'?mark(s.p,'#94fff5',12,'◆',false,s.name):mark(s.p,'#94fff5',11,{smith:'⚔',guide:'✦',inn:'☕',tower:'♜'}[s.type]||'•',false,s.name)}
- traces.forEach(o=>o.seen&&mark(o.p,'#fff176',14,'?',true,'Ślad'));if(hint24){const [a,b]=at(hint24.x+.5,hint24.y+.5),R=hint24.r*px;if(a<-R||b<-R||a>W2+R||b>H2+R)mark(id(hint24.x,hint24.y),'#fff176',15,'➤',true,'Tędy do celu misji');else{ctx.beginPath();ctx.arc(a,b,R,0,7);ctx.fillStyle='#fff17633';ctx.fill();ctx.setLineDash([8*u,6*u]);ctx.lineWidth=3*u;ctx.strokeStyle='#fff176';ctx.stroke();ctx.setLineDash([])}}chests.forEach(c=>{if(!c.done&&seen.has(c.p))mark(c.p,'#ffa94d',11,'▣',false,chestNames[c.t])});if(raid.node&&!raid.st?.killed&&seen.has(raid.p))mark(raid.p,'#ff6fa4',15,'♛',true,'Rajd: '+(raid.st?.name||'boss'));for(const o of peers.values()){const e=SPR.get(o.node),q=e?.img&&e.placed?[(e.rx-e.dx)/size+.5,(e.ry-e.dy)/size+.5]:[X(o.p)+.5,Y(o.p)+.5];mark(0,'#3d8bff',12,'',true,o.n,q)}if(gold.node)mark(gold.p,'#ffe14d',13,'★',true,'Złoty potwór');if(!boss.hidden||(!cave&&revealed.has(key)))(seen.has(den)||revealed.has(key))&&mark(den,'#ffcf41',16,'☠',true,'Boss: '+bosses[k]);
+ traces.forEach(o=>o.seen&&mark(o.p,'#fff176',14,'?',true,'Ślad'));if(hint24){const [a,b]=at(hint24.x+.5,hint24.y+.5),R=hint24.r*px;if(a<-R||b<-R||a>W2+R||b>H2+R)mark(id(hint24.x,hint24.y),'#fff176',15,'➤',true,'Tędy do celu misji');else{ctx.beginPath();ctx.arc(a,b,R,0,7);ctx.fillStyle='#fff17633';ctx.fill();ctx.setLineDash([8*u,6*u]);ctx.lineWidth=3*u;ctx.strokeStyle='#fff176';ctx.stroke();ctx.setLineDash([])}}chests.forEach(c=>{if(!c.done&&seen.has(c.p))mark(c.p,'#ffa94d',11,'▣',false,chestNames[c.t])});for(const o of finds)if(!o.gone&&(o.seen||o.done))mark(o.p,o.cmd==='nook'?'#9fe6c0':'#8dffb8',11,o.cmd==='nook'?'⚑':'✧',false,o.name);if(ev30.p!=null)mark(ev30.p,'#ffb0f0',15,ev30.kind==='kupiec'?'🛒':'🐾',true,ev30.kind==='kupiec'?'Wędrowny kupiec':beast30());if(raid.node&&!raid.st?.killed&&seen.has(raid.p))mark(raid.p,'#ff6fa4',15,'♛',true,'Rajd: '+(raid.st?.name||'boss'));for(const o of peers.values()){const e=SPR.get(o.node),q=e?.img&&e.placed?[(e.rx-e.dx)/size+.5,(e.ry-e.dy)/size+.5]:[X(o.p)+.5,Y(o.p)+.5];mark(0,'#3d8bff',12,'',true,o.n,q)}if(gold.node)mark(gold.p,'#ffe14d',13,'★',true,'Złoty potwór');if(!boss.hidden||(!cave&&revealed.has(key)))(seen.has(den)||revealed.has(key))&&mark(den,'#ffcf41',16,'☠',true,'Boss: '+bosses[k]);
  const [mx,my]=at(fx,fy);ctx.fillStyle='#7af2dc55';ctx.beginPath();ctx.arc(mx,my,15*u,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.strokeStyle='#0b1a2d';ctx.lineWidth=3*u;ctx.beginPath();ctx.arc(mx,my,8*u,0,7);ctx.fill();ctx.stroke()
  }
  // podkład minimapy: od razu proste barwy terenu, a po chwili malowana miniatura
@@ -1986,7 +2056,7 @@ const big=BIG(),span=cave?N:big?N:30,tall=cave||big?H:span,px0=big?Math.min(16,M
  function mark(f){if(plot[f])return;plot[f]=1;if(guest||!user){updGoal();return}home.game=home.game||{};home.game.plot={...(home.game.plot||{}),[k]:[...new Set([...(home.game.plot?.[k]||[]),f])]};sb.rpc('pet_quest',{op:'plot',choice:k,target:f}).then(({data})=>{if(data?.game)home.game.plot=data.game.plot}).catch(()=>{});updGoal()}
  updGoal();const track18=el('div','','track18');track18.hidden=true;questBox.append(el('strong',chapters[k][0]),goal,bar,track18);track18.addEventListener('click',e=>{if(e.target.closest('button')){e.stopPropagation();questBox.classList.remove('qopen')}});new ResizeObserver(()=>{const r=questBox.getBoundingClientRect();if(r.height)screen.style.setProperty('--qb',Math.round(r.bottom+8)+'px')}).observe(questBox);
  const screen=el('div','','screen9');const back=document.createElement('a');back.href='./';back.className='home9';back.textContent='‹ zawlox.pl';back.title='Wróć na stronę zawlox.pl';back.setAttribute('aria-label','Wróć na stronę zawlox.pl');const menuB=btn('☰',()=>{screen.classList.toggle('menuopen');emoBox.hidden=true},'menu14');menuB.title='Menu: Dziennik, dźwięk, emotki, samouczek';menuB.setAttribute('aria-label','Menu');
- screen.append(view,hud,compass,questBox,targetBar,dock,stick,fold,fs,back,mute,emoBtn,emoBox,helpB,menuB);questBox.append(liveBar);
+ screen.append(view,hud,compass,questBox,targetBar,dock,stick,fold,fs,back,mute,emoBtn,emoBox,helpB,menuB);questBox.append(liveBar,chip30);findCount();
  for(const b of [fold,fs,back,mute,helpB])b.addEventListener('click',()=>screen.classList.remove('menuopen'));emoBtn.addEventListener('click',()=>screen.classList.remove('menuopen'));
  questBox.addEventListener('click',()=>{if(small()||matchMedia('(max-height:520px)').matches)questBox.classList.toggle('qopen')});
  view.addEventListener('pointerdown',()=>{if(BIG())bigMap(false);screen.classList.remove('menuopen');questBox.classList.remove('qopen')});if(!cave&&ready)setTimeout(()=>{if(!dead&&!talk.open&&!document.querySelector('dialog.starter13[open]'))tutorial(false)},1400);story.prepend(screen);if(!ready)log.textContent='Brak połączenia. Otwórz panel Pupil.';else if(!guest&&nextLocked())log.textContent='Polowania wymagają ukończenia poprzednich krain.';function nextLocked(){return !home.game?.boss?.[k]&&realms.some((_,i)=>i<k&&!home.game?.boss?.[i])}
@@ -2449,7 +2519,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  }}
  if(cave&&!fighting&&!busy&&!talk.open&&t>=ambushAt){const m=mobs.find(m=>!m.node.hidden&&m.back<=now()&&dist(m.p,pos)<=1);
  if(m){ambushAt=t+2600;queue=[];release();track();focus=m;action.onclick();log.textContent='Zasadzka! '+foeName(m)+' atakuje!'}}
- me.classList.toggle('ward9',t<shield||t<evade);track();map();raidTick(t);liveTick(t);goldTick(t)
+ me.classList.toggle('ward9',t<shield||t<evade);track();map();raidTick(t);liveTick(t);goldTick(t);findTick();evTick(t)
  }
  if(reopenSmith){reopenSmith=false;queueMicrotask(()=>{if(!dead)visit(places.find(s=>s.type==='smith'))})}
  // inni widzowie w osadzie (Supabase Realtime: presence = kto jest, broadcast = płynny ruch; bez zapisu w bazie)
@@ -2515,6 +2585,9 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  sendRaid=r=>say('rh',{d:r.dmg,c:!!r.crit,hp:r.hp,k:!!r.killed});
  hear('rh',msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id||!raid.node||raid.st?.killed)return;pop(raid.node,(m.c?'✦ ':'')+'−'+Math.min(9999,Math.max(0,Math.round(Number(m.d)||0))),m.c?'#ffe370':'#cfe8ff',m.c?'crit14':'dmg14');
  raid.poll=Math.min(raid.poll,Math.max(Date.now(),(raid.last||0)+1500))});
+ sendBeast=r=>say('bh',{d:r.dmg,c:!!r.crit,k:!!r.killed});
+ hear('bh',msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id||ev30.kind!=='bestia'||!ev30.node||ev30.st?.killed)return;pop(ev30.node,(m.c?'✦ ':'')+'−'+Math.min(9999,Math.max(0,Math.round(Number(m.d)||0))),m.c?'#ffe370':'#cfe8ff',m.c?'crit14':'dmg14');
+ ev30.poll=Math.min(ev30.poll,Math.max(Date.now(),ev30.last+1500))});
  // emotki innych graczy + wysyłanie własnych
  hear('em',msg=>{const m=msg?.payload;if(dead||!m||m.i===user.id)return;const o=peers.get(m.i);if(o&&EMO[m.e])bubble(o.node,EMO[m.e])});
  sendEmote=i=>{if(subscribed.v&&live26(town))Promise.resolve(town.send?.({type:'broadcast',event:'em',payload:{i:user.id,e:i}})).catch(()=>{})};

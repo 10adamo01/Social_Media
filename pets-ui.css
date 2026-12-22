@@ -910,3 +910,17 @@ body:has(.screen9):not(.reading9),:where(body:has(.screen9):not(.reading9)) :whe
 }
 @media (max-height:520px) and (orientation:landscape) and (max-width:740px){body:has(.screen9):not(.reading9) #zoo #petTabs button{font-size:0!important}}
 @media (max-height:520px) and (orientation:landscape) and (max-width:700px){body:has(.screen9):not(.reading9) #zoo #petTabs{left:calc(156px + env(safe-area-inset-left))!important;right:calc(172px + env(safe-area-inset-right))!important}}
+/* sekrety, zakątki i wydarzenia na mapie */
+#zoo .sprite.find30{z-index:3;pointer-events:none}#zoo .sprite.find30>svg{width:54px;height:54px;margin:0}#zoo .sprite.nook30>svg{width:92px;height:92px;margin:-40px 0 0 -19px}
+#zoo .wildmap :is(.nook30,.kupiec30)>b{position:absolute;left:50%;top:-58px;transform:translateX(-50%);white-space:nowrap;padding:1px 8px;border-radius:8px;background:#17352be6;border:1px solid #8dffb877;color:#d9ffe8;font:800 12px/1.5 Inter,system-ui,sans-serif}
+#zoo .sprite.kupiec30{z-index:6;cursor:pointer}#zoo .sprite.kupiec30>svg{width:128px;height:112px;margin:-62px 0 0 -37px}#zoo .wildmap .kupiec30>b{top:-82px;background:#3a1a35e6;border-color:#ffb0f077;color:#ffe3fa}
+#zoo .compass9 .find30n{display:block;margin-top:2px;text-align:center;font-size:12px;font-weight:700;color:#cfe9c9}
+#zoo .quest9 .chip30{display:block;width:100%;min-height:32px;margin-top:6px;padding:4px 10px;border-radius:10px;border:1px solid #ffb0f066;background:#43203fd9;color:#ffe3fa;font:800 12px/1.4 Inter,system-ui,sans-serif;text-align:left;opacity:1}
+#zoo .quest9 .chip30[hidden]{display:none}
+/* krąg tupnięcia sięga dwóch pól od bestii */
+#zoo .stomp30{position:absolute;left:27px;top:27px;width:270px;height:270px;margin:-135px 0 0 -135px;border-radius:50%;background:radial-gradient(circle,#ff2d2d22 30%,#ff2d2d66);border:4px solid #ff5a4d;opacity:0;transform:scale(.3);pointer-events:none;text-decoration:none}
+#zoo .bestia30.warn30 .stomp30{opacity:1;transform:none;transition:transform 1.8s linear,opacity .15s}
+#zoo .nookpic30{display:grid;place-items:center}#zoo .nookpic30 svg{width:112px;height:112px}
+#zoo .offers30{display:grid;gap:8px}#zoo .offer30{display:grid;grid-template-columns:50px 1fr auto;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;border:1px solid var(--q,#ffffff2a);background:#0003;text-align:left}#zoo .offer30>span svg{width:46px;height:46px;display:block}#zoo .offer30 button{min-width:96px;min-height:44px;margin:0}
+@media(max-width:760px),(max-height:520px){#zoo .compass9:not(.big) .find30n{display:none}#zoo .wildmap :is(.nook30,.kupiec30)>b{font-size:16px}}
+#zoo .offers30+.hint20{margin:10px 0!important}

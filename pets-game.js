@@ -194,6 +194,12 @@ function evoCheck(){
 // moc gatunku (klawisz R na mapie, ruch R w pojedynku)
 const PS=[['Ognisty oddech','🔥','Potężny cios ogniem (×3,4).'],['Lodowy pancerz','❄️','Tarcza na 5 s – obrażenia ×0,25.'],['Cień','🌑','Unikasz ataków przez 3 s.'],['Leśne zioła','🌿','Leczy 25% HP teraz i 25% po 2 s.'],['Burza','⚡','Trzy szybkie ciosy błyskawicą.'],['Gwiezdny pył','✨','Cios ×2 i +30 MP.']];
  const PSMAP={dragon:0,ember:0,phoenix:0,sun:0,fox:0,szron:1,zefir:1,penguin:1,panda:1,ghost:2,void:2,onyx:2,luna:2,cat:2,gaj:3,paproc:3,mech:3,avo:3,jade:3,bunny:3,mokka:3,storm:4,wolf:4,time:4,dog:4,kometa:5,kosmos:5,pyl:5,prism:5,zorza:5,gold:5};
+// cecha gatunku: [mocna, słaba] strona; te same pary i liczby są w bazie (nova_internal.pet_trait)
+const TRAITS=[['Siłacz','ciosy mocniejsze o 12%','ciosy słabsze o 5%'],['Twardziel','zdrowie większe o 14%','zdrowie mniejsze o 5%'],['Szybki','ciosy szybsze o 10%','ciosy wolniejsze o 5%'],['Pancerny','otrzymuje obrażenia mniejsze o 12%','otrzymuje obrażenia większe o 6%'],['Celny','znacznie częściej trafia ciosem ×1,8','rzadziej trafia ciosem ×1,8'],['Zwinny','znacznie częściej unika ciosów','rzadziej unika ciosów']];
+const TRAITOF={dragon:[0,5],ember:[0,1],sun:[0,3],storm:[0,2],wolf:[0,4],panda:[1,2],mokka:[1,5],gaj:[1,0],dog:[1,4],jade:[1,3],bunny:[2,1],kometa:[2,3],fox:[2,0],zefir:[2,4],time:[2,5],penguin:[3,2],gold:[3,5],szron:[3,0],mech:[3,1],onyx:[3,4],cat:[4,1],phoenix:[4,3],zorza:[4,2],pyl:[4,0],prism:[4,5],ghost:[5,1],void:[5,3],luna:[5,0],paproc:[5,2],kosmos:[5,4]};
+const traitText=id=>id==='avo'?['Wszechstronny','po trochu lepszy we wszystkim']:TRAITOF[id]?[TRAITS[TRAITOF[id][0]][0],TRAITS[TRAITOF[id][0]][1]+'. Słaba strona: '+TRAITS[TRAITOF[id][1]][2]]:null;
+// mnożniki: cios, zdrowie, czas ciosu, otrzymane obrażenia; dodatki: krytyk, unik
+function trait(id){if(id==='avo')return [1.02,1.02,.985,.985,.02,.01];const t=[1,1,1,1,0,0],p=TRAITOF[id];if(p){t[p[0]]=[1.12,1.14,.9,.88,.14,.1][p[0]];t[p[1]]=[.95,.95,1.05,1.06,-.05,-.04][p[1]]}return t}
 const petKind=id=>PSMAP[id]??Math.max(0,idx(id))%6;
 // ---- pojedynek 1 vs 1: pięć tajnych ruchów; walkę liczy baza (nova_internal.duel_fight) ----
 const DUEL={C:['⚔','Cięcie','Najmocniejszy cios. Przebija barierę, ale unik go omija.'],B:['◈','Bariera','Osłabia zwykły cios i odbija unik. Przegrywa z cięciem.'],U:['➤','Unik','Omija całe cięcie i oddaje cios. Słaby na barierę.'],L:['✚','Leczenie','Odzyskujesz jedną czwartą zdrowia. Najwyżej 2 razy.'],R:['','','']};
@@ -296,6 +302,7 @@ function renderCollection(){
  const scene=el('div','','zscene'),info=el('div','','zinfo');
  hero.style.setProperty('--tone',inks[rank(i)]);scene.innerHTML=dressed(i,x,active?home.game?.gear:{});if(active)info.innerHTML=stats(x,home.game?.gear,home.game?.forge);
  info.append(el('small',ranks[rank(i)]+' / '+title+(active?' · Aktywny':'')),el('h2',pet?.name||title),el('p',story));
+ {const T=traitText(id),P=PS[petKind(id)],ul=el('ul','','trait22');for(const [ic,n,t] of [['◆',T[0],T[1]+'.'],[P[1],P[0],P[2].replace(/^./,c=>c.toUpperCase())+' Klawisz R.']]){const li=el('li');li.append(el('i',ic),el('b',n),el('span',t.replace(/^./,c=>c.toUpperCase())));ul.append(li)}info.append(ul)}
  if(pet){
   const prog=el('progress');const P=lvProg(x);prog.max=100;prog.value=P.pct;prog.setAttribute('aria-label','Postęp poziomu');
   info.append(el('strong','Poziom '+l+' · '+(P.max?'Najwyższy poziom':P.have+' / '+P.need+' XP')),prog,el('p',forms[evo(x)]+' · '+x+' XP'));
@@ -1624,7 +1631,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  }
  view.onclick=e=>{const r=land.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/size),y=Math.floor((e.clientY-r.top)/size);if(x>0&&x<N-1&&y>0&&y<H-1){let to=id(x,y);if(freeOn()&&blocked.has(to))to=[-1,1,N,-N,N-1,N+1,-N-1,-N+1].map(d=>to+d).filter(p=>!blocked.has(p)).sort((p,q)=>Math.hypot(X(p)-X(pos),Y(p)-Y(pos))-Math.hypot(X(q)-X(pos),Y(q)-Y(pos)))[0]??to;route(to);const gx=e.clientX-r.left,gy=e.clientY-r.top;if(queue.length&&freeOn()&&to===id(x,y)&&!hits(gx,gy))spot=[gx,gy];wake()}};
 const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','mini9'),stick=el('div','','stick9'),handle=el('i'),questBox=el('div','','quest9');
- let SM=setOf(gear).mult,[atk,def,life,speed,luck,crit]=slots.map((_,i)=>Math.round(value(gear[i])*SM)),pet=home.pets[home.active],lv=level(pet?.xp||0),max=110+life*2+lv*3,mpMax=100+Math.floor(luck/2);
+ let SM=setOf(gear).mult,[atk,def,life,speed,luck,crit]=slots.map((_,i)=>Math.round(value(gear[i])*SM)),pet=home.pets[home.active],lv=level(pet?.xp||0),max=vital(life,lv),mpMax=100+Math.floor(luck/2);
  const statusKey=(user?.id||'guest')+':'+home.active;
  if(!vitals.has(statusKey))vitals.set(statusKey,{hp:max,mp:mpMax,cd:[0,0,0,0]});
  const v=vitals.get(statusKey);afterUse=n=>{if(dead)return;if(n===4)v.mp=mpMax;if(n===5||n===6)v.hp=max;paint()};bodyFull=n=>n===4?v.mp>=mpMax:n===5||n===6?v.hp>=max:false;v.hp=Math.min(max,v.hp);v.mp=Math.min(mpMax,v.mp);
@@ -1634,7 +1641,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  let lastLv=level(home.pets[home.active]?.xp||0);
  hudRefresh=()=>{const p=home.pets[home.active];if(p&&!guest){const L2=level(p.xp);if(L2>lastLv){sfx('level');pop(me,'Awans! Poz. '+L2,'#ffe370','crit14')}lastLv=L2;if(evoCheck()){const look=dressed(idx(home.active),p.xp,home.game?.gear);icon.innerHTML=look;reskin(me,look)}const n=adoptable();if(n>lastPets){sfx('win');pop(me,'Nowy pupil czeka!','#7af2dc','crit14');setTimeout(()=>{if(!dead)log.textContent='Możesz przygarnąć nowego pupila. Zajrzyj do zakładki Pupil.'},1800)}lastPets=n}if(guest||!p){hName.textContent='Trening · bez pupila';hSub.textContent='Trening • bez nagród';xpb.style.setProperty('--pct','0%');return}
  const L=level(p.xp),P=lvProg(p.xp);hName.textContent=p.name+' · Poz. '+L;hSub.innerHTML='';hSub.append(el('span',(L===100?'MAX':P.have+' / '+P.need+' XP')),el('b',home.balance+' ZC','zc14'));xpb.style.setProperty('--pct',P.pct+'%')};
- gearSync=()=>{if(dead||guest)return false;gear=home.game?.gear||{};pet=home.pets[home.active];lv=level(pet?.xp||0);power=petPower();SM=setOf(gear).mult;[atk,def,life,speed,luck,crit]=slots.map((_,i)=>Math.round(value(gear[i])*SM));max=110+life*2+lv*3;mpMax=100+Math.floor(luck/2);
+ gearSync=()=>{if(dead||guest)return false;gear=home.game?.gear||{};pet=home.pets[home.active];lv=level(pet?.xp||0);power=petPower();SM=setOf(gear).mult;[atk,def,life,speed,luck,crit]=slots.map((_,i)=>Math.round(value(gear[i])*SM));max=vital(life,lv);mpMax=100+Math.floor(luck/2);
  v.hp=Math.min(max,v.hp);v.mp=Math.min(mpMax,v.mp);const look=dressed(idx(home.active||'cat'),pet?.xp||0,gear);icon.innerHTML=look;reskin(me,look);hudRefresh();misPaint();paint();track();const pw=$('adventure').querySelector('.power14');if(pw)pw.textContent=power+' mocy';return true};
  hudRefresh();info.append(hName,health,mana,xpb,hSub);hud.append(icon,info);
  const fold=btn('Dziennik',()=>{if(fighting)return;fold.textContent=document.body.classList.toggle('reading9')?'Wróć na mapę':'Dziennik';queue=[];direction=0;window.scrollTo(0,0)},'fold9');
@@ -1837,7 +1844,7 @@ const big=BIG(),span=cave?N:big?N:30,w=span,h=cave?H:span,px=big?Math.min(16,Mat
  const t=Date.now();if(t>=hitAt){hurt(1);hitAt=t+pace(speed)}
  if(m.hp>0&&t>=retaliate){
  land.__act?.(m.node,'a',(X(pos)-X(m.p))*26,(Y(pos)-Y(m.p))*22);const dodge=t<evade||Math.random()<dodgeP(speed);
- const damage=dodge?0:Math.max(1,Math.round(BAL.dmg[k]*(1+.1*m.type)*(m.nest?.8:m.elite?.85:1)*(cave?1.1*(1+.12*(caveFloor-1)):1)*80/(80+def)*(t<shield?.25:1)));
+ const damage=dodge?0:Math.max(1,Math.round(BAL.dmg[k]*(1+.1*m.type)*(m.nest?.8:m.elite?.85:1)*(cave?1.1*(1+.12*(caveFloor-1)):1)*armor(def)*(t<shield?.25:1)));
  v.hp=Math.max(0,v.hp-damage);pop(me,dodge?'Unik!':'−'+damage,dodge?'#96f4ff':'#ff948a',dodge?'':'hurt14');if(!dodge){sfx('hurt');me.firstElementChild?.animate([{filter:'drop-shadow(0 0 10px #ff4d4d) brightness(1.6)'},{filter:'none'}],260)}retaliate=t+1500
  }
  log.textContent=foeName(m)+' · '+m.hp+' HP  ·  '+(retaliate-t<700?'Nadchodzi atak!':'Atak automatyczny');paint();
@@ -2412,11 +2419,11 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
 let gearSync=()=>false;
 // walka: te same wzory liczy baza (pet_quest, op hunt)
 const BAL={hp:[55,105,155,220,320,460,660,940],dmg:[7,9,11,14,18,23,30,39]};
-const blow=(atk,lv)=>10+.9*atk+.6*lv,pace=sp=>Math.max(420,830-sp*3),dodgeP=sp=>.05+Math.min(.3,sp*.0015),critP=c=>Math.min(.6,.08+c*.004);
+const TR=()=>trait(home.active),blow=(atk,lv)=>(10+.9*atk+.6*lv)*TR()[0],vital=(h,lv)=>Math.round((110+2*h+3*lv)*TR()[1]),pace=sp=>Math.max(420,830-sp*3)*TR()[2],armor=d=>80/(80+d)*TR()[3],dodgeP=sp=>.05+Math.min(.3,sp*.0015)+TR()[5],critP=c=>Math.min(.6,.08+c*.004)+TR()[4];
 const foeHp=(k,type,floor=0,m={})=>Math.round(BAL.hp[k]*(1+.08*type)*(1+.2*Math.max(0,floor-1))*(m.nest?4:m.elite?2.2:1));
 const pct=x=>(Math.round(x*1000)/10).toLocaleString('pl-PL')+'%';
 function effects18(gear,lv){const M=setOf(gear).mult,[a,d,h,sp,l,c]=slots.map((_,i)=>gear[i]!=null?Math.round(value(gear[i])*M):0),ul=el('ul','','eff18');
- [['Cios '+Math.round(blow(a,lv)),'Miecz dodaje '+Math.round(.9*a)+' z tych obrażeń'],['−'+pct(1-80/(80+d)),'O tyle słabsze są ciosy potworów'],[String(110+h*2+lv*3)+' HP','Zbroja dodaje '+2*h+' zdrowia'],[(pace(sp)/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' s','Tyle trwa jeden cios · unik '+pct(dodgeP(sp))],['+'+pct(Math.min(.1,l*.001)),'Szansa na przedmiot · sakiewka +'+pct(Math.min(.15,l*.0015))+' · mana +'+Math.floor(l/2)],[pct(critP(c)),'Szansa na cios ×1,8']]
+ [['Cios '+Math.round(blow(a,lv)),'Miecz dodaje '+Math.round(.9*a)+' z tych obrażeń'],['−'+pct(Math.max(0,1-armor(d))),'O tyle słabsze są ciosy potworów'],[vital(h,lv)+' HP','Zbroja dodaje '+2*h+' zdrowia'],[(pace(sp)/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' s','Tyle trwa jeden cios · unik '+pct(dodgeP(sp))],['+'+pct(Math.min(.1,l*.001)),'Szansa na przedmiot · sakiewka +'+pct(Math.min(.15,l*.0015))+' · mana +'+Math.floor(l/2)],[pct(critP(c)),'Szansa na cios ×1,8']]
  .forEach(([v,t],i)=>{const li=el('li');li.append(el('i',icons[i]),el('b',labels[i]),el('strong',v),el('small',t));ul.append(li)});return ul}
 // nagrody misji: ten sam wzór co w bazie
 const misPrize=(k,s)=>({xp:Math.round([18,28,44,64,84,108,132,160][k]*(80+3*s)/100),zc:(10+8*k+2*s)*(s===ALL-1?2:1),ore:1+Math.floor(k/4),tier:s%5===4?Math.min(4,Math.floor(k/2)+(s===ALL-1?1:0)):null});
@@ -2466,9 +2473,9 @@ function campaign(a,g,gear){
 let endBattle=()=>{};
 // jedna runda walki z bossem w treningu; prawdziwą walkę liczy tak samo baza (pet_quest, op strike)
 function sparring(k,gear,lv){
- const M=setOf(gear).mult,[a,d,h,sp,,c]=slots.map((_,i)=>gear[i]!=null?Math.round(value(gear[i])*M):0),cut=Math.max(1,blow(a,lv)-BOSS.arm[k]),auto=cut*(1+.8*critP(c))*2000/pace(sp),s={pmax:110+2*h+3*lv,bmax:BOSS.hp[k]};s.php=s.pmax;s.bhp=s.bmax;
+ const M=setOf(gear).mult,[a,d,h,sp,,c]=slots.map((_,i)=>gear[i]!=null?Math.round(value(gear[i])*M):0),cut=Math.max(1,blow(a,lv)-BOSS.arm[k]),auto=cut*(1+.8*critP(c))*2000/pace(sp),s={pmax:vital(h,lv),bmax:BOSS.hp[k]};s.php=s.pmax;s.bhp=s.bmax;
  s.round=(hit,t)=>{const dealt=auto*(.85+.3*Math.random())+(hit?1.5*cut:0);s.bhp=Math.max(0,s.bhp-dealt);let took=0;
- if(s.bhp>0){const p=s.bhp/s.bmax;took=BOSS.atk[k]*80/(80+d)*(p<.2?1.35:p<.55?1.15:1)*Math.max(1,1+(t-75)/6);took=hit?.4*took:Math.random()<dodgeP(sp)?0:took;s.php=Math.max(0,s.php-took)}
+ if(s.bhp>0){const p=s.bhp/s.bmax;took=BOSS.atk[k]*armor(d)*(p<.2?1.35:p<.55?1.15:1)*Math.max(1,1+(t-75)/6);took=hit?.4*took:Math.random()<dodgeP(sp)?0:took;s.php=Math.max(0,s.php-took)}
  return {hit,dealt:Math.round(dealt),took:Math.round(took),php:Math.ceil(s.php),bhp:Math.ceil(s.bhp)}};return s
 }
 const ROUND=2000;
@@ -2687,7 +2694,7 @@ function drawGear(bag,g,gear){
  box.append(el('strong',SET.n>=3?'Zestaw '+SERIES[SET.s]+' · +'+Math.round((SET.mult-1)*100)+'% do wszystkich statystyk':'Zestawy wyposażenia'),
  el('small','3 części jednej serii: +10% · 5 części: +20% · komplet 6: +30%'));
  const row=el('div','','setrow14');SERIES.forEach((nm,i)=>{const p=el('span',nm+' '+c[i]+'/6');if(c[i]>=3)p.className='hot';row.append(p)});box.append(row);bag.append(box)}
- const st=el('div','','stats13');labels.forEach((l,k)=>{const c=el('span','','stat13'+(sum(k)?' up':''));c.append(el('small',l),el('b','+'+sum(k)));st.append(c)});bag.append(st,el('h3','Co daje Twój sprzęt w walce'),effects18(gear,lv));
+ const st=el('div','','stats13');labels.forEach((l,k)=>{const c=el('span','','stat13'+(sum(k)?' up':''));c.append(el('small',l),el('b','+'+sum(k)));st.append(c)});bag.append(st,el('h3','Co daje Twój sprzęt w walce'),effects18(gear,lv));if(traitText(home.active))bag.append(el('p','Wliczono też cechę pupila: '+traitText(home.active)[0]+'.','trait23'));
  const tabs=el('div','','tabs13');[[-1,'Wszystko','🎒'],...slots.map((s,k)=>[k,s,icons[k]])].forEach(([k,n,ic])=>{const b=btn(ic+' '+n,()=>{eqFilter=k;bag.replaceChildren();drawEq(bag,g,gear)},'tab13');b.setAttribute('aria-pressed',String(eqFilter===k));tabs.append(b)});bag.append(tabs);
  const items=Object.entries(g.bag||{}).map(([id,c])=>[+id,c]).filter(([id,c])=>c>0&&(eqFilter<0||slot(id)===eqFilter)).sort((x,y)=>tier(y[0])-tier(x[0])||value(y[0])-value(x[0]));
  if(!items.length){bag.append(emptyCard('🎒',eqFilter<0?'Plecak jest pusty':'Brak: '+slots[eqFilter],'Sprzęt zdobywasz na polowaniach, w gniazdach i w skrzynkach wyposażenia.','Otwórz skrzynki',()=>openPanel('skrzynki')));return}
@@ -2704,7 +2711,7 @@ function starter(force){
  go.disabled=true;note.textContent='Adoptuję…';const {error}=await sb.rpc('pet_home',{action:'adopt',species:species[pick][0],pet_name:nm});
  if(error){go.disabled=false;note.textContent=({bad_name:'Imię musi mieć od 2 do 18 znaków.',locked:'Masz już pupila – odśwież stronę.'})[error.message]||'Nie udało się adoptować. Spróbuj ponownie.';return}
  d.close();await init()},'primary go13');
- const cards=[0,1,2].map(i=>{const b=btn('',()=>{pick=i;cards.forEach((c,j)=>c.setAttribute('aria-pressed',String(j===i)));name.value=species[i][2];go.textContent='Adoptuj: '+species[i][2]+' ('+species[i][1].toLowerCase()+')'},'card13');b.insertAdjacentHTML('beforeend',art(i,0));b.append(el('strong',species[i][1]),el('small',species[i][5]));return b});
+ const cards=[0,1,2].map(i=>{const b=btn('',()=>{pick=i;cards.forEach((c,j)=>c.setAttribute('aria-pressed',String(j===i)));name.value=species[i][2];go.textContent='Adoptuj: '+species[i][2]+' ('+species[i][1].toLowerCase()+')'},'card13');b.insertAdjacentHTML('beforeend',art(i,0));b.append(el('strong',species[i][1]),el('small',traitText(species[i][0])[0]+': '+traitText(species[i][0])[1]+'.'));return b});
  row.append(...cards);d.append(row);
  if(user){const f=el('div','','form13');f.append(el('label','Imię pupila','lab13'),name,go);d.append(f,note)}
  else d.append(el('p','Zaloguj się przez Discord, żeby adoptować pupila i zbierać nagrody.','lead13'),btn('Zaloguj przez Discord',async()=>{const r=await sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname}});if(r.error)note.textContent='Logowanie nie powiodło się.'},'primary go13'),note);

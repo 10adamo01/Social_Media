@@ -650,4 +650,27 @@ body.reading9{background:var(--wood-planks),radial-gradient(ellipse at 50% 0,#4a
 #zoo .mattip24{margin:8px 0 0;font-size:14px;line-height:1.4;color:#f6d284}#zoo .mattip24:empty{display:none}
 #zoo .matneed24{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 6px;font-size:14px;color:#e4d3b8}
 @media(max-width:700px){#zoo .matrow24{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}#zoo .talk10 .matrow24 button.good20{flex-basis:78px;width:78px}}
-#zoo dialog.forge11:focus{outline:none}#zoo .forgeCard button.primary:disabled{background:var(--ui-off);color:var(--ui-offtext);border-color:#ffffff14;box-shadow:none;cursor:default}
+#zoo dialog.forge11:focus{outline:none}#zoo :is(.forgeCard,.restbar24) button.primary:disabled{background:var(--ui-off);color:var(--ui-offtext);border-color:#ffffff14;box-shadow:none;cursor:default}
+
+/* Gospoda: wnętrze, odpoczynek i tablice z zadaniami */
+#zoo .inn24>h3{margin-bottom:8px}#zoo .room24{position:relative;border-radius:14px;overflow:hidden;border:3px solid #a9713c;box-shadow:inset 0 0 0 2px #1f1208}
+#zoo .room24>svg{display:block;width:100%;height:clamp(230px,44vh,380px)}#zoo .hearth24{cursor:pointer}
+#zoo .say24{display:flex;gap:4px 14px;align-items:baseline;padding:10px 16px;background:#fbeed2;border-top:3px solid #1d120c}#zoo .say24 b{flex:none;font-size:14px;color:#8a4a17}#zoo dialog.inn24 .room24 .say24 p{margin:0;font-size:15px;line-height:1.4;color:#3a2413}
+#zoo .restbar24{display:flex;align-items:center;gap:16px;margin:12px 0 4px}#zoo .restbar24>button{flex:0 0 240px;width:240px;margin:0}
+#zoo .vit24{flex:1;display:grid;gap:6px;min-width:0}#zoo .vit24>div{display:grid;grid-template-columns:70px 1fr 92px;align-items:center;gap:10px;font-size:14px;color:#f2ebdf}
+#zoo .vit24 i{height:14px;border-radius:8px;border:2px solid #1f1208;background:linear-gradient(90deg,var(--c) var(--pct),#1a100a var(--pct));transition:--pct .6s}#zoo .hp24{--c:#e2504c}#zoo .mp24{--c:#3f8fe0}#zoo .vit24 b{font-size:13.5px;text-align:right}
+#zoo .board24{margin-top:16px;padding:12px 14px 10px;border-radius:12px;border:6px solid #7b4c2b;box-shadow:0 0 0 2px #1f1208,inset 0 0 0 2px #1f1208,inset 0 6px 18px #0006;background:radial-gradient(circle at 20% 30%,#c4935c 0 1px,transparent 2px) 0 0/17px 19px,radial-gradient(circle at 70% 70%,#8a5a2e 0 1px,transparent 2px) 0 0/23px 21px,#a87440}
+#zoo .bhead24{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px}#zoo .bhead24 h4{margin:0;font-size:19px;color:#fff3d6;text-shadow:0 2px 0 #3b2010}#zoo .bhead24 span{font-size:14px;font-weight:700;color:#2c1808}
+#zoo .notes24{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 12px;margin:14px 0 8px}
+#zoo .note24{position:relative;display:grid;align-content:start;gap:6px;padding:18px 12px 12px;background:linear-gradient(#fdf3da,#f1dfb8);color:#3a2413;border-radius:3px 3px 10px 3px;box-shadow:0 3px 6px #0006;rotate:-.7deg}#zoo .note24:nth-child(even){rotate:.8deg}
+#zoo .note24:before{content:'';position:absolute;top:-6px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb0a4,#d23c32 45%,#7d1a16);box-shadow:0 2px 2px #0007}
+#zoo .note24 b{font-size:15px;line-height:1.25;color:#3a2413}#zoo .note24 small{font-size:13px;font-weight:700;color:#6b4423}#zoo .note24 .pg24{height:9px;border-radius:6px;border:1.5px solid #6b4423;background:linear-gradient(90deg,#4f9e4a var(--pct),#fff8e6 var(--pct))}
+#zoo .note24 em{justify-self:start;font-style:normal;font-size:13.5px;font-weight:700;color:#6b4423}#zoo .note24.done{background:linear-gradient(#e6dcc2,#d9caa4)}#zoo .note24.done em{padding:2px 9px;border:2px solid #2f7a3c;border-radius:6px;color:#2f7a3c;rotate:-5deg}#zoo .note24.ok{box-shadow:0 0 0 3px #ffd98d,0 4px 10px #0007}#zoo .note24 button{width:100%;margin:2px 0 0;min-height:42px}
+#zoo .board24 .limit12{display:block;color:#2c1808;font-weight:700}
+#zoo .zzz24{opacity:0}
+@media(prefers-reduced-motion:no-preference){#zoo .fire24{transform-origin:220px 266px;animation:fire24 .7s ease-in-out infinite alternate}#zoo .glow24{animation:glow24 1.6s ease-in-out infinite alternate}#zoo .nap24 .zzz24{animation:zzz24 1.6s ease-in-out 2}}
+#zoo .nap24 .zeyes{transform:translate(0,97px) scale(1,.08)}
+@keyframes fire24{from{transform:scale(1,.94)}to{transform:scale(.96,1.07) skewX(-2deg)}}@keyframes glow24{from{opacity:.75}to{opacity:1}}@keyframes zzz24{0%{opacity:0;transform:translateY(12px)}40%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+@media(max-width:700px){#zoo .room24>svg{height:230px}#zoo .say24{display:block}#zoo .restbar24{flex-direction:column;align-items:stretch;gap:10px}#zoo .restbar24>button{flex:none;width:100%}#zoo .notes24{grid-template-columns:repeat(2,minmax(0,1fr))}#zoo .board24{padding:10px 8px;border-width:5px}#zoo .note24{padding:16px 9px 10px}}
+@media(max-height:520px){#zoo .room24>svg{height:190px}}
+#zoo dialog.inn24:focus{outline:none}

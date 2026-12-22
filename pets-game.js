@@ -484,6 +484,29 @@ function goodNeed(n,have,need){const e=el('span','','need20'+(have>=need?'':' la
 const haveGood=n=>n===11?home.game?.fangs||0:n===12?home.game?.ore||0:Number(home.game?.work?.inv?.[n])||0;
 const prof17=n=>n<4?n:n===4||n>=10&&n<=14?4:n===5?5:6;
 const grade17=p=>p===100?'S+':p>=90?'S':p>=75?'A':p>=60?'B':p>=40?'C':'D';
+// wnętrze karczmy; barwy okna, dywanu i zasłon biorą się z krainy
+function innArt([leaf,shade,roof],keeper,pet){
+ const ink='#1d120c',st=' stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"',box=(x,y,w,h,c,r=3)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"'+st+'/>',many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const bottle=(x,y,c)=>'<path d="M'+(x-6)+' '+y+'V'+(y-16)+'Q'+(x-6)+' '+(y-21)+' '+(x-2.5)+' '+(y-23)+'V'+(y-30)+'H'+(x+2.5)+'V'+(y-23)+'Q'+(x+6)+' '+(y-21)+' '+(x+6)+' '+(y-16)+'V'+y+'Z" fill="'+c+'"'+st.replace('3"','2.4"')+'/><path d="M'+(x-2.5)+' '+(y-15)+'v10" stroke="#fff9" stroke-width="2.4"/>';
+ const mug=(x,y)=>'<path d="M'+(x+9)+' '+(y-15)+'q11 1 0 12" fill="none" stroke="'+ink+'" stroke-width="5"/>'+box(x-10,y-19,20,20,'#c98a4c',3)+'<path d="M'+(x-12)+' '+(y-18)+'q0-9 8-8 4-5 9-1 8-1 7 9Z" fill="#fff8e4"'+st.replace('3"','2.4"')+'/>';
+ const barrel=(x,y,z)=>'<g transform="translate('+x+' '+y+') scale('+z+')"><path d="M-27-60Q-37-30-27 0H27Q37-30 27-60Z" fill="#a4683a"'+st+'/><path d="M-10-60Q-14-30-10 0M10-60Q14-30 10 0" fill="none" stroke="#5a3218" stroke-width="2.4"/><path d="M-31-46H31V-38H-32ZM-32-20H32V-12H-31Z" fill="#8b93a4"'+st.replace('3"','2.4"')+'/></g>';
+ const lamp=x=>'<path d="M'+x+' 0V42" stroke="'+ink+'" stroke-width="4"/><circle cx="'+x+'" cy="62" r="62" fill="#ffd97a" opacity=".16"/><path d="M'+(x-15)+' 50L'+(x-8)+' 40H'+(x+8)+'L'+(x+15)+' 50V74H'+(x-15)+'Z" fill="#ffdf85"'+st+'/><path d="M'+(x-18)+' 50H'+(x+18)+'M'+(x-15)+' 74H'+(x+15)+'" stroke="'+ink+'" stroke-width="5"/>';
+ return '<svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Wnętrze gospody"><defs><linearGradient id="inW" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5a3823"/><stop offset="1" stop-color="#8a5a36"/></linearGradient><linearGradient id="inF" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a26a3e"/><stop offset="1" stop-color="#6b4125"/></linearGradient><radialGradient id="inG"><stop stop-color="#ffb44d" stop-opacity=".75"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient></defs>'+
+ '<path fill="url(#inW)" d="M0 0H800V272H0Z"/>'+many(11,i=>'<path d="M'+(i*76+20)+' 26V270" stroke="#3b2214" stroke-width="3" opacity=".55"/>')+'<path fill="url(#inF)" d="M0 268H800V380H0Z"/>'+many(4,j=>'<path d="M0 '+(290+j*25)+'H800" stroke="#4b2b17" stroke-width="2.4" opacity=".6"/>'+many(7,i=>'<path d="M'+(i*130+(j%2)*64+20)+' '+(290+j*25)+'v25" stroke="#4b2b17" stroke-width="2.4" opacity=".6"/>'))+
+ box(-6,-6,812,30,'#6d4225')+box(-6,262,812,11,'#6d4225')+box(8,20,24,250,'#7b4c2b')+box(768,20,24,250,'#7b4c2b')+
+ // okno krainy
+ box(372,62,104,100,'#4b2c18',8)+'<path d="M382 152V92Q382 72 424 72T466 92V152Z" fill="#9fdcf2"'+st+'/><path d="M383 151V126Q402 104 420 124 440 98 465 120V151Z" fill="'+leaf+'"/><path d="M383 151V138Q412 122 436 140 452 128 465 138V151Z" fill="'+shade+'"/><circle cx="448" cy="92" r="8" fill="#fff2b0"/><path d="M424 72V152M382 112H466" stroke="'+ink+'" stroke-width="4"/><path d="M364 58H484L480 70H368ZM368 68Q392 104 372 158L364 158ZM480 68Q456 104 476 158L484 158Z" fill="'+roof+'"'+st+'/>'+
+ // kominek
+ '<path d="M150 20V106H290V20Z" fill="#8d8590"'+st+'/><path d="M118 272V126Q118 104 140 104H300Q322 104 322 126V272Z" fill="#a39aa4"'+st+'/>'+[[128,150,30,18],[132,178,26,18],[126,208,30,20],[286,146,28,18],[282,176,32,18],[288,208,26,20],[162,34,40,18],[214,56,44,18],[166,78,38,18]].map(([x,y,w,h],i)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5" fill="'+(i%2?'#b9b0b8':'#8a828e')+'" stroke="#5b525e" stroke-width="2.4"/>').join('')+box(106,96,228,18,'#8a5530',5)+
+ '<g class="hearth24"><path d="M164 272V174Q164 134 220 134T276 174V272Z" fill="#2a1712"'+st+'/><g class="fire24"><path d="M184 264Q166 226 196 192L200 214Q226 186 214 158 262 188 242 226L258 206Q272 250 254 264Z" fill="#ff7a2c"/><path d="M200 264Q190 236 208 218L214 232Q230 214 226 198 246 226 234 246L244 238Q250 256 242 264Z" fill="#ffd65a"/></g><path d="M178 270L258 254 262 264 184 280ZM262 270L182 254 178 264 256 280Z" fill="#8b5230"'+st+'/><circle class="glow24" cx="220" cy="230" r="150" fill="url(#inG)"/></g>'+bottle(130,96,'#5cc07a')+mug(160,97)+box(284,62,26,34,'#e3b04a',4)+'<path d="M290 88l7-12 7 12" fill="#6aa0d8"/>'+
+ // półki i bar
+ box(500,104,226,9,'#7a4a29')+box(500,60,226,9,'#7a4a29')+[['#d2513f',518],['#4aa6c8',542],['#e3b04a',566],['#8a5fc0',662],['#5cc07a',686],['#d2513f',708]].map(([c,x])=>bottle(x,60,c)).join('')+[['#e3b04a',522],['#8a5fc0',548],['#4aa6c8',680],['#5cc07a',706]].map(([c,x])=>bottle(x,104,c)).join('')+
+ keeper+'<path d="M462 214H740V286H462Z" fill="#8a5532"'+st+'/>'+many(8,i=>'<path d="M'+(497+i*35)+' 226V284" stroke="#54301b" stroke-width="2.6"/>')+box(450,202,302,18,'#c08450',6)+mug(492,202)+mug(716,202)+'<path d="M664 202h34l-5-12h-24Z" fill="#e9d9c0"'+st.replace('3"','2.4"')+'/><path d="M668 190q13-17 26 0Z" fill="#d9924e"'+st.replace('3"','2.4"')+'/>'+
+ // beczki, dywan, stolik
+ barrel(66,300,.95)+barrel(98,318,.8)+'<ellipse cx="328" cy="340" rx="128" ry="27" fill="'+roof+'"'+st+'/><ellipse cx="328" cy="340" rx="104" ry="19" fill="none" stroke="#ffe3ab" stroke-width="3" stroke-dasharray="10 8"/>'+
+ '<path d="M596 352V318M664 352V318" stroke="'+ink+'" stroke-width="11"/><path d="M596 350V318M664 350V318" stroke="#7a4a29" stroke-width="6"/><ellipse cx="630" cy="316" rx="78" ry="17" fill="#b87b48"'+st+'/>'+mug(604,314)+'<path d="M634 312h40l-7 9h-26Z" fill="#7a4a29"'+st.replace('3"','2.4"')+'/><path d="M638 312q3-13 15-11 14 1 16 11Z" fill="#c8693a"/>'+
+ lamp(352)+lamp(610)+'<g class="pet24">'+pet+'</g><g class="zzz24" fill="#fff4cf" stroke="'+ink+'" stroke-width="4" paint-order="stroke" font-family="Inter,system-ui,sans-serif" font-weight="900"><text x="372" y="244" font-size="26">Z</text><text x="392" y="220" font-size="20">z</text><text x="407" y="202" font-size="15">z</text></g></svg>'
+}
 function jobScene(i){
 const c=tints[i],a=Array.from({length:18},(_,k)=>'<circle cx="'+(k*97%394)+'" cy="'+(k*67%173)+'" r="'+(k%3+1)+'" fill="'+c+'" opacity=".65"/>').join('');
 const group=(x,y,s,body)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+body+'</g>';
@@ -2010,17 +2033,48 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  if(place==='gate')fires.clear();
  landing=place==='gate'?[13,16]:place==='down'?[5,12]:place==='up'?[21,12]:[30,25];recap=null;if(place==='down')sfx('boss');if(place!=='exit')try{localStorage.removeItem(surfaceKey+'.cave'+(caveFloor>1?caveFloor:''))}catch{}panels()
  }
+ // Gospoda: wnętrze karczmy, odpoczynek przy ogniu i tablice z zadaniami
+ function innRoom(rumor,s){
+ talk.classList.add('forge11','inn24');talk.tabIndex=-1;queueMicrotask(()=>{if(talk.open){talk.focus({preventScroll:true});talk.scrollTop=0}});
+ const node=(cls,...c)=>{const d=el('div','',cls);d.append(...c);return d};
+ const room=node('room24'),fit=(svg,x,y,w,h)=>svg.replace('<svg','<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"');
+ const keeper=(window.ZP3?.npc?.('t2',k))||face(2),mate=dressed(idx(home.active||'cat'),home.pets[home.active]?.xp||0,gear);
+ room.innerHTML=innArt([leaf,shade,roof],fit(keeper,518,92,136,154),fit(mate,262,232,132,128));
+ const talkBox=node('say24',el('b','Karczmarz'),el('p','„'+rumor+'”'));room.append(talkBox);
+ const bars=node('vit24'),line=(name,cls)=>{const d=node(cls),i=el('i'),n=el('b');d.append(el('span',name),i,n);bars.append(d);return(a,b)=>{i.style.setProperty('--pct',100*a/b+'%');n.textContent=Math.round(a)+' / '+b}},hpBar=line('Zdrowie','hp24'),mpBar=line('Mana','mp24');
+ const show=()=>{hpBar(v.hp,max);mpBar(v.mp,mpMax);const full=v.hp>=max&&v.mp>=mpMax;rest.textContent=full?'Wypoczęty ✓':'Odpocznij przy ogniu';rest.disabled=full};
+ const nap=()=>{if(rest.disabled)return;v.hp=max;v.mp=mpMax;paint();log.textContent='Pełne zdrowie i mana.';sfx('level');room.classList.add('nap24');show();setTimeout(()=>room.classList.remove('nap24'),3200)};
+ const rest=btn('',nap,'primary');room.querySelector('.hearth24').onclick=nap;show();
+ talk.append(room,node('restbar24',bars,rest));
+ // kartka przypięta do tablicy: zadanie, postęp, odbiór
+ const sheet=(text,have,need,done,run)=>{const h=Math.min(need,Math.max(0,have)),ok=h>=need&&!done,c=el('article','','note24'+(done?' done':ok?' ok':'')),bar=el('i','','pg24');bar.style.setProperty('--pct',100*h/need+'%');c.append(el('b',text),bar,el('small',h+' / '+need));
+ if(ok){const b=btn('Odbierz',async()=>{b.disabled=true;await run();const y=talk.scrollTop;talk.close();if(!dead){visit(s);queueMicrotask(()=>{talk.scrollTop=y})}},'primary');c.append(b)}else c.append(el('em',done?'Odebrano':'W toku'));return c};
+ const board=(name,prize,notes,foot)=>{const list=node('notes24',...notes),b=node('board24',node('bhead24',el('h4',name),el('span',prize)),list,el('small',foot,'limit12'));talk.append(b)};
+ const z=home.game?.dz,today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'});
+ if(user&&z?.q&&z.d===today){
+ const Q=[['Pokonaj 15 potworów','k',15],['Pokonaj 30 potworów','k',30],['Wygraj 3 walki z bossem','n',3],['Wygraj 6 walk z bossem','n',6],['Ulepsz przedmiot u Kowala','f',1],['Rozłóż duplikat u Kowala','v',1]];
+ board('Zlecenia dnia','każde: +2 rudy, +15 ZC, +20 XP',z.q.map((q,j)=>{const [t,c,need]=Q[q];return sheet(t,z[c]||0,need,(z.ok||[]).includes(j),async()=>{
+ try{const {data,error}=await sb.rpc('pet_quest',{op:'contract',choice:j});if(error)throw error;home=data;offset=data.clock-Date.now()/1000;hudRefresh();sfx('coin');log.textContent='Zlecenie wykonane! +20 XP · +15 ZC · +2 rudy'}
+ catch(e){log.textContent=({done:'To zlecenie już odebrano.',wait:'Zlecenie nie jest jeszcze ukończone.'})[e.message]||'Sprawdź połączenie i spróbuj ponownie.'}})}),'Dziś: '+(z.n||0)+'/40 walk z bossem · limit 1200 XP dziennie z walk')
+ }
+ const wk=home.game?.wk;
+ if(user&&wk){const g=home.game,W=[['Pokonaj 300 potworów',(g.huntCount||0)-(wk.k0||0),300],['Otwórz 15 skrzyń na mapie',(g.chests||0)-(wk.c0||0),15],['Zadaj 40 ciosów w rajdzie',home.wkr||0,40],['Odblokuj 4. piętro groty',Math.max(1,...Object.values(g.depth||{}).map(Number)),4]];
+ board('Zadania tygodniowe','każde: +150 ZC, +150 XP i przedmiot',W.map(([t,have,need],j)=>sheet(t,have,need,(wk.ok||[]).includes(j),async()=>{
+ try{const {data,error}=await sb.rpc('pet_quest',{op:'weekly',choice:j});if(error)throw error;home=data;offset=data.clock-Date.now()/1000;renderLazy();hudRefresh();sfx('chest');log.textContent='Zadanie tygodniowe! +150 XP · +150 ZC · '+ranks[tier(data.loot)]+' • '+item(data.loot)}
+ catch(e){log.textContent=({done:'To zadanie już odebrano.',wait:'Zadanie nie jest jeszcze ukończone.'})[e.message]||'Sprawdź połączenie i spróbuj ponownie.'}})),'Zadania odnawiają się w poniedziałek')}
+ if(guest)talk.append(el('p','Na tablicy pojawią się zadania, gdy adoptujesz pupila.'))
+ }
  function visit(s){
  if(!s||busy||fighting||dead)return;
  release();queue=[];
  const close=()=>talk.close();
- talk.removeAttribute('autofocus');talk.className='talk10';talk.replaceChildren(el('small',region),el('h3',s.name));
+ talk.className='talk10';talk.replaceChildren(el('small',region),el('h3',s.name));
  function say(t){talk.append(el('p',t))}
  function offer(t,fn){talk.append(btn(t,()=>{close();fn()},'primary'))}
  if(s.type==='work'){tradeWindow(s);return}if(s.type==='smith'){
  const bag=home.game?.bag||{},ids=Object.keys(bag).map(Number).filter(n=>bag[n]>0).sort((a,b)=>Number(gear[slot(b)]===b)-Number(gear[slot(a)]===a)||b-a);
  const ore=home.game?.ore||0;
- talk.classList.add('forge11');talk.setAttribute('autofocus','');
+ talk.classList.add('forge11');talk.tabIndex=-1;queueMicrotask(()=>{if(talk.open)talk.focus({preventScroll:true})});
  // materiały gracza: najpierw to, czego używa kowal, dalej reszta zapasów
  if(!guest){const inv=home.game?.work?.inv||[],have=n=>n===12?ore:n===11?home.game?.fangs||0:inv[n]||0,box=el('div','','mats24'),row=el('div','','matrow24'),tell=el('p','','mattip24');let open=-1;
  for(const n of [12,1,...goods.keys()].filter((n,j,a)=>a.indexOf(n)===j&&(n===12||n===1||have(n)))){const b=goodTile(n,have(n),()=>{open=open===n?-1:n;row.childNodes.forEach(x=>{const on=x===b&&open===n;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});tell.textContent=open<0?'':goods[n]+': '+goodInfo[n]+(n===12?' Następna za '+(3-(home.game?.huntCount||0)%3)+' z polowań.':'')});row.append(b)}
@@ -2084,33 +2138,9 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  'Brama twierdzy stoi otworem, choć nikt jej nie otwierał. Ktoś w zbroi chodzi po murach bez pochodni.',
  'Na niebie pojawiło się oko i każdej nocy jest bliżej. Stacja Lyra prosi o pomoc każdego, kto niesie odłamek.',
  'Wszystkie drogi prowadzą teraz do Sadów Avo. Mówią, że król czeka na tego, kto zebrał siedem odłamków.'];
- if(!guest){talk.append(el('strong',home.game?.boss?.[k]?'Wieści · świat ukończony':'Wieści z traktu','ore11'));
- say(home.game?.boss?.[k]?'Wszyscy mówią o tym, jak pokonałeś '+bosses[k]+'. Kolejny świat jest otwarty – zajrzyj do zakładki Światy.':rumors[k]);mark('plotki')}
- say('Odpocznij przy ogniu. Uzupełnisz całe zdrowie i manę bez opłat. Przed wejściem do groty to dobry pomysł.');
- offer('Odpocznij',()=>{v.hp=max;v.mp=mpMax;paint();log.textContent='Pełne zdrowie i mana.'})
- const z=home.game?.dz,today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'});
- if(user&&z?.q&&z.d===today){
- const Q=[['Pokonaj 15 potworów','k',15],['Pokonaj 30 potworów','k',30],['Wygraj 3 walki z bossem','n',3],['Wygraj 6 walk z bossem','n',6],['Ulepsz przedmiot u Kowala','f',1],['Rozłóż duplikat u Kowala','v',1]];
- talk.append(el('strong','Zlecenia dnia · każde: +2 rudy, +15 ZC, +20 XP','ore11'));
- z.q.forEach((q,j)=>{const [t,c,need]=Q[q],have=Math.min(need,z[c]||0),done=(z.ok||[]).includes(j);
- const row=el('div','','contract12');row.append(el('span',t+' · '+have+'/'+need));
- const b=btn(done?'Odebrano ✓':have>=need?'Odbierz':'W toku',async()=>{
- b.disabled=true;
- try{const {data,error}=await sb.rpc('pet_quest',{op:'contract',choice:j});if(error)throw error;home=data;offset=data.clock-Date.now()/1000;log.textContent='Zlecenie wykonane! +20 XP · +15 ZC · +2 rudy'}
- catch(e){log.textContent=({done:'To zlecenie już odebrano.',wait:'Zlecenie nie jest jeszcze ukończone.'})[e.message]||'Sprawdź połączenie i spróbuj ponownie.'}
- talk.close();visit(s)},have>=need&&!done?'primary':'');
- b.disabled=done||have<need;row.append(b);talk.append(row)});
- talk.append(el('small','Dziś: '+(z.n||0)+'/40 walk z bossem · limit 1200 XP dziennie z walk','limit12'))
- }
- const wk=home.game?.wk;
- if(user&&wk){const g=home.game,W=[['Pokonaj 300 potworów',(g.huntCount||0)-(wk.k0||0),300],['Otwórz 15 skrzyń na mapie',(g.chests||0)-(wk.c0||0),15],['Zadaj 40 ciosów w rajdzie',home.wkr||0,40],['Odblokuj 4. piętro groty',Math.max(1,...Object.values(g.depth||{}).map(Number)),4]];
- talk.append(el('strong','Zadania tygodniowe · każde: +150 ZC, +150 XP i przedmiot','ore11 wk14'));
- W.forEach(([t,have,need],j)=>{const done=(wk.ok||[]).includes(j),h=Math.min(need,Math.max(0,have)),row=el('div','','contract12');row.append(el('span',t+' · '+h+'/'+need));
- const b=btn(done?'Odebrano ✓':h>=need?'Odbierz':'W toku',async()=>{b.disabled=true;
- try{const {data,error}=await sb.rpc('pet_quest',{op:'weekly',choice:j});if(error)throw error;home=data;offset=data.clock-Date.now()/1000;renderLazy();hudRefresh();sfx('chest');log.textContent='Zadanie tygodniowe! +150 XP · +150 ZC · '+ranks[tier(data.loot)]+' • '+item(data.loot)}
- catch(e){log.textContent=({done:'To zadanie już odebrano.',wait:'Zadanie nie jest jeszcze ukończone.'})[e.message]||'Sprawdź połączenie i spróbuj ponownie.'}
- talk.close();visit(s)},h>=need&&!done?'primary':'');b.disabled=done||h<need;row.append(b);talk.append(row)});
- talk.append(el('small','Zadania odnawiają się w poniedziałek','limit12'))}
+ const rumor=home.game?.boss?.[k]&&!guest?'Wszyscy mówią o tym, jak pokonałeś '+bosses[k]+'. Kolejny świat jest otwarty – zajrzyj do zakładki Światy.':rumors[k];
+ if(!guest)mark('plotki');
+ innRoom(rumor,s)
  }else if(s.type==='npc'){npcTalk(s,say,offer)}else if(s.type==='guide'){
  if(!guest)mark('mira');say(chapters[k][1]);say('Twój cel to '+bosses[k]+'. '+(Y(den)<CY?'Idź na północ':'Idź na południe')+(X(den)<CX?' i na zachód.':' i na wschód.')+' Przepuści cię dopiero, gdy pomożesz mieszkańcom w '+ALL+' misjach. Masz już '+misOf(k).n+'. Jego moc to '+BOSS.moc[k]+', twoja to '+power+'.');
  say('Na północ od placu jest wejście do groty. Relikt w jej głębi odsłoni legowisko bossa – ale potwory w środku atakują same i nie odzyskasz tam sił. Odpocznij w Gospodzie, zanim zejdziesz.');

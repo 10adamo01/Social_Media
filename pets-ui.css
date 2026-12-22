@@ -731,3 +731,12 @@ body.reading9{background:var(--wood-planks),radial-gradient(ellipse at 50% 0,#4a
 /* zadanie drużyny */
 #zoo .goal23{margin:14px 0;padding:14px 16px;border-radius:14px;background:#1d120966;border:1px solid #f5cd7766}#zoo .goal23>small:first-child{font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd68f}#zoo .goal23 h4{margin:4px 0;font-size:20px;color:#ffe3ab}#zoo .goal23 p{margin:6px 0}#zoo .goal23 button{margin:8px 0 4px}#zoo .goal23>small:not(:first-child){display:block}#zoo .goal23 button:disabled{opacity:.5}
 #zoo .bar23{position:relative;height:24px;margin:10px 0;border-radius:12px;background:#1a0f08;border:1px solid #a9805288;overflow:hidden}#zoo .bar23 u{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ffd98d,#d99a35);transition:width .5s}#zoo .bar23 em{position:relative;display:block;text-align:center;font:800 13px/22px system-ui;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+
+/* Wieża bez końca */
+#zoo .tower24{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:center;padding:16px;border-radius:16px;color:#f2ebdf;background:linear-gradient(120deg,#4a4170,#2a2142 70%);border:2px solid #a79fc4}
+#zoo .tower24.lock .tpic24{filter:grayscale(1);opacity:.6}#zoo .tpic24 svg{display:block;width:100%;height:auto}
+#zoo .tower24 small{color:#cfc6ea;font-size:12px;font-weight:700}#zoo .tower24 h3{margin:2px 0 4px;font-size:22px;color:#ffe3ab}#zoo .tower24 p{margin:0;color:#e6def5;font-size:14px;max-width:62ch}
+#zoo .tower24 .tnote24{margin-top:6px;color:#cfc6ea;font-size:13px}#zoo .tower24 .wst14{color:#ffdc91}
+#zoo .tstat24{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}#zoo .tstat24>span{flex:1 1 150px;padding:8px 10px;border-radius:10px;background:#1a1230aa;color:#fff}#zoo .tstat24 :is(small,b){display:block}#zoo .tstat24 b{font-size:14px}#zoo .tstat24 .ok19 b{color:#9bffe5}#zoo .tstat24 .low19 b{color:#ffb4ad}
+#zoo .tower24 button{margin:12px 0 0}#zoo .ttop24{list-style:none;margin:4px 0 0;padding:0;max-width:340px}#zoo .ttop24:empty{display:none}#zoo .ttop24 li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:#fff;font-size:14px}#zoo .ttop24 .me{color:#ffe27a}#zoo .tower24 div>small:has(+.ttop24){display:block;margin-top:12px}
+@media(max-width:560px){#zoo .tower24{grid-template-columns:1fr;gap:10px;padding:14px}#zoo .tpic24{position:absolute;top:12px;right:14px;width:40px}#zoo .tower24{position:relative}#zoo .tower24 h3,#zoo .tower24 div>small:first-child{padding-right:56px}#zoo .tower24 button{width:100%}}

@@ -3,7 +3,6 @@ if(window.obsstudio||window.self!==window.top||new URLSearchParams(location.sear
 const el=(tag,txt='',cls='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
 const btn=(title,fn,primary=false)=>{const b=el('button',title,'fr-btn'+(primary?' fr-primary':''));b.type='button';b.onclick=fn;return b};
 const link=(text,url)=>{const a=el('a',text,'fr-btn');a.href=url;return a};
-const arena=(id,host)=>'arena.html?m='+encodeURIComponent(id)+(host?'&host=1':'');
 const nf=new Intl.NumberFormat('pl-PL');
 const style=el('style',`
 .fr-wrap{margin:8px 0 24px;min-width:0}.fr-wrap h2,.fr-dialog h2{font:800 26px/1.2 'Barlow Condensed',system-ui;margin:0 0 8px}
@@ -27,7 +26,7 @@ const style=el('style',`
 async function rpc(db,op,peer=null,kind=null){
  const {data,error}=await db.rpc('friend_hub',{op,peer,kind});if(error)throw error;return data
 }
-function message(e){return e?.message?.includes('cooldown')?'Odczekaj dobę od odrzucenia zaproszenia.':e?.message?.includes('already')?'Zaproszenie do gry już czeka w zakładce Znajomi.':/limit|slow_down/.test(e?.message)?'Limit zaproszeń. Spróbuj później.':'Nie udało się wykonać tej czynności. Odśwież listę i spróbuj ponownie.'}
+function message(e){return e?.message?.includes('cooldown')?'Odczekaj dobę od odrzucenia zaproszenia.':/limit|slow_down/.test(e?.message)?'Limit zaproszeń. Spróbuj później.':'Nie udało się wykonać tej czynności. Odśwież listę i spróbuj ponownie.'}
 function controls(db,user,state,box,update,notice){
  let busy=false;
  function action(op,title,strong=false,kind=null){
@@ -36,9 +35,8 @@ function controls(db,user,state,box,update,notice){
  if(op==='remove'&&!confirm('Usunąć gracza '+user.nick+' ze znajomych?'))return;
  busy=true;notice.textContent='Proszę czekać…';
  try{
- const r=await rpc(db,op,user.id,kind);
- if(op==='challenge'){location.assign(arena(r.id,true));return}
- notice.textContent=({request:'Zaproszenie wysłane.',cancel:'Zaproszenie cofnięte.',accept:'Dodano do znajomych.',decline:'Odrzucono zaproszenie.',remove:'Usunięto ze znajomych.',dismiss:'Odrzucono pojedynek.'})[op]||'';
+ await rpc(db,op,user.id,kind);
+ notice.textContent=({request:'Zaproszenie wysłane.',cancel:'Zaproszenie cofnięte.',accept:'Dodano do znajomych.',decline:'Odrzucono zaproszenie.',remove:'Usunięto ze znajomych.'})[op]||'';
  document.dispatchEvent(new Event('friends-updated'));await update()
  }catch(e){notice.textContent=message(e)}finally{busy=false}
  },strong))
@@ -47,12 +45,6 @@ function controls(db,user,state,box,update,notice){
  if(state==='sent')action('cancel','Cofnij zaproszenie');
  if(state==='received'){action('accept','Akceptuj',true);action('decline','Odrzuć')}
  if(state==='friends'){
- if(user.duel){
- const d=user.duel;box.append(link((d.mine?'Wróć do gry · ':'Dołącz · ')+(d.mode==='grid'?'Czwórka':'Grawitacja'),arena(d.id,d.mine)));
- if(!d.mine)action('dismiss','Odrzuć grę',false,d.id)
- }else{
- action('challenge','Graj · Grawitacja',true,'gravity');action('challenge','Graj · Czwórka',true,'grid')
- }
  box.append(btn('Porównaj',()=>compare(db,user,notice)));
  action('remove','Usuń ze znajomych')
  }
@@ -62,11 +54,11 @@ async function compare(db,user,notice){
  const {data:{session}}=await db.auth.getSession();
  const pair=await Promise.all([session.user.id,user.id].map(async id=>{
  const [p,d]=await Promise.all([db.rpc('public_profile',{p_user:id}),db.rpc('viewer_showcase',{v:id})]);
- return [p.data.points,p.data.watch_min,p.data.games,p.data.records,d.data.earned.length,d.data.arena.wins,d.data.pass]
+ return [p.data.points,p.data.watch_min,d.data.earned.length]
  }));
  const dialog=el('dialog','','fr-dialog'),table=el('table'),head=table.insertRow();
  for(let t of ['Statystyka','Ty',user.nick])head.append(el('th',t));
- ['AP','Oglądanie (min)','Minigry','Rekordy','Trofea','Wygrane 1 na 1','Zawlox Pass'].forEach((label,i)=>{
+ ['AP','Oglądanie (min)','Trofea'].forEach((label,i)=>{
  const row=table.insertRow();row.append(el('th',label));pair.forEach((v,j)=>row.append(el('td',nf.format(v[i]),v[i]>pair[1-j][i]?'fr-best':'')))
  });
  dialog.append(el('h2','Porównanie graczy'),table,btn('Zamknij',()=>dialog.close()));dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal()
@@ -92,7 +84,7 @@ window.friendsInit=(db,me)=>{
  const header=el('div','','fr-bar'),tabs=el('div','','fr-actions'),notice=el('div','','fr-notice'),list=el('div'),input=el('input','','fr-input'),share=el('input'),label=el('label','','fr-switch');
  notice.setAttribute('role','status');input.type='search';input.placeholder='Filtruj po nicku';input.setAttribute('aria-label',input.placeholder);
  share.type='checkbox';label.append(share,el('span','Pokaż znajomym dzień ostatniej aktywności z AP. Domyślnie ukryty.'));
- const sections=[['friends','Znajomi'],['received','Otrzymane'],['sent','Wysłane'],['rank','Ranking'],['duels','Pojedynki']];
+ const sections=[['friends','Znajomi'],['received','Otrzymane'],['sent','Wysłane'],['rank','Ranking']];
  header.append(el('h2','Znajomi'),link('Znajdź graczy w rankingu →','ranking.html'),btn('Odśwież',()=>refresh(true)));
  root.append(header,tabs,input,notice,list,label);
  function presence(detail){online=new Set((detail?.users||[]).map(x=>x.uid));for(const n of list.querySelectorAll('[data-online]')){
@@ -100,7 +92,7 @@ window.friendsInit=(db,me)=>{
  function draw(){
  if(!data||!active)return;
  const rows=data.rows,people=rows.filter(x=>x.state==='friends'),rank=[...people,{id:me.uid,nick:'Ty',ap:me.points}].sort((a,b)=>b.ap-a.ap);
- const subset=k=>k==='rank'?rank:k==='duels'?people.filter(x=>x.duel):rows.filter(x=>x.state===k);
+ const subset=k=>k==='rank'?rank:rows.filter(x=>x.state===k);
  tabs.replaceChildren();
  for(const [k,name]of sections){const t=btn(name+' · '+subset(k).length,()=>{mode=k;input.value='';draw()});t.setAttribute('aria-pressed',String(mode===k));tabs.append(t)}
  list.replaceChildren();const text=input.value.trim().toLowerCase();
@@ -115,7 +107,7 @@ window.friendsInit=(db,me)=>{
  list.append(row)
  }
  if(!list.children.length){
- const empty=el('div',text?'Brak wyników.':mode==='friends'?'Otwórz profil w rankingu i wybierz „Dodaj do znajomych”.':mode==='duels'?'Nie masz oczekujących pojedynków. Wybierz grę przy nicku znajomego.':'Brak zaproszeń.','fr-empty');
+ const empty=el('div',text?'Brak wyników.':mode==='friends'?'Otwórz profil w rankingu i wybierz „Dodaj do znajomych”.':'Brak zaproszeń.','fr-empty');
  if(mode==='friends'&&!text)empty.append(el('br'),link('Przejdź do rankingu','ranking.html'));list.append(empty)
  }
  presence(window.ZawloxNaZywo?.online())
@@ -126,8 +118,7 @@ window.friendsInit=(db,me)=>{
  try{
  const next=await rpc(db,'list');if(!active)return;
  const hash=JSON.stringify(next);if(!force&&hash===last)return;
- if(!data&&next.rows.some(x=>x.duel&&!x.duel.mine))mode='duels';
- else if(!data&&next.rows.some(x=>x.state==='received'))mode='received';
+ if(!data&&next.rows.some(x=>x.state==='received'))mode='received';
  last=hash;data=next;share.checked=data.share;draw()
  }catch{notice.textContent='Nie udało się pobrać znajomych. Kliknij Odśwież.'}finally{loading=false}
  }

@@ -1,7 +1,7 @@
 {
   "name": "Zawlox",
   "short_name": "Zawlox",
-  "description": "Streamy, filmy, minigierki i punkty widzów Zawloxa.",
+  "description": "Streamy, filmy, gry i punkty widzów Zawloxa.",
   "lang": "pl",
   "start_url": "./?zrodlo=aplikacja",
   "scope": "./",

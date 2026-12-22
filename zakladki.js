@@ -24,7 +24,7 @@ const nav=document.createElement('nav');nav.className='z-tabs';nav.setAttribute(
 const groups=profile?[
  ['przeglad','Przegląd','.card.hud,.daily'],
  ['znajomi','Znajomi','#znajomi'],
- ['statystyki','Statystyki','.stats,[aria-labelledby="ranks-title"],[aria-labelledby="rec-title"],[aria-labelledby="top-title"]'],
+ ['statystyki','Statystyki','.stats,[aria-labelledby="ranks-title"],[aria-labelledby="top-title"]'],
  ['trofea','Osiągnięcia','#trofea,[aria-labelledby="season-title"],[aria-labelledby="badge-title"]'],
  ['historia','Historia','[aria-labelledby="hist-title"],[aria-labelledby="how-title"]'],
  ['motywy','Personalizacja','#motywy'],
@@ -40,14 +40,11 @@ const groups=profile?[
 function link(dest,label){const a=document.createElement('a');a.href=dest;a.textContent=label;return a}
 if(admin){
  const hub=document.createElement('div');hub.className='z-hub';root.prepend(hub);
- const old=root.querySelector('a[href="sezony.html#owner"]');
- for(const [id,title,,desc] of [...groups.slice(1),['sezony.html#owner','Wydarzenia',null,'Cele, typowanie i skrzynki LIVE']]){
- const a=link(id.includes('.html')?id:'#'+id,title+' →'),sub=document.createElement('small');sub.textContent=desc;a.append(sub);hub.append(a)}
- old?.remove();
+ for(const [id,title,,desc] of groups.slice(1)){
+ const a=link('#'+id,title+' →'),sub=document.createElement('small');sub.textContent=desc;a.append(sub);hub.append(a)}
 }
 for(const [id,title] of groups)nav.append(link('#'+id,title));
-if(profile){root.querySelector(':scope > a[href="#trofea"]')?.remove();root.querySelectorAll(':scope > a').forEach(a=>nav.append(link(a.getAttribute('href'),a.href.includes('ekwipunek')?'Ekwipunek':'Pass')));root.querySelectorAll(':scope > a').forEach(a=>a.remove())}
-if(admin)nav.append(link('sezony.html#owner','Wydarzenia ↗'));
+if(profile){root.querySelector(':scope > a[href="#trofea"]')?.remove();root.querySelectorAll(':scope > a').forEach(a=>nav.append(link(a.getAttribute('href'),'Ekwipunek')));root.querySelectorAll(':scope > a').forEach(a=>a.remove())}
 if(shop){nav.append(link('rynek.html','Rynek ↗'),link('ekwipunek.html','Ekwipunek ↗'));find('.top a[href="ekwipunek.html"]')?.remove();find('main .title-row').after(nav)}
 else root.prepend(nav);
 function show(){

@@ -228,7 +228,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
  document.head.append(fx);
 }
 </script>
-<script defer src="ruch.js?v=1"></script>
+<script defer src="ruch.js?v=porz1"></script>
 <script src="osiagniecia.js?v=1"></script><script src="zwierzaki.js?v=life17"></script><style>
 #petPanel:not(:empty),.pzgrid article,#adventure,.pzshop{background:radial-gradient(ellipse at top left,#243152,transparent 70%),#101522;border:1px solid #ffffff20;border-radius:20px;margin:16px 0;padding:20px;color:#eff4ff}
 #petPanel:not(:empty){display:flex;align-items:center;gap:14px;flex-wrap:wrap}#petPanel svg{width:100px}#petPanel>div{flex:1;min-width:min(100%,220px)}
@@ -247,7 +247,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     <main>
         <div class="top">
             <a class="back" href="./"><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg> Wróć do Zawlox</a>
-            <a class="back" href="minigierki.html"><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg> Minigierki</a>
         </div>
 
         <div class="title-row">
@@ -266,7 +265,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             </div>
         </div>
 
-        <div id="profile" hidden><a href="#trofea" class="btn btn-primary" style="margin:0 10px 14px 0">🏆 Moje trofea</a><a class="btn btn-primary" style="margin:0 10px 14px 0" href="ekwipunek.html">Mój ekwipunek →</a><a class="btn btn-primary" style="margin-bottom:14px" href="sezony.html">Zawlox Pass · Misje i nagrody →</a>
+        <div id="profile" hidden><a href="#trofea" class="btn btn-primary" style="margin:0 10px 14px 0">🏆 Moje trofea</a><a class="btn btn-primary" style="margin:0 10px 14px 0" href="ekwipunek.html">Mój ekwipunek →</a>
             <!-- karta gracza -->
             <div id="petPanel"></div><div class="hud is-silver card">
                 <div class="hud-in">
@@ -288,7 +287,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 <div class="stat"><dt>AP dzisiaj</dt><dd id="s-today">0</dd></div>
                 <div class="stat"><dt>Streamy</dt><dd id="s-stream">0</dd></div>
                 <div class="stat"><dt>Filmy</dt><dd id="s-video">0</dd></div>
-                <div class="stat"><dt>Gry</dt><dd id="s-games">0</dd></div>
                 <div class="stat"><dt>Ankiety</dt><dd id="s-votes">0</dd></div>
                 <div class="stat"><dt>Seria</dt><dd id="s-streak">0</dd></div>
             </dl>
@@ -312,7 +310,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             <section id="motywy" class="hud panel" aria-labelledby="theme-title" style="margin-bottom: 18px;">
                 <div class="hud-in">
                     <h2 id="theme-title" class="panel-title">Motyw strony <small>tylko dla Ciebie</small></h2>
-                    <p class="panel-lead" style="margin:-4px 0 14px;font-size:13.5px;color:var(--muted)">Wybierz, jak ma wyglądać strona i minigierki u Ciebie. Specjalne motywy odblokowujesz wyższą rangą.</p>
+                    <p class="panel-lead" style="margin:-4px 0 14px;font-size:13.5px;color:var(--muted)">Wybierz, jak ma wyglądać strona u Ciebie. Specjalne motywy odblokowujesz wyższą rangą.</p>
                     <div id="theme-cards"></div>
                 </div>
             </section>
@@ -326,12 +324,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
             <section id="trofea" aria-label="Gablota trofeów"></section><div class="cols">
                 <div class="col">
-                    <section class="hud panel" aria-labelledby="rec-title">
-                        <div class="hud-in">
-                            <h2 id="rec-title" class="panel-title">Rekordy w minigierkach</h2>
-                            <div id="records"></div>
-                        </div>
-                    </section>
                     <section class="hud panel" aria-labelledby="season-title">
                         <div class="hud-in">
                             <h2 id="season-title" class="panel-title">Odznaki sezonów</h2>
@@ -386,11 +378,10 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=hub3"></script>
+    <script src="nawigacja.js?v=porz1"></script>
     <script src="nazywo.js?v=20261209a"></script>
-    <script src="aplikacja.js?v=apzc01"></script>
-    <script src="gry-lista.js?v=20261102b"></script>
-    <script src="znajomi.js?v=1"></script><script src="trofea.js?v=1"></script><script src="punkty.js?v=life16"></script>
+    <script src="aplikacja.js?v=porz1"></script>
+    <script src="znajomi.js?v=porz1"></script><script src="trofea.js?v=porz1"></script><script src="punkty.js?v=porz1"></script>
     <script src="sklep/wyglad.js?v=hub1"></script>
     <script src="sklep/nova.js?v=swiat1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -398,7 +389,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
         const $ = (id) => document.getElementById(id);
         const P = window.ZawloxPunkty;
         const W = window.ZawloxWyglad;
-        const GRY = window.ZAWLOX_GRY || {};
         const cfg = window.ZAWLOX_CONFIG || {};
         const nf = new Intl.NumberFormat('pl-PL');
         const sb = (cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase)
@@ -465,7 +455,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             $('s-today').textContent = '+' + nf.format(p.today);
             $('s-stream').innerHTML = `${nf.format(p.stream_min)} <small>min</small>`;
             $('s-video').innerHTML = `${nf.format(p.video_min)} <small>min</small>`;
-            $('s-games').textContent = nf.format(p.games);
             $('s-votes').textContent = nf.format(p.votes);
             const st = typeof p.streak === 'number' ? p.streak : P.streak(p.days);
             $('s-streak').innerHTML = `${st} <small>${st === 1 ? 'dzień' : 'dni'}</small>`;
@@ -488,33 +477,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             }
         }
 
-        // ---------- rekordy w grach ----------
-        async function renderRecords(user) {
-            const box = $('records');
-            const { data } = await sb.from('leaderboard').select('game, score').eq('user_id', user.id);
-            box.innerHTML = '';
-            const mine = new Map((data || []).map(r => [r.game, r.score]));
-            for (const [id, g] of Object.entries(GRY)) {
-                const row = document.createElement('div');
-                const best = mine.get(id);
-                row.className = 'rec' + (best === undefined ? ' none' : '');
-                row.innerHTML = '<a></a><span class="val"></span><span class="pl"></span>';
-                row.children[0].textContent = g.name; row.children[0].href = g.url;
-                if (best === undefined) { row.children[1].textContent = 'Jeszcze nie grano'; }
-                else {
-                    row.children[1].textContent = nf.format(best) + (g.unit ? ' ' + g.unit : '');
-                    let q = sb.from('leaderboard').select('user_id', { count: 'exact', head: true }).eq('game', id);
-                    q = g.lower ? q.lt('score', best) : q.gt('score', best);
-                    q.then(({ count }) => {
-                        if (typeof count !== 'number') return;
-                        row.children[2].textContent = `#${count + 1}`;
-                        if (count < 5) { row.children[2].classList.add('top'); row.children[2].textContent += ' · top 5'; }
-                    });
-                }
-                box.appendChild(row);
-            }
-        }
-
         // ---------- historia (minuty oglądania łączymy w jeden wpis) ----------
         async function renderHistory() {
             const ul = $('history');
@@ -528,11 +490,10 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                     g.amount += r.amount; g.count++; g.from = r.created_at;
                 } else groups.push({ ...r, count: 1, from: r.created_at });
             }
-            if (!groups.length) { ul.innerHTML = '<li class="empty" style="display:block">Brak punktów – zagraj w minigierkę albo obejrzyj film na stronie!</li>'; return; }
+            if (!groups.length) { ul.innerHTML = '<li class="empty" style="display:block">Brak punktów – zagłosuj w ankiecie albo obejrzyj film na stronie!</li>'; return; }
             for (const g of groups.slice(0, 12)) {
                 const info = P.REASONS[g.reason] || { label: g.reason, icon: '⭐' };
                 let label = info.label;
-                if ((g.reason === 'game' || g.reason === 'game_best') && GRY[g.ref]) label += ' · ' + GRY[g.ref].name;
                 if (g.reason === 'watch_stream') label += g.ref === 'kick' ? ' · Kick' : ' · Twitch';
                 if (g.reason.startsWith('watch_')) label += ` · ${g.count} min`;
                 const li = document.createElement('li');
@@ -586,8 +547,8 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
         }
 
         // ---------- zadania dnia ----------
-        const QICON = { watch15: '📺', video10: '🎬', games3: '🎮', aim2: '🎯', reflex2: '⚡', memory2: '🧠', snake2: '🐍', record1: '🏆' };
-        const QLINK = { aim2: 'gra.html', reflex2: 'refleks.html', memory2: 'pamiec.html', snake2: 'snake.html', games3: 'minigierki.html', record1: 'minigierki.html', watch15: './#teraz', video10: './#latest' };
+        const QICON = { watch15: '📺', video10: '🎬', pmob20: '⚔️', pmis2: '📜', pboss1: '👹', det3: '🔍' };
+        const QLINK = { pmob20: 'zawlox-pets.html', pmis2: 'zawlox-pets.html', pboss1: 'zawlox-pets.html', det3: 'detektyw/', watch15: './#teraz', video10: './#latest' };
         let questBusy = false;
         async function loadQuests() {
             const { data, error } = await sb.rpc('daily_quests');
@@ -734,7 +695,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             renderThemes(p);
             renderSeasons(p);
             renderStreak(p);
-            renderRecords(user); renderHistory(); renderTop(); loadQuests();
+            renderHistory(); renderTop(); loadQuests();
         }
 
         if (!sb) gate('Nie udało się połączyć', 'Coś poszło nie tak przy ładowaniu. Sprawdź internet i spróbuj ponownie.', (() => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary'; b.textContent = 'Spróbuj ponownie'; b.onclick = () => location.reload(); return b; })());
@@ -749,5 +710,5 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             });
         }
     </script>
-<script src="zakladki.js?v=friends1"></script></body>
+<script src="zakladki.js?v=porz1"></script></body>
 </html>

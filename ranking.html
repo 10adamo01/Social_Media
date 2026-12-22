@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ranking widzów | Zawlox</title>
-    <meta name="description" content="Najaktywniejsi widzowie Zawloxa – punkty za oglądanie streamów, filmy, minigierki i ankiety.">
+    <meta name="description" content="Najaktywniejsi widzowie Zawloxa – punkty za oglądanie streamów, filmy i ankiety.">
     <meta property="og:title" content="Ranking widzów | Zawlox">
     <meta property="og:description" content="Najaktywniejsi widzowie Zawloxa – sprawdź, kto jest na szczycie.">
     <meta property="og:image" content="https://zawlox.pl/podglad.png">
@@ -83,7 +83,7 @@
 
         /* ---------- lista ---------- */
         .list .hud-in { padding: 18px; background: linear-gradient(180deg, #141417 0%, #0f0f12 100%); }
-        .thead, .tr { display: grid; grid-template-columns: 48px 36px minmax(0, 1fr) 90px 70px 70px 100px; gap: 12px; align-items: center; }
+        .thead, .tr { display: grid; grid-template-columns: 48px 36px minmax(0, 1fr) 90px 70px 100px; gap: 12px; align-items: center; }
         .thead { padding: 0 12px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
         .thead span:nth-child(n+4), .tr > span:nth-child(n+4) { text-align: right; }
         .tr { padding: 9px 12px; background: var(--surface-2); }
@@ -104,8 +104,8 @@
 
         @media (max-width: 760px) {
             .thead, .tr { grid-template-columns: 34px 32px minmax(0, 1fr) 76px; gap: 10px; }
-            .thead > :nth-child(4), .thead > :nth-child(5), .thead > :nth-child(6),
-            .tr > :nth-child(4), .tr > :nth-child(5), .tr > :nth-child(6) { display: none; }
+            .thead > :nth-child(4), .thead > :nth-child(5),
+            .tr > :nth-child(4), .tr > :nth-child(5) { display: none; }
             .tr .avatar { width: 32px; height: 32px; }
             .tr .pts { font-size: 20px; }
         }
@@ -140,7 +140,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
  document.head.append(fx);
 }
 </script>
-<script defer src="ruch.js?v=1"></script>
+<script defer src="ruch.js?v=porz1"></script>
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -160,7 +160,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 <p class="kicker">Najaktywniejsi widzowie</p>
                 <h1>Ranking widzów</h1>
             </div>
-            <p class="rules">Activity Points (AP) za oglądanie streamów i filmów na stronie, minigierki, ankiety i codzienne wizyty. <b>Tydzień</b> liczy się od poniedziałku, <b>miesiąc</b> od 1. dnia miesiąca.</p>
+            <p class="rules">Activity Points (AP) za oglądanie streamów i filmów na stronie, ankiety i codzienne wizyty. <b>Tydzień</b> liczy się od poniedziałku, <b>miesiąc</b> od 1. dnia miesiąca.</p>
         </div>
 
         <div class="filters">
@@ -172,7 +172,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             <div class="seg" role="group" aria-label="Kategoria" data-key="category">
                 <button type="button" data-v="all">Wszystko</button>
                 <button type="button" data-v="watch">Oglądanie</button>
-                <button type="button" data-v="games">Minigierki</button>
             </div>
         </div>
 
@@ -193,7 +192,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
         <section class="hud panel list" aria-label="Pełny ranking">
             <div class="hud-in">
-                <div class="thead" aria-hidden="true"><span>#</span><span></span><span>Widz</span><span>Oglądanie</span><span>Gry</span><span>Dni</span><span>AP</span></div>
+                <div class="thead" aria-hidden="true"><span>#</span><span></span><span>Widz</span><span>Oglądanie</span><span>Dni</span><span>AP</span></div>
                 <div id="rows" aria-live="polite"></div>
                 <div id="me-note" class="me-note" hidden></div>
                 <p class="foot">Twórca kanału nie bierze udziału w rankingu. Ranking odświeża się co minutę.</p>
@@ -209,10 +208,10 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=hub3"></script>
+    <script src="nawigacja.js?v=porz1"></script>
     <script src="nazywo.js?v=20261209a"></script>
-    <script src="aplikacja.js?v=apzc01"></script>
-    <script src="punkty.js?v=life16"></script>
+    <script src="aplikacja.js?v=porz1"></script>
+    <script src="punkty.js?v=porz1"></script>
     <script src="sklep/wyglad.js?v=hub1"></script>
     <script src="sklep/nova.js?v=swiat1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -229,7 +228,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
         const state = { period: 'week', category: 'all' };
         const [hp, hc] = location.hash.slice(1).split('-');
         if (['week', 'month', 'all'].includes(hp)) state.period = hp;
-        if (['all', 'watch', 'games'].includes(hc)) state.category = hc;
+        if (['all', 'watch'].includes(hc)) state.category = hc;
 
         const PERIOD_TXT = { week: 'w tym tygodniu', month: 'w tym miesiącu', all: 'od początku' };
 
@@ -291,13 +290,11 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             const tt = W.title(r.title, true); if (tt) { tt.style.marginLeft = '8px'; who.children[0].appendChild(tt); }
             const parts = [];
             if (Number(r.minutes)) parts.push(mins(Number(r.minutes)) + ' oglądania');
-            if (Number(r.games)) parts.push(nf.format(r.games) + (Number(r.games) === 1 ? ' gra' : ' gier'));
             who.children[1].textContent = parts.join(' · ') || `${nf.format(r.active_days)} dni aktywności`;
             const w = document.createElement('span'); w.className = 'num'; w.textContent = r.minutes ? mins(Number(r.minutes)) : '–';
-            const g = document.createElement('span'); g.className = 'num'; g.textContent = nf.format(r.games);
             const days = document.createElement('span'); days.className = 'num'; days.textContent = nf.format(r.active_days);
             const pts = document.createElement('span'); pts.className = 'pts'; pts.textContent = nf.format(r.points);
-            d.append(pos, W.frame(avatar(r.avatar_url, r.name, 'avatar'), r.frame), who, w, g, days, pts);
+            d.append(pos, W.frame(avatar(r.avatar_url, r.name, 'avatar'), r.frame), who, w, days, pts);
             return d;
         }
 

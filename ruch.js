@@ -60,9 +60,4 @@ document.addEventListener('click',e=>{
  if(button.closest('.tc-pages'))enter(document.querySelector('.tc-list'),button===button.parentElement.firstElementChild?-1:1);
  if(button.closest('.nv-filter'))enter(button.closest('details')?.querySelector('.nv-grid'),1);
 });
-const view=document.querySelector('#zs #view');
-if(view&&location.pathname.endsWith('/sezony.html')){
- let page=location.hash;
- new MutationObserver(()=>{if(page!==location.hash&&view.children.length){page=location.hash;enter(view,1)}}).observe(view,{childList:true});
-}
 })();

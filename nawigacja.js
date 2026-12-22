@@ -55,40 +55,27 @@
     var GROUPS = [
         ['Kanał',[
             ['start', 'Start', isHome ? '#top' : './', 'start', null],
-            ['live', 'Na żywo', HOME + '#teraz', 'live', null]
-        ]],
-        ['Moje konto',[
-            ['profil','Mój profil','profil.html','user',/profil\.html$/],
-            ['inbox','Powiadomienia','centrum.html','bell',/centrum\.html$/],
-            ['calendar','Kalendarz nagród','centrum.html#kalendarz','star',null],
-            ['friends','Znajomi','profil.html#znajomi','user',null],
-            ['ekwipunek', 'Ekwipunek', 'ekwipunek.html', 'bag', /ekwipunek\.html$/],
-            ['trofea','Osiągnięcia','profil.html#trofea','trophy',null]
-        ]],
-        ['Rozrywka',[
-            ['gry', 'Minigierki', 'minigierki.html', 'game', /(minigierki|gra|refleks|pamiec|snake)\.html$/],
-            ['pets','Zwierzaki','zwierzaki.html','paw',/zwierzaki\.html$/],
-            ['arena', 'Arena 1 na 1', 'arena.html', 'game', /arena\.html$/],
-            ['detektyw', 'Biuro Śledcze', 'detektyw/', 'lupa', /\/detektyw\/(index\.html)?$/]
-        ]],
-        ['Rywalizacja',[
+            ['live', 'Na żywo', HOME + '#teraz', 'live', null],
             ['ranking', 'Ranking', 'ranking.html', 'trophy', /(ranking|widz)\.html$/],
-            ['sezony', 'Zawlox Pass', 'sezony.html', 'star', /sezony\.html$/],
-            ['events','Wydarzenia','sezony.html#events','star',null]
-        ]],
-        ['Sklep',[
-            ['sklep', 'Skrzynki', 'sklep.html', 'bag', /sklep\.html$/],
-            ['market','Rynek','rynek.html','bag',/rynek\.html$/],
-            ['catalog','Przedmioty','sklep.html#przedmioty','palette',null]
-        ]],
-        ['Społeczność',[
             ['ankiety', 'Ankiety', HOME + '#glosowanie', 'poll', null],
             ['zyczenia', 'Lista życzeń gier', 'zyczenia.html', 'star', /zyczenia\.html$/]
         ]],
-        ['Informacje',[
+        ['Gry',[
+            ['pets', 'Zwierzaki', 'zawlox-pets.html', 'paw', /(zwierzaki|zawlox-pets)\.html$/],
+            ['detektyw', 'Biuro Śledcze', 'detektyw/', 'lupa', /\/detektyw\/(index\.html)?$/]
+        ]],
+        ['Moje konto',[
+            ['profil','Mój profil','profil.html','user',/profil\.html$/],
+            ['friends','Znajomi','profil.html#znajomi','user',null],
+            ['ekwipunek', 'Ekwipunek', 'ekwipunek.html', 'bag', /ekwipunek\.html$/]
+        ]],
+        ['Sklep',[
+            ['sklep', 'Skrzynki', 'sklep.html', 'bag', /sklep\.html$/],
+            ['market','Rynek','rynek.html','bag',/rynek\.html$/]
+        ]],
+        ['O mnie',[
             ['setup', 'Mój setup', 'setup.html', 'setup', /setup\.html$/],
-            ['wspolpraca', 'Współpraca', 'wspolpraca.html', 'work', /wspolpraca\.html$/],
-            ['faq', 'FAQ', HOME + '#faq', 'faq', null]
+            ['wspolpraca', 'Współpraca', 'wspolpraca.html', 'work', /wspolpraca\.html$/]
         ]]
     ];
 
@@ -109,7 +96,7 @@
 
     // ---------- style menu (działają w każdym motywie) ----------
     var CSS = [
-        '.zm-top-me{display:flex;align-items:center;gap:7px}.zm-hub{display:grid;place-items:center;position:relative;margin-left:auto;flex:0 0 36px;width:36px;height:40px;border-radius:12px;background:#ffffff0b}.zm-hub:hover{background:#ffffff20}.zm-hub i:not(:empty){position:absolute;top:-4px;right:-5px;padding:2px 5px;border-radius:20px;background:#78f3db;color:#061a1b;font:800 11px/1.2 Inter,sans-serif}',
+        '.zm-top-me{display:flex;align-items:center;gap:7px}',
         'html.zm-on .topnav, html.zm-on .zn-tabbar, html.zm-on .back[href="./"]{display:none!important}',
         '.zm-side{--zm-w:256px;position:fixed;z-index:960;top:16px;bottom:16px;left:16px;width:var(--zm-w);box-sizing:border-box;display:flex;flex-direction:column;',
         'padding:16px 12px 12px;color:var(--text,#f4f4f5);font:500 15px/1.3 Inter,-apple-system,system-ui,sans-serif;',
@@ -132,7 +119,6 @@
         '.zm-acts > button > .hud-in{display:grid!important;place-items:center;background:none!important;clip-path:none!important;padding:0!important}',
         '.zm-acts > button:hover{background:var(--zm-hover,rgba(255,255,255,.14))}',
         '.zm-acts .ic,.zm-acts svg{width:18px!important;height:18px!important}',
-        '.zm-acts .za-bell-dot{right:5px;top:5px}',
         '.zm-close{display:none}',
         '.zm-online{display:flex;align-items:center;gap:8px;margin:0 4px 6px;padding:7px 10px;border-radius:12px;background:var(--zm-card,rgba(255,255,255,.05));font-size:13px;font-weight:600;color:var(--muted,#a1a1aa)}',
         '.zm-online[hidden]{display:none}',
@@ -218,19 +204,15 @@
         side.innerHTML = h;
         const folders=side.querySelectorAll('.zm-fold');
         folders.forEach((folder,i)=>{
-            const key='z-menu-open-'+i;
-            folder.open=lsGet(key)==='yes'||(lsGet(key)===null&&i===0);
+            const key='z-menu2-open-'+i;
+            folder.open=lsGet(key)==='yes'||(lsGet(key)===null&&i<2);
             folder.addEventListener('toggle',()=>{try{localStorage.setItem(key,folder.open?'yes':'no')}catch{}});
         });
         function highlight(){
             const hash=location.hash;
-            let active=isHome?({'#teraz':'live','#glosowanie':'ankiety','#faq':'faq'}[hash]||'start'):null;
+            let active=isHome?({'#teraz':'live','#glosowanie':'ankiety'}[hash]||'start'):null;
             GROUPS.forEach(g=>g[1].forEach(it=>{if(it[4]&&it[4].test(path))active=it[0]}));
             if(active==='profil'&&hash==='#znajomi')active='friends';
-            if(active==='profil'&&hash==='#trofea')active='trofea';
-            if(active==='sklep'&&hash==='#przedmioty')active='catalog';
-            if(active==='inbox'&&hash==='#kalendarz')active='calendar';
-            if(active==='sezony'&&hash==='#events')active='events';
             side.querySelectorAll('.zm-fold a').forEach(a=>{
                 if(a.dataset.k===active){a.setAttribute('aria-current','page');a.closest('details').open=true}
                 else a.removeAttribute('aria-current');
@@ -239,7 +221,7 @@
         highlight();window.addEventListener('hashchange',highlight);window.addEventListener('z-section',highlight);
         meBox = side.querySelector('.zm-me');
 
-        // udostępnianie + dzwonek powiadomień (dzwonek dokłada aplikacja.js obok #share-btn)
+        // udostępnianie
         var acts = side.querySelector('.zm-acts');
         var share = document.getElementById('share-btn');
         if (share) acts.appendChild(share);
@@ -340,12 +322,11 @@
             var first=links[0], last=links[links.length-1];
             if(first && e.target===(e.shiftKey?first:last)){e.preventDefault();(e.shiftKey?last:first).focus();}
         });
-        if (/(gra|refleks|snake|pamiec)\.html$/.test(location.pathname)) return;
         root.classList.add('zm-polish');
         if (/ustawienia\.html$/.test(location.pathname)) return;
         var dock=el('nav','zm-dock');
         dock.setAttribute('aria-label','Szybki dostęp');
-        [['start','Start'],['live','Kanał'],['gry','Gry'],['sklep','Sklep'],['profil','Profil']].forEach(function(pair){
+        [['start','Start'],['live','Kanał'],['pets','Zwierzaki'],['sklep','Sklep'],['profil','Profil']].forEach(function(pair){
             var original=side.querySelector('[data-k="'+pair[0]+'"]');
             if(!original) return;
             var link=original.cloneNode(true);
@@ -393,33 +374,17 @@
     // ---------- konto ----------
     var lastKey = null, prof = null, settingsOpen = false;
 
-    var unread=0,hubUid='',checking=false;
-    function hubBell(){
-      const link=el('a','zm-hub',ic('bell')+'<i></i>');link.href='centrum.html';link.title='Powiadomienia';
-      paintHub(link,session()?.id===hubUid?unread:0);return link;
-    }
-    function paintHub(link,n){
-      link.querySelector('i').textContent=n>99?'99+':n||'';
-      link.setAttribute('aria-label','Powiadomienia · nieprzeczytane: '+n)
-    }
-    function showHub(n,id){
-      if(session()?.id!==id)return;
-      unread=n;hubUid=id;document.querySelectorAll('.zm-hub').forEach(e=>paintHub(e,n))
-    }
-    async function checkHub(){
-      const s=session();if(!s?.fresh||checking||document.hidden||self!==top||!cfg.supabaseUrl||location.pathname.endsWith('/centrum.html'))return;
-      checking=true;
-      try{
-        const post=(path,args)=>fetch(cfg.supabaseUrl+'/rest/v1/rpc/'+path,{method:'POST',headers:{apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+s.token,'Content-Type':'application/json'},body:JSON.stringify(args)});
-        const k='hub-trophy-'+s.id;
-        try{if(Date.now()-Number(sessionStorage.getItem(k))>300000){const sync=await post('trophy_cabinet',{});if(sync.ok)sessionStorage.setItem(k,Date.now())}}catch{}
-        const r=await post('viewer_inbox',{op:'count'});if(r.ok)showHub((await r.json()).count,s.id)
+    // co 5 minut zapisuje postęp osiągnięć zalogowanego widza
+    var checking=false;
+    async function syncTrophies(){
+      const s=session();if(!s?.fresh||checking||document.hidden||self!==top||!cfg.supabaseUrl)return;
+      const k='hub-trophy-'+s.id;checking=true;
+      try{if(Date.now()-Number(sessionStorage.getItem(k))>300000){const r=await fetch(cfg.supabaseUrl+'/rest/v1/rpc/trophy_cabinet',{method:'POST',headers:{apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+s.token,'Content-Type':'application/json'},body:'{}'});if(r.ok)sessionStorage.setItem(k,Date.now())}
       }catch{}finally{checking=false}
     }
-    document.addEventListener('hub-count',e=>showHub(e.detail.count,e.detail.id));
-    document.addEventListener('zawlox-auth',checkHub);
-    document.addEventListener('visibilitychange',checkHub);
-    setTimeout(checkHub,800);setInterval(checkHub,60000);
+    document.addEventListener('zawlox-auth',syncTrophies);
+    document.addEventListener('visibilitychange',syncTrophies);
+    setTimeout(syncTrophies,800);setInterval(syncTrophies,60000);
     function render() {
         var s = session();
         var key = s ? s.id + '|' + (prof ? prof.points + '|' + prof.balance + '|' + prof.role : '') : 'gosc';
@@ -451,7 +416,7 @@
                 ps.append(apTag,zcTag);
             }else ps.textContent='Zalogowano';
             t.appendChild(ps); who.appendChild(t);
-            who.appendChild(hubBell());meBox.appendChild(who);
+            meBox.appendChild(who);
             meBox.appendChild(row('a', 'user', 'Mój profil', 'profil.html'));
             var set = row('button', 'gear', 'Ustawienia');
             set.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true" class="zm-ic zm-chev"><path d="' + P.chev + '"/></svg>');
@@ -476,7 +441,7 @@
             meBox.appendChild(sub);
             var ta = el('a', 'zm-me-btn'); ta.href = 'profil.html'; ta.setAttribute('aria-label', 'Mój profil');
             ta.appendChild(avatar(s));
-            topMe.appendChild(hubBell());topMe.appendChild(ta);
+            topMe.appendChild(ta);
         }
         // Jasny / Ciemny / Auto – tylko w motywie podstawowym
         if (motyw() === 'domyslny' && window.ZawloxMotyw && window.ZawloxMotyw.setTryb) {

@@ -3,7 +3,7 @@
 //  • rejestruje service worker (sw.js), który odbiera powiadomienia,
 //  • na iPhonie w Safari pokazuje instrukcję „Dodaj do ekranu początkowego”
 //    (na iPhonie powiadomienia ze stron działają tylko po dodaniu ikony),
-//  • dzwonek 🔔 w menu: włączanie/wyłączanie powiadomień i wybór tematów,
+//  • okno „Ustawienia push” (menu konta): włączanie/wyłączanie powiadomień i wybór tematów,
 //  • na Androidzie/komputerze przycisk „Zainstaluj aplikację”.
 // Nic się nie pokazuje w OBS ani z ?obs w adresie.
 // =====================================================================
@@ -21,7 +21,7 @@ window.ZawloxApp = (function () {
         get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
         set: function (k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
     };
-    var reg = null, installEvt = null, publicKey = null, bellBtn = null;
+    var reg = null, installEvt = null, publicKey = null;
 
     // ---------------- pomocnicze ----------------
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -85,7 +85,6 @@ window.ZawloxApp = (function () {
         }).then(function (sub) {
             return rpc('save_push', { p_sub: sub.toJSON(), p_topics: topics }).then(function () {
                 ls.set('zawlox-push-tematy', JSON.stringify(topics)); ls.set('zawlox-push-sync', String(Date.now()));
-                updateBell(true);
                 return true;
             });
         });
@@ -101,7 +100,7 @@ window.ZawloxApp = (function () {
             if (!sub) return true;
             var ep = sub.endpoint;
             return sub.unsubscribe().catch(function () {}).then(function () { return rpc('remove_push', { p_endpoint: ep }).catch(function () {}); });
-        }).then(function () { updateBell(false); return true; });
+        }).then(function () { return true; });
     }
 
     // ---------------- wygląd: arkusz u dołu ekranu ----------------
@@ -127,8 +126,6 @@ window.ZawloxApp = (function () {
         '.za-topics{display:grid;gap:8px;margin:4px 0 16px}.za-topic{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,.06);cursor:pointer}' +
         '.za-topic input{width:20px;height:20px;accent-color:var(--accent,#9147ff);flex-shrink:0}.za-topic b{display:block;color:#fff}.za-topic small{color:#a1a1aa;font-size:13px}' +
         '.za-note{margin:12px 0 0;font-size:12.5px;color:#71717a}.za-ok{color:#4ade80;font-weight:700}.za-err{color:#ff8a8b}' +
-        '.za-bell{position:relative}.za-bell.is-on .za-bell-dot{display:block}' +
-        '.za-bell-dot{display:none;position:absolute;right:7px;top:7px;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 2px #0e0e10}' +
         '.za-card{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1100;display:flex;align-items:center;gap:12px;padding:14px;' +
         'color:#f4f4f5;font:14px/1.4 Inter,system-ui,sans-serif;background:rgba(24,24,30,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);' +
         'box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 10px 40px rgba(0,0,0,.5);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);animation:za-up .35s ease-out}' +
@@ -188,7 +185,7 @@ window.ZawloxApp = (function () {
         }
     }
 
-    // ---------- ustawienia powiadomień (dzwonek) ----------
+    // ---------- ustawienia powiadomień ----------
     function bellSheet() {
         if (isIOS && !standalone) return iosGuide(true);
         sheet(function (sh) {
@@ -249,21 +246,6 @@ window.ZawloxApp = (function () {
         });
     }
 
-    function updateBell(on) { if (bellBtn) { bellBtn.classList.toggle('is-on', !!on); bellBtn.setAttribute('aria-label', on ? 'Powiadomienia włączone – zmień' : 'Włącz powiadomienia'); } }
-
-    // dzwonek w menu strony (obok przycisku udostępniania)
-    function addBell() {
-        var share = document.getElementById('share-btn');
-        if (!share || document.querySelector('.za-bell')) return;
-        ensureCss();
-        bellBtn = el('button', share.className + ' za-bell', '<span class="hud-in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="za-bell-dot"></span>');
-        bellBtn.type = 'button'; bellBtn.removeAttribute('id');
-        bellBtn.addEventListener('click', bellSheet);
-        share.parentNode.insertBefore(bellBtn, share);
-        updateBell(false);
-        currentSub().then(function (s) { updateBell(!!s && Notification.permission === 'granted'); });
-    }
-
     // karta zachęty: po zainstalowaniu na iPhonie (albo raz w przeglądarce z obsługą powiadomień)
     function promptCard() {
         if (!pushOk || Notification.permission !== 'default' || ls.get('zawlox-push-karta')) return;
@@ -304,7 +286,7 @@ window.ZawloxApp = (function () {
     function init() {
         if (inObs || !cfg.supabaseUrl) return;
         register().then(function () {
-            addBell(); resync();
+            resync();
             if (document.getElementById('hero')) {          // zachęty tylko na stronie głównej
                 maybeIosGuide();
                 setTimeout(promptCard, standalone ? 2500 : 20000);

@@ -213,7 +213,7 @@
         /* =========================================================
            PANEL: „Teraz na kanale” + kafelki + pasek „Na bieżąco”
            ========================================================= */
-        .dash { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+        .dash { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
         .dash .hero .hud-in { grid-template-columns: 1fr; grid-template-areas: "media" "body"; }
         .dash .hero-body { padding: 20px 24px 22px; gap: 12px; }
         .dash.has-chat { grid-template-columns: 1fr; }
@@ -225,8 +225,9 @@
         .dash-side { display: flex; flex-direction: column; gap: 8px; }
         .dash-edit { display: flex; justify-content: flex-end; }
         .dash-edit:empty { display: none; }
-        .dash-tiles { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(150px, 1fr); gap: 12px; }
-        .dash.has-chat .dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+        .dash-tiles { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 12px; }
+        .dtile[hidden] { display: none; }
+        .dash.has-chat .dash-tiles { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); grid-auto-rows: auto; }
         .dtile { --cut: 12px; min-width: 0; }
         .dtile > .hud-in { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: linear-gradient(180deg, #151519 0%, #0f0f12 100%); }
         .dt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -256,30 +257,17 @@
         .dtile .home-board { gap: 4px; }
         .dtile .home-row { padding: 6px 8px; gap: 8px; }
         .dtile .home-row:nth-child(n+4) { display: none; }
+        .dash-tiles.is-few .home-row:nth-child(-n+5) { display: grid; }   /* przy dwóch kafelkach jest miejsce na top 5 */
         .dtile .pts-lvl, .dtile .zw-medale { display: none; }
         .dtile .home-av { width: 26px; height: 26px; }
         .dtile .home-name { font-size: 13px; }
         .dtile .home-score { font-size: 15px; }
         .dash.is-live .dtile[data-tile="ankieta"] > .hud-in { box-shadow: inset 0 0 0 1px rgba(255, 77, 94, 0.25); }
 
-        .ticker { display: flex; align-items: stretch; height: 44px; margin-top: 14px; background: #0c0c0f; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
-        .tk-lbl { flex-shrink: 0; display: flex; align-items: center; padding: 0 16px; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.14em; background: var(--accent); color: var(--on-accent, #fff); }
-        .ticker.is-live .tk-lbl { background: var(--live); color: #fff; }
-        .tk-view { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
-        .tk-track { display: flex; width: max-content; height: 100%; animation: tk-move var(--tk-dur, 40s) linear infinite; }
-        .tk-view:hover .tk-track, .ticker.is-off .tk-track { animation-play-state: paused; }
-        .tk-group { display: flex; }
-        .tk-it { display: flex; align-items: center; padding: 0 22px; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--text); border-right: 1px solid var(--line); }
-        @keyframes tk-move { to { transform: translateX(-50%); } }
-        @media (prefers-reduced-motion: reduce) {
-            .tk-track { animation: none; }
-            .tk-view { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-            .tk-group[aria-hidden] { display: none; }
-        }
         @media (max-width: 1000px) {
             .dash { grid-template-columns: 1fr; }
             .dash .hero .hud-in { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: "media body"; }
-            .dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+            .dash-tiles { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); grid-auto-rows: auto; }
         }
         @media (max-width: 820px) {
             .dash .hero .hud-in { grid-template-columns: 1fr; grid-template-areas: "media" "body"; }
@@ -288,7 +276,6 @@
         }
         @media (max-width: 480px) {
             .dash-tiles, .dash.has-chat .dash-tiles { grid-template-columns: 1fr; }
-            .tk-lbl { padding: 0 10px; font-size: 13px; }
         }
 
 
@@ -304,10 +291,16 @@
         .sociale-compact .tile-desc, .sociale-compact .tile-bg-icon, .sociale-compact .tile-arrow { display: none; }
         .sociale-compact .tile-stat { margin-top: 3px; font-size: 10px; }
         .sociale-compact + section { margin-top: 18px; }
-        #punkty .game-teaser > .hud-in { grid-template-columns: 1fr; }
-        #punkty .game-text .note { max-width: 70ch; }
+        .pts-fold { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+        .pts-fold summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 20px; cursor: pointer; font-weight: 700; list-style: none; }
+        .pts-fold summary::-webkit-details-marker { display: none; }
+        .pts-fold summary span { color: var(--muted); font-size: 14px; font-weight: 500; }
+        .pts-fold summary::after { content: '+'; margin-left: auto; font-size: 22px; line-height: 1; color: var(--accent-2); }
+        .pts-fold[open] summary::after { content: '−'; }
+        .pts-fold summary:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+        .pts-fold-in { padding: 0 20px 22px; }
+        #punkty .note { max-width: 70ch; }
         #punkty .pts-rules { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-        .faq-head .plate { margin-bottom: 0; }
         .dt-loginlink { margin-top: auto; align-self: flex-start; padding: 0; border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--accent-2); cursor: pointer; text-align: left; }
         .contact .note .more-link { display: block; margin-top: 8px; text-align: left; }
         .dt-loginlink:hover { text-decoration: underline; }
@@ -319,16 +312,7 @@
             .sociale-compact .links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
             .sociale-compact .tile-name { font-size: 16px; }
         }
-        /* ---------- FAQ, stopka, „co przegapiłeś” ---------- */
-        .faq-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-        .faq-title { margin: 0; font-family: var(--font-display, 'Barlow Condensed', sans-serif); font-weight: 900; font-size: 30px; text-transform: uppercase; }
-        .faq-list { display: grid; gap: 6px; }
-        .faq-list details { background: var(--surface-2, #18181b); }
-        .faq-list summary { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; cursor: pointer; font-weight: 700; font-size: 15px; list-style: none; }
-        .faq-list summary::-webkit-details-marker { display: none; }
-        .faq-list summary::after { content: '+'; font-size: 20px; line-height: 1; color: var(--accent-2, #a970ff); transition: transform 0.2s; }
-        .faq-list details[open] summary::after { transform: rotate(45deg); }
-        .faq-list details p { margin: 0; padding: 0 16px 16px; font-size: 14px; line-height: 1.6; color: var(--muted, #a1a1aa); white-space: pre-line; }
+        /* ---------- stopka, „co przegapiłeś” ---------- */
         .foot-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 12px; }
         .foot-links a { font-weight: 700; color: var(--muted, #a1a1aa); text-decoration: none; }
         .foot-links a:hover { color: #fff; }
@@ -1182,7 +1166,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
  document.head.append(fx);
 }
 </script>
-<script defer src="ruch.js?v=1"></script>
+<script defer src="ruch.js?v=porz1"></script>
 </head>
 <body>
     <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -1228,7 +1212,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 <a href="#glosowanie" id="nav-poll" hidden>Głosuj</a>
                 <a href="#sociale">Sociale</a>
                 <a href="#latest">Najnowsze</a>
-                <a href="#minigierki">Minigierki</a>
                 <a href="#kontakt">Kontakt</a>
             </div>
             <div id="nav-auth" class="nav-auth" hidden>
@@ -1246,7 +1229,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                         <a href="sklep.html">Sklepik</a>
                         <a href="profil.html#motywy">Zmień motyw</a>
                         <a href="#glosowanie" id="nav-menu-poll" hidden>Głosowanie</a>
-                        <a href="minigierki.html">Minigierki i rankingi</a>
                         <a href="zyczenia.html">Lista życzeń gier</a>
                         <a href="ustawienia.html" id="nav-menu-settings" hidden>Ustawienia</a>
                         <button id="nav-logout" type="button">Wyloguj się</button>
@@ -1297,9 +1279,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             const links = document.createElement('nav');
             links.className = 'hub-links';
             links.setAttribute('aria-label', 'Skróty widza');
-            links.innerHTML = '<a href="#teraz"><span class="hub-off">Teraz na kanale</span><span class="hub-on">Oglądaj na żywo</span> ↓</a>' +
-                '<a href="ranking.html">Ranking widzów</a><a href="minigierki.html">Minigierki</a>';
-            links.insertAdjacentHTML('beforeend','<a href="sezony.html">Zawlox Pass</a><a href="arena.html">Arena 1 na 1</a>');
+            links.innerHTML = '<a href="#teraz"><span class="hub-off">Teraz na kanale</span><span class="hub-on">Oglądaj na żywo</span> ↓</a>';
             profile.querySelector('.profile-info').append(links);
             const style = document.createElement('style');
             style.textContent = `
@@ -1472,7 +1452,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                             <div id="hero-meta" class="hero-meta"></div>
                             <p id="hero-sub" class="hero-sub"></p>
                             <div id="hero-actions" class="hero-actions"></div>
-                            <div id="season-live" hidden><button type="button" class="btn btn-primary"></button><small style="display:block;margin-top:8px">10–40 ZC lub przedmiot NOVA · potrzebna minuta oglądania naliczona w ostatnich 100 s</small></div>
                         <p id="hero-pts" class="hero-pts" hidden></p>
                         </div>
                     </div>
@@ -1482,10 +1461,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                     <div id="dash-edit" class="dash-edit"></div>
                     <div id="dash-tiles" class="dash-tiles" aria-label="Na skróty"></div>
                 </div>
-            </div>
-            <div id="ticker" class="ticker" hidden>
-                <span id="ticker-lbl" class="tk-lbl">NA BIEŻĄCO</span>
-                <div class="tk-view"><div id="ticker-track" class="tk-track"></div></div>
             </div>
         </section>
 
@@ -1616,55 +1591,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             </div>
         </section>
 
-        <!-- ===================== PUNKTY WIDZÓW ===================== -->
-        <section id="punkty" aria-labelledby="pts-title">
-            <div class="hud game-teaser">
-                <div class="hud-in">
-                    <div class="game-text">
-                        <div class="hud is-silver plate">
-                            <div class="hud-in">
-                                <span class="plate-icon"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></span>
-                                <h2 id="pts-title" class="plate-title"><span class="tx">Activity Points i Z Coins</span></h2>
-                            </div>
-                        </div>
-                        <p class="note">Za oglądanie, minigierki, zadania i głosowanie dostajesz dwie nagrody. <b>AP</b> liczą się do rankingu i poziomu. <b>ZC</b> wydajesz na skrzynki i przedmioty w sklepiku.</p>
-                        <ul id="pts-rules" class="pts-rules"></ul>
-                        <p class="pts-sub">Rangi do zdobycia</p>
-                        <ol id="pts-ranks" class="pts-ranks"></ol>
-                        <div id="pts-cta" class="pts-cta"></div>
-                    </div>
-                    <div hidden><ol id="pts-board" class="home-board" aria-live="polite"><li class="home-empty">Ranking wkrótce</li></ol></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================== MINIGIERKI ===================== -->
-        <section id="minigierki" aria-labelledby="game-title">
-            <div class="hud game-teaser">
-                <div class="hud-in">
-                    <div class="game-text">
-                        <div class="hud is-silver plate">
-                            <div class="hud-in">
-                                <span class="plate-icon"><svg class="ic" aria-hidden="true"><use href="#i-gamepad"/></svg></span>
-                                <h2 id="game-title" class="plate-title"><span class="tx">Minigierki</span></h2>
-                            </div>
-                        </div>
-                        <p class="note">Celność, refleks, pamięć i zręczność – każda gra ma własny ranking. Zaloguj się przez Discord i zawalcz o top 5.</p>
-                        <a class="btn btn-primary" href="minigierki.html">
-                            <svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Zagraj
-                        </a>
-                    </div>
-                    <div class="game-board">
-                        <p class="game-board-title">Liderzy</p>
-                        <ol id="home-board" class="home-board" aria-live="polite">
-                            <li class="home-empty">Ranking wkrótce</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <!-- ===================== KONTAKT ===================== -->
         <section id="kontakt" aria-labelledby="contact-title">
             <div class="hud contact">
@@ -1692,18 +1618,19 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             </div>
         </section>
 
-        <!-- ===================== FAQ (treść z Ustawień) ===================== -->
-        <section id="faq" aria-labelledby="faq-title" hidden>
-            <div class="faq-head">
-                <div class="hud is-silver plate">
-                    <div class="hud-in">
-                        <span class="plate-icon" aria-hidden="true">?</span>
-                        <h2 id="faq-title" class="plate-title">Najczęstsze pytania</h2>
-                    </div>
+        <!-- ===================== PUNKTY WIDZÓW (zwinięte) ===================== -->
+        <section id="punkty" aria-label="Jak zdobywać punkty">
+            <details class="hud pts-fold">
+                <summary>Jak zdobywać punkty <span>AP, Z Coins i rangi</span></summary>
+                <div class="pts-fold-in">
+                    <p class="note">Za oglądanie, zadania i głosowanie dostajesz dwie nagrody. <b>AP</b> liczą się do rankingu i poziomu. <b>ZC</b> wydajesz na skrzynki i przedmioty w sklepiku.</p>
+                    <ul id="pts-rules" class="pts-rules"></ul>
+                    <p class="pts-sub">Rangi do zdobycia</p>
+                    <ol id="pts-ranks" class="pts-ranks"></ol>
+                    <div id="pts-cta" class="pts-cta"></div>
                 </div>
-                <span id="faq-edit"></span>
-            </div>
-            <div id="faq-list" class="faq-list"></div>
+            </details>
+            <div hidden><ol id="pts-board" class="home-board" aria-live="polite"><li class="home-empty">Ranking wkrótce</li></ol></div>
         </section>
 
     </main>
@@ -1713,7 +1640,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             <a href="setup.html">Mój setup</a>
             <a href="zyczenia.html">Lista życzeń gier</a>
             <a href="wspolpraca.html">Współpraca</a>
-            <a href="#faq" id="foot-faq" hidden>FAQ</a>
         </nav>
         &copy; <span id="year">2026</span> Zawlox. Wszelkie prawa zastrzeżone.
     </footer>
@@ -1737,16 +1663,15 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
         </div>
     </div>
 
-    <!-- Ustawienia rankingu i lista minigierek (wspólne z grami) -->
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
     <script src="czat.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=hub4"></script>
+    <script src="nawigacja.js?v=porz1"></script>
     <script src="nazywo.js?v=20261209a"></script>
-    <script src="aplikacja.js?v=apzc01"></script>
+    <script src="aplikacja.js?v=porz1"></script>
     <script>
     // =====================================================================
-    // TREŚCI Z USTAWIEŃ: FAQ i „O mnie”
+    // TREŚCI Z USTAWIEŃ: „O mnie”
     // =====================================================================
     (function () {
         const T = window.ZawloxTresci; if (!T) return;
@@ -1756,18 +1681,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             if (about && aboutEl) aboutEl.textContent = about;
             const omPic = T.img((d['o-mnie'] || {}).img, 'about-img', 'Zawlox');
             if (omPic && aboutEl) aboutEl.before(omPic);
-            const items = ((d.faq || {}).items || []).filter(i => i && String(i.q || '').trim());
-            if (!items.length) return;
-            const list = document.getElementById('faq-list');
-            for (const i of items) {
-                const det = document.createElement('details');
-                const sum = document.createElement('summary'); sum.textContent = i.q;
-                const p = document.createElement('p'); p.textContent = i.a || '';
-                det.append(sum, p); list.appendChild(det);
-            }
-            const e = T.editLink('faq'); if (e) document.getElementById('faq-edit').appendChild(e);
-            document.getElementById('faq').hidden = false;
-            document.getElementById('foot-faq').hidden = false;
         });
     })();
 
@@ -1858,13 +1771,12 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
         });
     })();
     </script>
-    <script src="gry-lista.js?v=20261102b"></script>
-    <script src="punkty.js?v=life16"></script>
+    <script src="punkty.js?v=porz1"></script>
     <script src="sklep/wyglad.js?v=hub1"></script>
     <script src="sklep/nova.js?v=swiat1"></script>
     <!-- Biblioteka Supabase: logowanie Discord + głosowanie -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-    <script src="panel.js?v=apzc01"></script>
+    <script src="panel.js?v=porz1"></script>
     <script>
         // =====================================================================
         // USTAWIENIA – tu zmieniasz linki i nazwy
@@ -1877,7 +1789,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
         const YT_API_KEY = ''; // OPCJONALNIE: klucz YouTube Data API v3 (daty zawsze + szybciej)
         const STATUS_REFRESH_MS = 60 * 1000; // status streama sprawdzany co minutę
 
-        const VIDEOS_LIMIT = 6;
+        const VIDEOS_LIMIT = 3;
         const SHORTS_LIMIT = 8;
 
         const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -2395,46 +2307,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                     showToast('Adres zaznaczony – skopiuj go Ctrl+C', true);
                 }
             });
-        })();
-
-        // =====================================================================
-        // MINIGIERKI: lider każdej gry (zwykłe zapytania, bez biblioteki)
-        // =====================================================================
-        (async function loadHomeBoard() {
-            const cfg = window.ZAWLOX_CONFIG || {};
-            const gry = window.ZAWLOX_GRY || {};
-            if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return; // ranking jeszcze nie skonfigurowany
-            const board = $('home-board');
-            const base = cfg.supabaseUrl.replace(/\/$/, '');
-            const headers = { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` };
-            try {
-                const rows = await Promise.all(Object.entries(gry).map(async ([id, g]) => {
-                    const url = `${base}/rest/v1/leaderboard?select=player_name,avatar_url,score&game=eq.${id}&order=score.${g.lower ? 'asc' : 'desc'},created_at.asc&limit=1`;
-                    const r = await fetch(url, { headers, signal: timeoutSignal(8000) });
-                    if (!r.ok) throw new Error('HTTP ' + r.status);
-                    return { id, g, top: (await r.json())[0] || null };
-                }));
-                board.innerHTML = '';
-                for (const { g, top } of rows) {
-                    const li = document.createElement('li');
-                    li.className = 'home-row';
-                    const game = document.createElement('a');
-                    game.className = 'home-game'; game.href = g.url; game.textContent = g.name;
-                    let av;
-                    if (top && top.avatar_url) { av = document.createElement('img'); av.src = top.avatar_url; av.alt = ''; av.loading = 'lazy'; av.referrerPolicy = 'no-referrer'; }
-                    else { av = document.createElement('span'); av.textContent = top ? (top.player_name || '?').slice(0, 1).toUpperCase() : '–'; }
-                    av.className = 'home-av';
-                    const name = document.createElement('span'); name.className = 'home-name';
-                    name.textContent = top ? top.player_name : 'Brak wyników';
-                    if (!top) name.style.color = 'var(--dim)';
-                    const score = document.createElement('span'); score.className = 'home-score';
-                    score.textContent = top ? nf.format(top.score) + (g.unit ? ' ' + g.unit : '') : '';
-                    li.append(game, av, name, score);
-                    board.appendChild(li);
-                }
-            } catch (e) {
-                board.innerHTML = '<li class="home-empty">Nie udało się wczytać rankingu</li>';
-            }
         })();
 
         // =====================================================================
@@ -3440,36 +3312,9 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 }
             }
 
-            let zDropUntil=0,zDropBusy=false,zDropCheck=0;
-            async function checkLiveDrop(w){
-                if(window.obsstudio||new URLSearchParams(location.search).has('obs')||window.self!==window.top)return;
-                const area=$('season-live');if(!area)return;
-                if(!w||w[0]!=='stream'){area.hidden=true;return}
-                if(zDropBusy||Date.now()<zDropCheck)return;
-                zDropCheck=Date.now()+9500;
-                const client=sb;
-                const {data,error}=await client.rpc('z_season',{action:'drops',arg:{}});
-                if(error||!data?.id||!user||currentWatch()?.[0]!=='stream'){area.hidden=true;return}
-                zDropUntil=Date.now()+data.left*1000;
-                const b=area.querySelector('button');area.hidden=false;
-                if(!area.querySelector('[aria-pressed]')&&window.Nova?.soundSwitch)area.append(Nova.soundSwitch());
-                b.textContent='🎁 '+data.title+' · odbierz ('+data.left+' s)';
-                b.onclick=async()=>{
-                    if(zDropBusy||currentWatch()?.[0]!=='stream')return;
-                    window.Nova?.unlock?.();b.disabled=zDropBusy=true;
-                    try{
-                        const r=await client.rpc('z_season',{action:'event',arg:{id:data.id}});
-                        if(r.error){showToast(r.error.message.includes('watch_required')?'Potrzebujesz naliczonej minuty LIVE w ostatnich 100 sekundach.':'Skrzynka wygasła lub została odebrana.');return}
-                        window.Nova?.reveal?.(r.data.item?4:0);area.hidden=true;showToast('🎁 '+(r.data.item||'+'+r.data.zc+' ZC'));refreshTotal(false);
-                    }finally{b.disabled=zDropBusy=false}
-                };
-            }
-            setInterval(()=>{const a=$('season-live');if(!a||a.hidden)return;let left=Math.ceil((zDropUntil-Date.now())/1000);if(left<1){a.hidden=true;return}const b=a.querySelector('button');b.textContent=b.textContent.replace(/\(\d+ s\)/,'('+left+' s)')},1000);
-
             async function tick() {
                 renderHeroHint();
                 const w = user && sb ? currentWatch() : null;
-                checkLiveDrop(w).catch(()=>{});
                 const meter=document.getElementById('nova-watch');
                 if(meter) meter.hidden=!w||w[0]!=='stream'||!!capped.stream;
                 if (!w || capped[w[0]]) { return; }
@@ -3504,7 +3349,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 await refreshTotal(false);
             });
             document.addEventListener('zawlox-points-changed', () => setTimeout(() => refreshTotal(true), 600));
-            // gdy ktoś wróci na kartę – odśwież stan (np. punkty zdobyte w minigierkach)
+            // gdy ktoś wróci na kartę – odśwież stan (np. punkty zdobyte na innej podstronie)
             document.addEventListener('visibilitychange', () => { if (!document.hidden && user) refreshTotal(false); });
             if (!cfg.supabaseUrl) $('punkty').hidden = true;
         })();

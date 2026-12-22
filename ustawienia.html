@@ -183,7 +183,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
  document.head.append(fx);
 }
 </script>
-<script defer src="ruch.js?v=1"></script>
+<script defer src="ruch.js?v=porz1"></script>
 <style>
     /* Reset moich danych */
     .rs-info{margin:0 0 12px;opacity:.85}
@@ -231,7 +231,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             </div>
         </div>
 
-        <div id="settings" class="settings" hidden><button type="button" class="btn btn-primary" id="doladuj" style="scroll-margin-top:100px">Dodaj sobie AP lub ZC</button><a class="btn btn-primary" href="sezony.html#owner">Zarządzaj wydarzeniami, typowaniem i skrzynkami LIVE →</a>
+        <div id="settings" class="settings" hidden><button type="button" class="btn btn-primary" id="doladuj" style="scroll-margin-top:100px">Dodaj sobie AP lub ZC</button>
             <!-- ===================== TREŚCI STRONY ===================== -->
             <section id="tresci" class="hud panel wide" aria-labelledby="ct-title">
                 <div class="hud-in">
@@ -252,19 +252,13 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                         <span class="lbl">Kafelki obok „Teraz na kanale”</span>
                         <p class="panel-lead" style="margin:0 0 10px">Zaznacz, które pokazywać, i ustaw kolejność strzałkami. Gdy wyłączysz wszystkie, stream/film zajmie całą szerokość.</p>
                         <div id="pn-tiles" class="li-list"></div>
-                        <span class="lbl" style="margin-top:20px">Pasek „Na bieżąco” pod panelem</span>
-                        <label class="check" style="margin-bottom:8px"><input id="pn-tk-on" type="checkbox"> Pokazuj pasek</label>
-                        <label class="check" style="margin-bottom:14px"><input id="pn-tk-auto" type="checkbox"> Automatyczne wiadomości: lider rankingu, ankieta, lista życzeń, nowi widzowie i rekordy</label>
-                        <span class="lbl">Czat podczas streama</span>
+                        <span class="lbl" style="margin-top:20px">Czat podczas streama</span>
                         <label class="check" style="margin-bottom:8px"><input id="pn-cz-on" type="checkbox"> Wspólny czat Twitch + Kick obok streama (tylko podgląd – pisze się na Twitchu/Kicku)</label>
                         <div class="field" style="max-width:420px">
                             <label class="lbl" for="pn-cz-kick">Numer czatu Kick (zwykle niepotrzebny)</label>
                             <input id="pn-cz-kick" type="text" inputmode="numeric" maxlength="12" placeholder="strona znajdzie go sama">
                             <small style="color:var(--dim)">Gdy przy czacie Kick świeci się na czerwono: otwórz kick.com/api/v2/channels/zawlox, znajdź <b>"chatroom":{"id":</b> i wpisz tutaj tę liczbę.</small>
                         </div>
-                        <span class="lbl">Twoje wiadomości w pasku <small style="text-transform:none;letter-spacing:0;color:var(--dim)">– pokazują się jako pierwsze</small></span>
-                        <div id="pn-items" class="li-list"></div>
-                        <button id="pn-item-add" type="button" class="btn btn-ghost btn-sm">+ Dodaj wiadomość</button>
                     </div>
 
                     <!-- ważna informacja -->
@@ -368,7 +362,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             <section id="powiadomienia" class="hud panel wide" aria-labelledby="pu-title">
                 <div class="hud-in">
                     <h2 id="pu-title" class="panel-title">Powiadomienia na telefon <small id="pu-state"></small></h2>
-                    <p class="panel-lead">Widzowie włączają je dzwonkiem 🔔 na stronie głównej (na iPhonie po dodaniu strony do ekranu początkowego). Ty możesz wysłać im własny komunikat – trafi do osób, które zaznaczyły „Ogłoszenia”.</p>
+                    <p class="panel-lead">Widzowie włączają je w menu konta („Ustawienia push”) (na iPhonie po dodaniu strony do ekranu początkowego). Ty możesz wysłać im własny komunikat – trafi do osób, które zaznaczyły „Ogłoszenia”.</p>
                     <p id="pu-missing" class="warn" hidden>Powiadomienia nie są jeszcze włączone w bazie – napisz „dodaj to”, a uruchomię je razem z funkcją wysyłki.</p>
                     <div class="pu-stats">
                         <div class="pu-stat"><b id="pu-total">–</b><small>wszystkie telefony</small></div>
@@ -386,7 +380,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                                 <button id="pu-send" type="button" class="btn btn-primary">Wyślij do wszystkich</button>
                                 <button id="pu-test" type="button" class="btn btn-ghost">Wyślij próbę do mnie</button>
                             </div>
-                            <p class="panel-lead" style="margin:10px 0 0;font-size:12.5px">„Próba” trafia tylko na Twoje telefony – włącz najpierw powiadomienia dzwonkiem na stronie głównej, będąc zalogowanym.</p>
+                            <p class="panel-lead" style="margin:10px 0 0;font-size:12.5px">„Próba” trafia tylko na Twoje telefony – włącz najpierw powiadomienia w menu konta („Ustawienia push”), będąc zalogowanym.</p>
                         </div>
                         <div>
                             <span class="lbl">Automatyczne</span>
@@ -403,7 +397,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             <section class="hud panel wide" aria-labelledby="theme-title">
                 <div class="hud-in">
                     <h2 id="theme-title" class="panel-title">Motyw strony <small id="theme-state"></small></h2>
-                    <p class="panel-lead">Motyw zmienia wygląd całej strony i minigierek dla wszystkich odwiedzających. Kliknij, żeby zobaczyć podgląd – zmiana trafi do wszystkich dopiero po „Zapisz motyw”. Widzowie z odpowiednią rangą mogą też włączyć sobie motyw w swoim profilu.</p>
+                    <p class="panel-lead">Motyw zmienia wygląd całej strony dla wszystkich odwiedzających. Kliknij, żeby zobaczyć podgląd – zmiana trafi do wszystkich dopiero po „Zapisz motyw”. Widzowie z odpowiednią rangą mogą też włączyć sobie motyw w swoim profilu.</p>
                     <div id="theme-cards"></div>
                     <div class="actions">
                         <button id="theme-save" type="button" class="btn btn-primary" disabled>Zapisz motyw</button>
@@ -417,7 +411,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 <div class="hud-in">
                     <h2 id="color-title" class="panel-title">Kolor strony</h2>
                     <p id="color-own" class="warn" hidden style="margin:-4px 0 12px">Wybrany motyw ma własne kolory – ten kolor działa tylko w motywie „Zawlox”.</p>
-                    <p class="panel-lead">Kolor akcentu: przyciski, podkreślenia, poświata w tle i cząsteczki. Działa na stronie głównej i w minigierkach. Kliknij, żeby zobaczyć podgląd – zmiana trafi do wszystkich dopiero po „Zapisz”.</p>
+                    <p class="panel-lead">Kolor akcentu: przyciski, podkreślenia, poświata w tle i cząsteczki. Działa na całej stronie. Kliknij, żeby zobaczyć podgląd – zmiana trafi do wszystkich dopiero po „Zapisz”.</p>
 
                     <div id="swatches" class="swatches" role="group" aria-label="Gotowe kolory"></div>
 
@@ -458,7 +452,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                     <h3 class="sub">Dodaj osobę</h3>
                     <input id="search" class="search" type="search" placeholder="Szukaj po nicku…" autocomplete="off">
                     <ul id="users" class="people scroll"></ul>
-                    <p class="panel-lead" style="margin: 10px 0 0; font-size: 12.5px;">Na liście są osoby, które przynajmniej raz zalogowały się na stronie przez Discord (np. w minigierkach). Jeśli kogoś brakuje – poproś, żeby się zalogował.</p>
+                    <p class="panel-lead" style="margin: 10px 0 0; font-size: 12.5px;">Na liście są osoby, które przynajmniej raz zalogowały się na stronie przez Discord. Jeśli kogoś brakuje – poproś, żeby się zalogował.</p>
                 </div>
             </section>
 
@@ -540,11 +534,11 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
     <script src="config.js?v=20261102b"></script>
 
-    <script src="nawigacja.js?v=hub3"></script>
+    <script src="nawigacja.js?v=porz1"></script>
 
     <script src="nazywo.js?v=20261209a"></script>
 
-    <script src="aplikacja.js?v=apzc01"></script>
+    <script src="aplikacja.js?v=porz1"></script>
     <script src="tresci.js?v=20261209a"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
@@ -1008,9 +1002,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             { k: 'value', label: 'Liczba / opis', ph: '1 200 obserwujących', max: 40 },
             { k: 'link', label: 'Link', ph: 'https://…', max: 300 }
         ], { cols: 3 });
-        const pnItems = listEditor($('pn-items'), [{ k: 'v', label: 'Wiadomość', ph: 'np. Stream w piątek o 20:00 – gramy GTA 6!', max: 120, req: true }]);
-        $('pn-item-add').addEventListener('click', () => pnItems.add());
-        const PN_TILES = { zadania: '📜 Zadania dnia', top: '🏆 Top widzów', ankieta: '🗳️ Ankieta', discord: '💬 Discord', zyczenia: '🎮 Lista życzeń', postep: '⭐ Twój postęp' };
+        const PN_TILES = { top: '🏆 Top widzów', ankieta: '🗳️ Ankieta (gdy trwa)', discord: '💬 Discord', postep: '⭐ Twój postęp (dla zalogowanych)' };
         let pnTiles = [];
         function pnDraw() {
             const box = $('pn-tiles'); box.innerHTML = '';
@@ -1062,10 +1054,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             pnTiles = saved.map(t => ({ id: t.id, on: !!t.on }));
             Object.keys(PN_TILES).forEach(id => { if (!pnTiles.some(t => t.id === id)) pnTiles.push({ id, on: !saved.length }); });
             pnDraw();
-            const tk = pn.ticker || {};
-            $('pn-tk-on').checked = tk.on !== false; $('pn-tk-auto').checked = tk.auto !== false;
             const cz = pn.czat || {}; $('pn-cz-on').checked = cz.on !== false; $('pn-cz-kick').value = cz.kick_id || '';
-            pnItems.set(tk.items);
             const a = content.ogloszenie || {};
             $('an-on').checked = !!a.on; $('an-text').value = a.text || ''; $('an-kind').value = a.kind || 'info';
             $('an-link').value = a.link || ''; $('an-linktext').value = a.link_text || ''; $('an-until').value = toLocalInput(a.until);
@@ -1083,7 +1072,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             if (key === 'panel') {
                 const kid = $('pn-cz-kick').value.trim();
                 if (kid && !/^\d{1,12}$/.test(kid)) throw new Error('Numer czatu Kick to same cyfry');
-                return { tiles: pnTiles.map(t => ({ id: t.id, on: !!t.on })), ticker: { on: $('pn-tk-on').checked, auto: $('pn-tk-auto').checked, items: pnItems.get().map(o => o.v) }, czat: { on: $('pn-cz-on').checked, kick_id: kid } };
+                return { tiles: pnTiles.map(t => ({ id: t.id, on: !!t.on })), czat: { on: $('pn-cz-on').checked, kick_id: kid } };
             }
             if (key === 'ogloszenie') {
                 const link = $('an-link').value.trim();
@@ -1182,7 +1171,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                     body: JSON.stringify({ type, title, body: $('pu-b').value.trim(), url }) });
                 const d = await r.json().catch(() => ({}));
                 if (!r.ok) throw new Error(d.error || r.status);
-                toast(type === 'test' ? (d.sent ? 'Próba wysłana – sprawdź telefon' : 'Brak Twoich telefonów – włącz powiadomienia dzwonkiem na stronie głównej') : `Wysłano do ${d.sent} ${d.sent === 1 ? 'telefonu' : 'telefonów'}`);
+                toast(type === 'test' ? (d.sent ? 'Próba wysłana – sprawdź telefon' : 'Brak Twoich telefonów – włącz powiadomienia w menu konta („Ustawienia push”)') : `Wysłano do ${d.sent} ${d.sent === 1 ? 'telefonu' : 'telefonów'}`);
                 if (type !== 'test') { $('pu-t').value = ''; $('pu-b').value = ''; $('pu-u').value = ''; }
                 loadPush();
             } catch (e) { toast('Nie udało się wysłać powiadomienia', true); }
@@ -1365,5 +1354,5 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             });
         }
     </script>
-<script src="zakladki.js?v=friends1"></script></body>
+<script src="zakladki.js?v=porz1"></script></body>
 </html>

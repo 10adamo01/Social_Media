@@ -216,7 +216,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
  document.head.append(fx);
 }
 </script>
-<script defer src="ruch.js?v=1"></script>
+<script defer src="ruch.js?v=porz1"></script>
 <style>#profile .card>.hud-in{min-height:212px;padding:clamp(24px,4vw,48px)}
 .vp-bio{color:inherit;text-shadow:0 1px 5px #0006}.vp-nav,.vp-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
 .vp-tools{font-size:13px;color:var(--muted)}
@@ -302,8 +302,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
             <dl class="stats">
                 <div class="stat"><dt>Oglądanie</dt><dd id="s-watch">0</dd></div>
-                <div class="stat"><dt>Gry</dt><dd id="s-games">0</dd></div>
-                <div class="stat"><dt>Rekordy</dt><dd id="s-records">0</dd></div>
                 <div class="stat"><dt>Ankiety</dt><dd id="s-votes">0</dd></div>
                 <div class="stat"><dt>Aktywne dni</dt><dd id="s-days">0</dd></div>
                 <div class="stat"><dt>Seria</dt><dd id="s-streak">0</dd></div>
@@ -318,12 +316,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
             <div class="cols">
                 <div class="col">
-                    <section class="hud panel" aria-labelledby="rec-title">
-                        <div class="hud-in">
-                            <h2 id="rec-title" class="panel-title">Rekordy w minigierkach</h2>
-                            <div id="records"></div>
-                        </div>
-                    </section>
                 </div>
                 <div class="col">
                     <section class="hud panel" aria-labelledby="season-title">
@@ -348,19 +340,17 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=hub3"></script>
+    <script src="nawigacja.js?v=porz1"></script>
     <script src="nazywo.js?v=20261209a"></script>
-    <script src="aplikacja.js?v=apzc01"></script>
-    <script src="gry-lista.js?v=20261102b"></script>
-    <script src="punkty.js?v=life16"></script>
+    <script src="aplikacja.js?v=porz1"></script>
+    <script src="punkty.js?v=porz1"></script>
     <script src="sklep/wyglad.js?v=hub1"></script>
-    <script src="znajomi.js?v=1"></script><script src="gracz.js?v=friends1"></script>
+    <script src="znajomi.js?v=porz1"></script><script src="gracz.js?v=porz1"></script>
     <script src="sklep/nova.js?v=swiat1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
         const P = window.ZawloxPunkty, W = window.ZawloxWyglad;
-        const GRY = window.ZAWLOX_GRY || {};
         const cfg = window.ZAWLOX_CONFIG || {};
         const nf = new Intl.NumberFormat('pl-PL');
         const dateFmt = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -369,10 +359,10 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 
         // tytuły za osiągnięcia (pokazujemy też te jeszcze niezdobyte)
         const ACHIEVEMENTS = [
-            ['tytul-snajper',       'Zajmij 1. miejsce w Aim Trainerze'],
-            ['tytul-blyskawica',    'Zajmij 1. miejsce w Refleksie'],
-            ['tytul-mozg',          'Zajmij 1. miejsce w Pamięci'],
-            ['tytul-krol-weza',     'Zajmij 1. miejsce w Wężu'],
+            ['tytul-snajper',       'Zajmij 1. miejsce w Aim Trainerze', true],
+            ['tytul-blyskawica',    'Zajmij 1. miejsce w Refleksie', true],
+            ['tytul-mozg',          'Zajmij 1. miejsce w Pamięci', true],
+            ['tytul-krol-weza',     'Zajmij 1. miejsce w Wężu', true],
             ['tytul-mistrz-sezonu', 'Wygraj miesięczny sezon rankingu'],
             ['tytul-niezlomny',     'Wbijaj na stronę 7 dni z rzędu']
         ];
@@ -416,8 +406,6 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             if (md) ct.appendChild(md);
 
             $('s-watch').innerHTML = mins(Number(p.watch_min) || 0);
-            $('s-games').textContent = nf.format(p.games);
-            $('s-records').textContent = nf.format(p.records);
             $('s-votes').textContent = nf.format(p.votes);
             $('s-days').textContent = nf.format(p.active_days);
             $('s-streak').innerHTML = `${p.streak} <small>${p.streak === 1 ? 'dzień' : 'dni'}</small>`;
@@ -427,28 +415,14 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             // osiągnięcia
             const got = new Set(p.achievements || []);
             const ab = $('achievements'); ab.innerHTML = '';
-            ACHIEVEMENTS.forEach(([id, how]) => {
+            const visible = ACHIEVEMENTS.filter(([id, , old]) => !old || got.has(id));   // tytuły ze starych minigierek widać tylko u tych, którzy je zdobyli
+            visible.forEach(([id, how]) => {
                 const d = document.createElement('div'); d.className = 'ach' + (got.has(id) ? '' : ' locked');
                 d.appendChild(W.title(id));
                 const s = document.createElement('small'); s.textContent = (got.has(id) ? '✓ Zdobyty · ' : '🔒 ') + how; d.appendChild(s);
                 ab.appendChild(d);
             });
-            $('ach-count').textContent = `${ACHIEVEMENTS.filter(a => got.has(a[0])).length} / ${ACHIEVEMENTS.length}`;
-
-            // rekordy
-            const rb = $('records'); rb.innerHTML = '';
-            const best = p.best || {};
-            for (const [id, g] of Object.entries(GRY)) {
-                const row = document.createElement('div');
-                const v = best[id];
-                row.className = 'rec' + (v === undefined ? ' none' : '');
-                row.innerHTML = '<a></a><span class="val"></span><span class="pl"></span>';
-                row.children[0].textContent = g.name; row.children[0].href = g.url;
-                row.children[1].textContent = v === undefined ? 'Jeszcze nie grano' : nf.format(v) + (g.unit ? ' ' + g.unit : '');
-                const ach = { aim: 'tytul-snajper', reflex: 'tytul-blyskawica', memory: 'tytul-mozg', snake: 'tytul-krol-weza' }[id];
-                if (ach && got.has(ach)) { row.children[2].textContent = '👑 był #1'; row.children[2].classList.add('top'); }
-                rb.appendChild(row);
-            }
+            $('ach-count').textContent = `${visible.filter(a => got.has(a[0])).length} / ${visible.length}`;
 
             // sezony
             const sb2 = $('seasons'); sb2.innerHTML = '';

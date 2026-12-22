@@ -100,8 +100,6 @@ window.ZawloxPunkty = (function () {
     var RULES = [
         ['📺', 'Oglądanie streama na stronie', '+1 AP · +1 ZC / min', 'do 120 AP dziennie · ZC bez limitu'],
         ['🎬', 'Oglądanie filmów na stronie', '+1 AP · +1 ZC / min', 'do 40 AP dziennie · ZC bez limitu'],
-        ['🎮', 'Rozegrana minigierka', '+3 AP · +3 ZC', 'AP za 10 gier dziennie · ZC za każdą'],
-        ['🏆', 'Pobity własny rekord', '+10 AP · +10 ZC', 'AP za 3 rekordy · ZC za każdy'],
         ['🗳️', 'Głos w ankiecie', '+5 AP · +5 ZC', 'za każdą ankietę'],
         ['📅', 'Codzienna wizyta', '+10–40 AP · +10–40 ZC', 'rośnie z każdym dniem serii'],
         ['🔥', 'Co 7. dzień z rzędu', '+50 AP · +50 ZC', 'bonus za serię'],
@@ -127,8 +125,6 @@ window.ZawloxPunkty = (function () {
         var s = typeof p.streak === 'number' ? Math.max(p.streak, streak(p.days)) : streak(p.days);
         return [
             { icon: '👋', name: 'Pierwsze kroki',   desc: 'Zdobądź pierwsze punkty',            ok: p.points > 0 },
-            { icon: '🎮', name: 'Gracz',            desc: 'Rozegraj 10 minigierek',             ok: p.games >= 10 },
-            { icon: '🏆', name: 'Rekordzista',      desc: 'Pobij swój rekord 5 razy',           ok: p.records >= 5 },
             { icon: '📺', name: 'Widz streamów',    desc: 'Obejrzyj 60 minut streamów',         ok: p.stream_min >= 60 },
             { icon: '🎬', name: 'Kinomaniak',       desc: 'Obejrzyj 60 minut filmów',           ok: p.video_min >= 60 },
             { icon: '🗳️', name: 'Głos ludu',        desc: 'Zagłosuj w 5 ankietach',             ok: p.votes >= 5 },

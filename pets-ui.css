@@ -687,3 +687,15 @@ body.reading9{background:var(--wood-planks),radial-gradient(ellipse at 50% 0,#4a
 /* minimapa: nazwa znacznika */
 #zoo .name24{position:absolute;z-index:3;transform:translate(-50%,-100%);max-width:180px;padding:4px 9px;border:1px solid #6b4a26;border-radius:7px;background:#20150cf2;color:#ffe9c2;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #zoo .name24.low{transform:translate(-50%,0)}#zoo .name24[hidden]{display:none}
+/* ewolucje pupili */
+#zoo .evo24{margin:14px 0}#zoo .evo24>small{display:block;margin-bottom:6px;font-weight:800;color:#ffd68f}
+#zoo .evo24 ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+#zoo .evo24 li{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:12px;text-align:center;background:#1d120966;border:1px solid #a9805255;min-width:0}
+#zoo .evo24 li.now{border:2px solid #ffd98d;background:#4a321c}#zoo .evo24 svg{position:static;display:block;width:100%;max-width:92px;height:auto;filter:none;animation:none}
+#zoo .evo24 li:not(.has) svg{filter:brightness(.18);opacity:.75}#zoo .evo24 b{font-size:12.5px;color:#ffe3ab}#zoo .evo24 li small{font-size:12px;color:#e4d3b8}
+#zoo .evo24 svg *{animation:none!important}
+#zoo .evolve24{text-align:center}#zoo .evolve24 .evs24{position:relative;height:min(46vh,320px);margin:10px 0;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--beam) 60%,#fff) 0,color-mix(in srgb,var(--beam) 45%,#33203f) 34%,#231630 76%)}
+#zoo .ev24{position:absolute;inset:4% 0}#zoo .ev24 svg{display:block;width:100%;height:100%}#zoo .ev24.old{opacity:0}
+@media(prefers-reduced-motion:no-preference){#zoo .ev24.old{animation:ev24old 1.9s ease-in both}#zoo .ev24.new{animation:ev24new 2.6s ease-out both}}
+@keyframes ev24old{0%{opacity:1}45%{opacity:1;filter:brightness(1.6)}85%{opacity:1;filter:brightness(6) saturate(0);transform:scale(1.08)}100%{opacity:0;filter:brightness(9) saturate(0);transform:scale(1.2)}}
+@keyframes ev24new{0%,62%{opacity:0;filter:brightness(9) saturate(0);transform:scale(.86)}76%{opacity:1;filter:brightness(5) saturate(.2);transform:scale(1.12)}100%{opacity:1;filter:none;transform:none}}

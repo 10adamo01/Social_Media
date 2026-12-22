@@ -24,7 +24,20 @@ const order=[0,1,2,3,4,5,12,13,15,21,22,23,24,6,8,16,17,25,7,9,14,18,26,10,19,20
 const ranks=['Podstawowy','Niepospolity','Rzadki','Epicki','Legendarny','Mityczny','Nie do zdobycia'],inks=['#c5d5e0','#76eba9','#79beff','#c999ff','#ff7887','#ffd064','#8ffffe'];
 // próg XP kolekcji i boss, po którym dołącza gatunek (kolejność jak w order; te same liczby są w bazie: pet_home)
 const petXp=[0,0,0,900,1300,1700,2100,2600,3200,3800,4500,5300,6200,7200,8300,9500,10800,12200,14000,16000,18000,20000,22000,25000,28000,31000,34000,38000,43000,49000,60000],petBoss=n=>n<7?-1:n<13?1:n<18?3:n<23?4:n<27?6:7;
-const rank=i=>grade(order.indexOf(i)),level=x=>Math.min(100,Math.max(1,Math.floor((Math.sqrt(3025+20*x)-45)/10))),evo=x=>[10,25,50].filter(t=>t<=level(x)).length;
+const rank=i=>grade(order.indexOf(i)),level=x=>Math.min(100,Math.max(1,Math.floor((Math.sqrt(3025+20*x)-45)/10))),EVO=[1,10,25,50,80],forms=['Maluch','Młody','Dorosły','Czempion','Legenda'],evo=x=>EVO.filter(t=>t<=level(x)).length-1;
+// ewolucje: każdy gatunek rośnie w swoim żywiole. [żywioł, jasny kolor, ciemny kolor]; kształt stoi na (0,0) i rośnie w górę
+const EVK={
+ lisc:['M0 4C-13 -5 -10 -23 0 -32C10 -23 13 -5 0 4Z','M0 0V-24M0 -8L-5 -14M0 -13L5 -19'],
+ ogien:['M-9 4C-15 -9 -3 -14 -5 -33C7 -25 15 -11 9 4Z','M-2 0C-5 -8 2 -11 1 -19C6 -11 7 -5 4 0'],
+ lod:['M-8 4L-6 -19 0 -34 7 -17 8 4Z','M0 -28L-1 0M-6 -14L0 -9'],
+ gwiazda:['M-5 4L-2 -17 -9 -20 -2 -24 0 -34 2 -24 9 -20 2 -17 5 4Z','M0 -29V-3'],
+ cien:['M-9 4C-12 -13 -3 -25 11 -32C4 -19 12 -10 9 4Z','M-3 0C-5 -10 0 -18 5 -24'],
+ burza:['M-7 4L-2 -12 -9 -11 4 -34 2 -18 9 -19 6 4Z','M2 -26L-2 -15 4 -15 1 -1'],
+ pioro:['M-8 4C-13 -12 -8 -29 0 -32C8 -29 13 -12 8 4Z','M0 0V-24M-5 -13L0 -8 5 -13'],
+ krysztal:['M-9 4L-9 -15 0 -34 9 -15 9 4Z','M0 -32V0M-9 -15L0 -10 9 -15']};
+const EVS={cat:['ogien','#ffd06b','#d9682c'],dog:['pioro','#ffe0a0','#a35f2c'],bunny:['gwiazda','#fff0a8','#9a7be0'],fox:['ogien','#ffe06a','#d63a24'],panda:['lisc','#9be26a','#2f8a52'],penguin:['lod','#d6f6ff','#3f9ad6'],dragon:['ogien','#ffd45e','#e0552c'],phoenix:['pioro','#ffe27a','#e23d3d'],ghost:['cien','#d8ccff','#6b4fd0'],wolf:['gwiazda','#cfe2ff','#3b56b8'],gold:['krysztal','#fff3ae','#d98a12'],avo:['lisc','#d9f07a','#4c8f2e'],
+ mech:['lisc','#c8f59a','#2f8f56'],paproc:['lisc','#a8f0c0','#177a5c'],gaj:['lisc','#e6f58a','#5b8f1e'],szron:['lod','#eefcff','#5aa9e6'],zefir:['lod','#dff0ff','#3f74cf'],zorza:['pioro','#c9fff4','#7a5fe0'],pyl:['gwiazda','#ffe0fb','#a55fe0'],kometa:['gwiazda','#ffe27a','#6a35d0'],kosmos:['gwiazda','#ffe0f4','#7a3fc8'],
+ ember:['ogien','#ffc24a','#b8281c'],mokka:['pioro','#ffe6c2','#7a4a2a'],luna:['gwiazda','#f3e9ff','#6d50b8'],jade:['krysztal','#c2ffe9','#1f9a7c'],onyx:['cien','#9fb0ff','#23264a'],storm:['burza','#ffef7a','#2f5fd0'],sun:['ogien','#fff2a0','#f08a1c'],void:['cien','#d79bff','#3a1466'],time:['krysztal','#ffe9a0','#1f8fa0'],prism:['krysztal','#a8f6ff','#d63aa8']};
 function art(i,x=0,skin=null,kit={}){
  if(i>=12){
  const k=i-12,t=Math.floor(k/3)%3,c=tones[t],shape=['M0 10Q-21 -6 8 -19Q17 5 0 10ZM0 10L5 -8','M0 -16L11 0 0 16 -11 0ZM0 -16V16M-11 0H11','M0 -17L5 -5 17 0 5 5 0 17 -5 5 -17 0 -5 -5Z'][t];
@@ -62,8 +75,13 @@ function art(i,x=0,skin=null,kit={}){
  const smile=bird?path('M96 118L110 111 124 118 110 130Z','#ffb024'):dragon?path('M103 136Q110 141 117 136'):i===11||i===8?path('M102 116Q110 126 118 116'):path('M104 117Q110 114 116 117L110 122Z',ink)+path('M99 126Q105 132 110 123Q115 132 121 126');
  let detail=pair(o(68,122,8,4,pink,0)+path('M65 121l-2 3M71 121l-2 3',cream,1));
  if([0,2,3].includes(i))detail+=pair(path('M59 120L31 116M59 126L34 132',ink,2));
- const badge=a?path('M76 150Q110 163 144 150L142 163Q110 177 78 163Z',a===1?'#e76a4e':a===2?'#7ce9ff':'#ffb941')+o(110,166,8,8,'#ffde72',2):'';
- const crown=a>=2?path('M87 54L77 25 97 37 110 14 123 37 143 25 133 54Z',a===3?'#ffc943':'#9febff')+o(110,42,5,5,'#ff6587',1):'';
+ const [ek,e1,e2]=EVS[species[skin??i][0]],bit=(x,y,r,z,c=e2)=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale('+z+')">'+path(EVK[ek][0],c,3/Math.max(.7,z))+path(EVK[ek][1].replace('M','M'),'none',1.6).replace('stroke-width','stroke="'+(c===e1?e2:e1)+'" stroke-width')+'</g>';
+ const HY=i===8||i===11?108:101,HW=i===8||i===11?55:62,ring=(list,z,c)=>list.map(d=>{const q=d*Math.PI/180;return bit(110-Math.sin(q)*HW,HY-Math.cos(q)*48,-d,z,c)}).join('');
+ // 1: znak na czole i pióra przy policzkach, 2: grzywa, 3: skrzydła i pełna grzywa, 4: druga warstwa grzywy, korona i krąg
+ const mane=!a?'':(a>=4?pair(ring([22,44,66,88,110],1.35,e1)):'')+pair(ring(a===1?[84,106]:a===2?[62,82,102,122]:[30,50,70,90,110,128],[0,.78,.95,1.1,1.05][a],e2))+(a===1?'':pair(ring(a===2?[72,92,112]:[40,60,80,100,119],[0,0,.62,.72,.72][a],e1))),sign=a?bit(110,86,0,[0,.44,.52,.58,.62][a],e1):'',tuft=a<2?'':pair(bit(94,150,196,.62,e1))+bit(110,153,180,.8,e1);
+ if(a>=3){const z=a>=4?1.18:1;wings='<g>'+[[-104,1.45],[-82,1.95],[-60,2.2],[-38,1.9]].map(([r,k],n)=>bit(74,160,r,k*z,n%2?e1:e2)).join('')+'</g>'+wings}
+ const badge=a?path('M76 150Q110 163 144 150L142 163Q110 177 78 163Z',a===1?'#e76a4e':a===2?'#7ce9ff':a===3?'#ffb941':'#ffffff')+o(110,166,8,8,'#ffde72',2):'';
+ const crown=a>=4?path('M87 54L77 25 97 37 110 14 123 37 143 25 133 54Z','#ffc943')+o(110,42,5,5,'#ff6587',1):'';
  const paint=k=>['#ad9476','#4bd9a7','#53aff3','#bd82ff','#ff6854','#ffcb43'][tier(kit[k])],gem=k=>['#7deaff','#ff763d','#cb9bff','#99ffec','#fff496'][kit[k]%5];
  const shine=k=>tier(kit[k])<4?'':'<animate attributeName="opacity" values=".65;1;.65" dur="1.8s" repeatCount="indefinite"/>';
  const w=i===4?1.09:bird?.91:i===8||i===11?1.16:dragon?1.04:1;
@@ -74,14 +92,13 @@ function art(i,x=0,skin=null,kit={}){
  const blade=kit[0]==null?'':'<g transform="translate(62 156) rotate(-32)">'+path('M-3 15V-20H3V15Z','#824c37',2)+path('M-7-17V-63L0-77 7-63V-17Z',paint(0),2)+path('M0-73L5-61 1-22Z','#fff9',0)+path('M-18-21L0-15 18-21 14-10H-14Z',gem(0),2)+'<g>'+shine(0)+path('M-2-29L0-63 2-29Z',gem(0),0)+'</g></g>';
  const buckler=kit[1]==null?'':'<g transform="translate(164 157) scale(.69)">'+gearArt(kit[1])+'</g>';
  const band=kit[5]==null?'':o(66,160,8,5,paint(5),1.6)+o(66,158,4,4,gem(5),1);
- return '<svg viewBox="0 0 220 213" aria-hidden="true" stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+o(110,196,74,9,'#06092280',0)+g('<!--ogon-->'+g(tail,'ztail')+'<!--/ogon-->'+pair(g(wings,'zwing'))+body+cuirass+pair(g(feet+shoes,'zfoot'))+g((i===1?'':pair(g(ears,'zear')))+crest+head+(i===1?pair(g(ears,'zear')):'')+'<!--twarz-->'+g(face+detail+g(eyes,'zeyes')+smile,'zface')+'<!--/twarz-->'+crown,'zhead')+'<!--przod-->'+chain+'<!--/przod--><!--tyl-->'+blade+pair(g(path('M66 144Q48 146 55 167Q67 178 79 160Z',i===4?dark:fur)+path('M58 157l6 -6M62 162l7 -7',cream,1),'zarm'))+band+buckler,'zbody')+pair(g(path('M24 64L28 76 39 80 28 83 24 94 21 83 10 80 21 76Z',a===3?'#fff':hi,1.6),'zstar'))+'</svg>';
+ return '<svg viewBox="0 0 220 213" aria-hidden="true" stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+o(110,196,74,9,'#06092280',0)+g('<!--ogon-->'+g(tail,'ztail')+'<!--/ogon-->'+pair(g(wings,'zwing'))+body+cuirass+pair(g(feet+shoes,'zfoot'))+g(mane+(i===1?'':pair(g(ears,'zear')))+crest+head+(i===1?pair(g(ears,'zear')):'')+'<!--twarz-->'+g(face+detail+sign+g(eyes,'zeyes')+smile,'zface')+'<!--/twarz-->'+crown,'zhead')+'<!--przod-->'+tuft+chain+'<!--/przod--><!--tyl-->'+blade+pair(g(path('M66 144Q48 146 55 167Q67 178 79 160Z',i===4?dark:fur)+path('M58 157l6 -6M62 162l7 -7',cream,1),'zarm'))+band+buckler,'zbody')+pair(g(path('M24 64L28 76 39 80 28 83 24 94 21 83 10 80 21 76Z',a>=3?'#fff':hi,1.6),'zstar'))+'</svg>';
 }
 
 
 const slots=['Miecz','Tarcza','Zbroja','Buty','Medalion','Pierścień'],icons=['⚔️','🛡️','🦺','🥾','📿','💍'],labels=['Atak','Obrona','Zdrowie','Szybkość','Szczęście','Krytyk'],tier=n=>Math.floor(n/30),slot=n=>Math.floor(n%30/5),val=n=>n==null?0:[1,6,13,26,46,76][tier(n)]+n%5*[1,1,3,4,7,11][tier(n)],item=n=>slots[slot(n)]+' '+['mgły','żaru','nocy','burzy','świtu'][n%5]+' · +'+val(n)+' '+labels[slot(n)],idx=id=>species.findIndex(a=>a[0]===id);
 // ile XP trzeba łącznie na poziom i postęp w bieżącym poziomie (te same progi liczy baza: pet_lvl)
 const xpAt=l=>50*(l-1)+5*l*(l-1),lvProg=x=>{const l=level(x),a=xpAt(l),need=50+10*l;return l>=100?{max:true,pct:100}:{have:x-a,need,pct:100*(x-a)/need}};
-const forms=['Maluch','Dorosły','Rozwinięty','Elitarny','Przebudzony','Ostateczna forma'],phase=x=>Math.floor(level(x)/20);
 const forgeCache=new Map();
 function gearArt(n){
  if(forgeCache.has(n))return forgeCache.get(n);
@@ -127,9 +144,8 @@ function gearIcon(id,size=84){
 }
 function metal(n){return '<g transform="scale('+[.8,.66,.72,.69,.34,.32][slot(n)]+')">'+gearArt(n)+'</g>'}
 function dressed(i,x=0,g={}){
- g=g||{};const l=phase(x),c=inks[rank(i)],s=.79+.042*l;
- const wing='<path d="M85 148Q12 136 6 46L42 81 30 47 86 103Z" fill="'+c+'" opacity=".8"/>';
- return art(i,x,null,g).replace(/(<svg[^>]*>)/,'$1<g transform="translate(110 198) scale('+s+') translate(-110 -198)">'+(l>=3?wing+'<g transform="translate(220 0) scale(-1 1)">'+wing+'</g>':'')+(l>=4?'<circle class="orbit" cx="110" cy="106" r="98" stroke="'+c+'" stroke-dasharray="9 12" fill="none"/>':'')).replace('</svg>',(l===5?'<path fill="gold" d="M71 38L58 5 88 23 110 0 132 23 162 5 149 38Z"/>':'')+'</g></svg>')
+ const a=evo(x),c=EVS[species[i][0]][1],s=[.78,.84,.89,.93,.95][a];
+ return art(i,x,null,g||{}).replace(/(<svg[^>]*>)/,'$1<g transform="translate(110 198) scale('+s+') translate(-110 -198)">'+(a>=4?'<circle class="orbit" cx="110" cy="106" r="98" stroke="'+c+'" stroke-dasharray="9 12" fill="none"/>':'')).replace('</svg>','</g></svg>')
 }
 function stats(x,g={},forge={}){
  const M=setOf(g).mult,v=slots.map((_,k)=>Math.round((val(g[k])+(forge?.[g[k]]||0))*M)),l=level(x);
@@ -160,6 +176,22 @@ let smithItem=null,smithMessage='',reopenSmith=false;
 const SERIES=['mgły','żaru','nocy','burzy','świtu'],setOf=g=>{const c=[0,0,0,0,0];for(const n of Object.values(g||{}))if(n!=null&&n>=0)c[n%5]++;const m=Math.max(...c);return {s:c.indexOf(m),n:m,mult:m>=6?1.3:m>=5?1.2:m>=3?1.1:1}};
 const bonus=n=>home.game?.forge?.[n]||0,value=n=>val(n)+bonus(n),label=n=>item(n).replace('+'+val(n)+' ','+'+value(n)+' ')+(bonus(n)?' [+'+bonus(n)+']':'');
 let user=null,home={pets:{},total:0},selected=0,busy=false,ready=false,filter='all';
+function duelBox(cls){const d=el('dialog','','talk10 '+cls);d.addEventListener('close',()=>d.remove());d.addEventListener('keydown',e=>e.stopPropagation());root.append(d);return d}
+// ewolucja: stary wygląd rozbłyska i zmienia się w nowy
+function evolveShow(i,from,to,gear,name){
+ const d=duelBox('evolve24'),old=el('div','','ev24 old'),fresh=el('div','','ev24 new'),n=evo(to),stage=el('div','','evs24');stage.style.setProperty('--beam',EVS[species[i][0]][1]);
+ old.innerHTML=dressed(i,from,gear);fresh.innerHTML=dressed(i,to,gear);stage.append(old,fresh);
+ d.append(el('small','Ewolucja'),el('h3',name+' to teraz '+forms[n]),stage,el('p',n<4?'Następna ewolucja na poziomie '+EVO[n+1]+'.':'To ostatnia ewolucja. Wyżej już tylko siła.'),btn('Super!',()=>d.close(),'primary'));
+ d.showModal();sfx('win')
+}
+// pokazuje ewolucję raz, gdy aktywny pupil przekroczy próg; czeka na koniec walki i zamknięcie okien
+const evoSeen=new Map();
+function evoCheck(){
+ const id=home.active,p=home.pets[id];if(!user||!p)return false;
+ const now=evo(p.xp),was=evoSeen.get(id);evoSeen.set(id,now);if(was==null||now<=was)return false;
+ let tries=0;const wait=setInterval(()=>{if(home.active!==id||++tries>240){clearInterval(wait);return}if(document.hidden||document.querySelector('dialog[open],.beat')||!root.querySelector('.screen9'))return;clearInterval(wait);evolveShow(idx(id),xpAt(EVO[was]),home.pets[id].xp,home.game?.gear,p.name)},700);
+ return true
+}
 const threshold=i=>i<3?300*[0,1,2].filter(j=>home.pets[species[j][0]]).length:petXp[order.indexOf(i)],bossOf=i=>petBoss(order.indexOf(i)),bossDone=i=>bossOf(i)<0||!!home.game?.boss?.[bossOf(i)];
 const canAdopt=i=>!home.pets[species[i][0]]&&(home.active?home.total>=threshold(i)&&bossDone(i):i<3);
 function el(tag,txt='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
@@ -222,8 +254,10 @@ function renderCollection(){
  info.append(el('small',ranks[rank(i)]+' / '+title+(active?' · Aktywny':'')),el('h2',pet?.name||title),el('p',story));
  if(pet){
   const prog=el('progress');const P=lvProg(x);prog.max=100;prog.value=P.pct;prog.setAttribute('aria-label','Postęp poziomu');
-  info.append(el('strong','Poziom '+l+' · '+(P.max?'Pełna ewolucja':P.have+' / '+P.need+' XP')),prog,el('p',forms[phase(x)]+' · '+x+' XP'));
+  info.append(el('strong','Poziom '+l+' · '+(P.max?'Najwyższy poziom':P.have+' / '+P.need+' XP')),prog,el('p',forms[evo(x)]+' · '+x+' XP'));
  }
+ {const at=evo(x),box=el('div','','evo24'),line=el('ol');box.append(el('small',at>=4?'To już ostatnia ewolucja':pet?'Następna ewolucja na poziomie '+EVO[at+1]:'Tak będzie rósł'));
+ EVO.forEach((t,n)=>{const li=el('li','',(pet&&n<=at?'has':'')+(pet&&n===at?' now':'')),pic=el('span');pic.innerHTML=dressed(i,xpAt(t));li.append(pic,el('b',forms[n]),el('small','poz. '+t));line.append(li)});box.append(line);info.append(box)}
  const row=el('div','','zrow');
  function form(rename){
   const f=el('form','','zrow'),input=el('input');input.placeholder='Imię pupila';input.value=pet?.name||suggest;input.minLength=2;input.maxLength=18;input.required=true;input.setAttribute('aria-label','Imię pupila');
@@ -1554,7 +1588,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const info=el('div','','hudinfo14'),health=el('div','','meter9'),mana=el('div','','meter9 blue9'),xpb=el('div','','xp14'),hName=el('strong'),hSub=el('small','','hsub14');
  const adoptable=()=>order.filter(canAdopt).length;let lastPets=adoptable();
  let lastLv=level(home.pets[home.active]?.xp||0);
- hudRefresh=()=>{const p=home.pets[home.active];if(p&&!guest){const L2=level(p.xp);if(L2>lastLv){sfx('level');pop(me,'Awans! Poz. '+L2,'#ffe370','crit14')}lastLv=L2;const n=adoptable();if(n>lastPets){sfx('win');pop(me,'Nowy pupil czeka!','#7af2dc','crit14');setTimeout(()=>{if(!dead)log.textContent='Możesz przygarnąć nowego pupila. Zajrzyj do zakładki Pupil.'},1800)}lastPets=n}if(guest||!p){hName.textContent='Trening · bez pupila';hSub.textContent='Trening • bez nagród';xpb.style.setProperty('--pct','0%');return}
+ hudRefresh=()=>{const p=home.pets[home.active];if(p&&!guest){const L2=level(p.xp);if(L2>lastLv){sfx('level');pop(me,'Awans! Poz. '+L2,'#ffe370','crit14')}lastLv=L2;if(evoCheck()){const look=dressed(idx(home.active),p.xp,home.game?.gear);icon.innerHTML=look;reskin(me,look)}const n=adoptable();if(n>lastPets){sfx('win');pop(me,'Nowy pupil czeka!','#7af2dc','crit14');setTimeout(()=>{if(!dead)log.textContent='Możesz przygarnąć nowego pupila. Zajrzyj do zakładki Pupil.'},1800)}lastPets=n}if(guest||!p){hName.textContent='Trening · bez pupila';hSub.textContent='Trening • bez nagród';xpb.style.setProperty('--pct','0%');return}
  const L=level(p.xp),P=lvProg(p.xp);hName.textContent=p.name+' · Poz. '+L;hSub.innerHTML='';hSub.append(el('span',(L===100?'MAX':P.have+' / '+P.need+' XP')),el('b',home.balance+' ZC','zc14'));xpb.style.setProperty('--pct',P.pct+'%')};
  gearSync=()=>{if(dead||guest)return false;gear=home.game?.gear||{};pet=home.pets[home.active];lv=level(pet?.xp||0);power=petPower();SM=setOf(gear).mult;[atk,def,life,speed,luck,crit]=slots.map((_,i)=>Math.round(value(gear[i])*SM));max=110+life*2+lv*3;mpMax=100+Math.floor(luck/2);
  v.hp=Math.min(max,v.hp);v.mp=Math.min(mpMax,v.mp);const look=dressed(idx(home.active||'cat'),pet?.xp||0,gear);icon.innerHTML=look;reskin(me,look);hudRefresh();misPaint();paint();track();const pw=$('adventure').querySelector('.power14');if(pw)pw.textContent=power+' mocy';return true};

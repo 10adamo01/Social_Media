@@ -436,3 +436,20 @@ body.reading9 #zoo .fold9{display:flex!important;align-items:center;justify-cont
 #zoo .elite19 .nest18 b{background:#2b2208e6;border-color:#fff17677;color:#fff6b8}
 @media(prefers-reduced-motion:reduce){#zoo .dmg19{animation-duration:.01s;animation-delay:.7s;animation-fill-mode:both}#zoo .vs19 i{transition:none}}
 @media(max-height:520px) and (orientation:landscape){#zoo .vs19{margin:0}#zoo .vs19>div{grid-template-columns:auto auto 1fr;align-items:center}#zoo .vs19 i{grid-column:auto;height:9px}#zoo .beat.end19{display:block}#zoo .beat.end19 .wild{max-height:38vh;margin:0 0 6px}#zoo .boss19>span{display:none}#zoo .talk10 .boss19{padding:6px 10px;margin:4px 0}#zoo:has(.beat) #petTabs{display:none}}
+
+/* PC: misja pod panelem postaci, przyciski na środku u góry. Poniżej 1020 px rząd przycisków nie mieści się między panelami, więc zostaje pod postacią */
+@media(min-width:1020px) and (min-height:521px){
+ #zoo .quest9{left:16px;top:136px;transform:none;width:288px;min-width:0;max-width:none;max-height:calc(100dvh - 264px);overflow:auto;text-align:left}
+ #zoo .quest9 .radar{justify-content:flex-start}
+ body:has(.screen9):not(.reading9) #zoo .screen9>:is(.fold9,.fs9,.home9,.mute14,.emo14,.help14){top:16px;justify-content:center;white-space:nowrap}
+ body:has(.screen9):not(.reading9) #zoo .screen9>.fold9{left:calc(50% - 196px);width:92px;padding:0}
+ #zoo .screen9>.fs9{left:calc(50% - 96px)}
+ #zoo .screen9>.home9{left:calc(50% - 48px);width:100px;padding:0}
+ #zoo .screen9>.mute14{left:calc(50% + 60px)}
+ #zoo .screen9>.emo14{left:calc(50% + 108px)}
+ #zoo .screen9>.help14{left:calc(50% + 156px)}
+ #zoo .emobox14{top:64px;left:50%;transform:translateX(-50%)}
+ #zoo .screen9{--qb:68px!important}#zoo .target9{top:68px;bottom:auto}
+}
+/* niskie okno: przy bossie rajdu jego panel potrzebuje miejsca pod misją */
+@media(min-width:1020px) and (min-height:521px) and (max-height:700px){#zoo .screen9:has(.raid14:not([hidden])) .quest9 .track18{display:none}}

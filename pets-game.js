@@ -1176,10 +1176,10 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  else if(!CALM&&SWAY[o.name]){im.setRotation(SWAY[o.name]*(Math.sin(now/1500+o.x*.011+o.y*.007)+.4*Math.sin(now/610+o.x*.05)));spin=true}
  if(o.tall){let want=my<o.z&&o.y-my-20<o.h*.98&&Math.abs(mx-o.x)<o.w*.42?.42:1;if(want===1)for(const [sx,sy] of low3)if(sy<o.z&&o.y-sy-20<o.h*.92&&Math.abs(sx-o.x)<o.w*.4){want='house work stall mark'.includes(o.name)?.8:.55;break}if(im.alpha!==want){const a=im.alpha+(want-im.alpha)*Math.min(1,delta/110);im.setAlpha(Math.abs(a-want)<.02?want:a);busy=true}}}
  return busy?2:spin?1:0}
- // ---- żywa mapa: płynąca woda, dym z kominów, świetliki; wszystko liczone z zegara, bez pamięci stanu ----
+ // ---- żywa mapa: płynąca woda, dym z kominów, świetliki i błysk sprzętu; wszystko liczone z zegara, bez pamięci stanu ----
  const SWAY={oak:.013,fruit:.013,birch:.02,pine:.011,palm:.028,bush:.026,dead:.008,shroom:.01};
  const wet3=D3?cells.flatMap((c,p)=>c==='r'||c==='w'?[p]:[]):[],smoke3=!D3||cave?[]:D3.objs.flatMap(o=>(o.name==='work'?[[51,-140]]:o.name==='mark'&&k===4?[[2,-114,1.7]]:o.name!=='house'?[]:k===0?[[44,-138]]:k===3?[[43,-135]]:k===4?[[[37,-138],[-41,-112]],[[-39,-126]],[[41,-122]]][o.v]:[]).map(([x,y,z=1])=>({x:o.x+x,y:o.y+y,z,d:o.z+.6})));
- const LIVE={};
+ const GEAR3=[[-23,-34],[23,-28],[0,-24],[8,-7],[0,-38],[-16,-16]],LIVE={};
  const hash3=n=>{const q=Math.sin(n*127.1+31.7)*43758.5453;return q-Math.floor(q)};
  function livePool(kind){if(!LIVE[kind]){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
  if(kind==='wave'){g.strokeStyle='#fff';g.lineCap='round';g.lineWidth=5;g.beginPath();g.moveTo(6,26);g.quadraticCurveTo(20,17,32,26);g.quadraticCurveTo(44,35,58,26);g.stroke();g.lineWidth=3.5;g.beginPath();g.moveTo(20,43);g.quadraticCurveTo(29,37,38,43);g.stroke()}
@@ -1192,6 +1192,9 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  for(const p of wet3){const x=X(p)*size,y=Y(p)*size;if(x<l-size||x>r||y<t-size||y>b)continue;const h=hash3(p),u=(now/(2600+h*1500)+h)%1,flow=cells[p]==='r';livePic('wave',x+27+(hash3(p+.5)-.5)*20+(flow?0:(u-.5)*16),y+(flow?u*58:14+h*26),19+h*9,Math.sin(u*Math.PI)*.62,tint,-1e6+2)}
  for(const [n,s] of smoke3.entries())if(s.x>l-60&&s.x<r+60&&s.y>t-20&&s.y<b+120)for(let j=0;j<5;j++){const u=(now/4200+j/5+hash3(n))%1;livePic('puff',s.x+u*u*26+Math.sin(u*6+j)*4,s.y-u*66*s.z,(13+u*30)*s.z,.85*(1-u)*Math.min(1,u*7),k===4?0x8f8088:0xe9e6e6,s.d)}
  if(!cave&&(k===1||NIGHT.on))for(let i=0;i<(NIGHT.on?22:14);i++){const w=VW0+120,h=VH0+120,x=l-60+(((hash3(i)*w-l)%w)+w)%w+Math.sin(now/1900+i*2)*22,y=t-60+(((hash3(i+.3)*h-t)%h)+h)%h+Math.sin(now/1400+i*3)*16,a=.5+.5*Math.sin(now/(620+hash3(i+.7)*500)+i);livePic('glow',x,y,NIGHT.on?34:38,.15+.85*a*a,k===1?[0x9dffe0,0xfff08a][i%2]:0xffef7a,FXD-9)}
+ if(meEnt?.img?.visible&&meEnt.placed){const x=meEnt.rx-meEnt.dx+27,y=meEnt.ry-meEnt.dy+47,own=Object.entries(gear).filter(([i,n])=>n!=null&&tier(n)>=3&&GEAR3[i]),top=own.reduce((m,[,n])=>Math.max(m,tier(n)),0),ink=n=>parseInt(inks[tier(n)].slice(1),16);
+ if(top>=4)livePic('glow',x,y-30,116,.34+.12*Math.sin(now/480),parseInt(inks[top].slice(1),16),meEnt.img.depth-.02);
+ for(const [i,n] of own){const u=(now/2700+i*.37)%1;if(u<.3){const v=Math.sin(u/.3*Math.PI);livePic('star',x+GEAR3[i][0],y+GEAR3[i][1],12+v*24,v,ink(n),meEnt.img.depth+.02,u*2.4);livePic('star',x+GEAR3[i][0],y+GEAR3[i][1],5+v*10,v,0xffffff,meEnt.img.depth+.03,u*2.4)}}}
  let any=false;for(const q of Object.values(LIVE)){any=any||q.n>0;for(let i=q.n;i<q.list.length;i++)q.list[i].setVisible(false)}return any}
  // ---- klatka: płynny ruch postaci + kamera przyklejona do pupila ----
  let meEnt=null;

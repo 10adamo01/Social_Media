@@ -1519,7 +1519,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,rank17=0,bait17=false,cache17
  const unit=[3,4,3,3,15,14,15,16,18,21,24][n],batch=Math.min(q(n),10);
  const actions=node('bar17',button('Sprzedaj 1 • '+unit+' ZC',()=>call('sell',n),!q(n)));
  if(batch>1)actions.append(button('Sprzedaj '+batch+' • '+batch*unit+' ZC',()=>{if(confirm('Sprzedać '+items17[n]+' ×'+batch+' za '+batch*unit+' ZC?'))call('sell',n,String(batch))}));
- row('Kupiec • '+items17[n],'Masz '+q(n)+' szt. • '+unit+' ZC za szt. • dziś u kupca '+(state().sold?.d===cache17.day?state().sold.n:0)+' / 500 ZC',actions);
+ row('Kupiec • '+items17[n],'Masz '+q(n)+' szt. • '+unit+' ZC za szt. • dziś u kupca '+(state().sold&&state().sold.d===cache17.day?state().sold.n:0)+' / 500 ZC',actions);
  row('Twoja oferta','Po wystawieniu przedmiot czeka na kupca.',node('bar17',price,button('Wystaw',()=>{if(price.value&&price.reportValidity()&&confirm('Wystawić '+items17[n]+' za '+price.value+' ZC?'))call('list',n,price.value)},!q(n))));
  const list=(cache17.offers||[]).filter(o=>o.kind===n);for(const o of list)row(items17[n]+' • '+o.price+' ZC',o.mine?'Twoja oferta':'1 sztuka',button(o.mine?'Wycofaj':'Kup',()=>{if(o.mine||confirm('Kupić '+items17[n]+' za '+o.price+' ZC?'))call(o.mine?'cancel':'buy',n,o.id)}));
  main.append(btn('Odśwież oferty',()=>jump(4)))

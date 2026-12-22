@@ -990,7 +990,7 @@ const TOWNS=[
  {npc:[[-4,-2],[-4,3],[4,-2]],work:[5,6,3,6],stall:[5,2,3,2],mark:[0,7],ring:[-6,8],core:[0,1.5,3.6,6],lamps:[[-2,-3],[2,-3],[-2,2],[2,2]]},
  {npc:[[-6,3],[-3,7],[3,7]],work:[6,2,4,2],stall:[-5,-2,-3,-2],mark:[4,-2],ring:[0,12],core:[0,2,5.4,5],lamps:[[-2,-2],[2,-1],[-4,4],[4,4]]},
  {npc:[[-6,-1],[4,-2],[-4,5]],work:[7,3,5,3],stall:[2,4,0,5],mark:[-1,-2],ring:[5,9],core:[0,1,5.6,3.4],lamps:[[-4,2],[1,-2],[4,2],[-1,3]]}];
-let workOpen=()=>{};function explore(story,a,k,gear,power,guest){
+const seenBook=new Map();let workOpen=()=>{};function explore(story,a,k,gear,power,guest){
  endBattle();
  const view=el('div','','wildmap'),land=el('div','','terrain'),bar=el('div','','radar'),action=btn('Szukaj bossa',()=>{},'primary'),log=el('div','','log'),hp=el('progress');
  const cave=underworld===k;
@@ -1618,36 +1618,48 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  const legend=el('div','','legend14');[['#fff','Ty'],['#94fff5','Postacie'],['#bc9fff',cave?'Schody':'Grota'],['#ffcf41','Boss'],['#ff815e','Potwory'],['#ff5a3c','Gniazda'],['#fff176',cave?'Cel misji':'Misje'],['#ffa94d','Skrzynie'],['#ff4d8d','Rajd']].forEach(([c,t])=>{const i=el('span',t);i.style.setProperty('--c',c);legend.append(i)});
  compass.append(mini,el('b',region),legend);
  const smallMQ=matchMedia('(max-width:760px),(max-height:520px) and (orientation:landscape)'),small=()=>smallMQ.matches;
+ // nazwa znacznika: myszą po najechaniu, palcem po dotknięciu na dużej mapie; drugie dotknięcie prowadzi na miejsce
+ const dots24=[],name24=el('span','','name24');name24.hidden=true;let held24=null;
+ const over24=e=>{const r=mini.getBoundingClientRect(),q=mini.width/r.width,x=(e.clientX-r.left)*q,y=(e.clientY-r.top)*q,pad=(e.pointerType==='touch'||touch24?16:5)*q;let best=null,d=1e9;for(const o of dots24){const v=Math.hypot(o.x-x,o.y-y);if(v<=o.r+pad&&v<d){d=v;best=o}}return best};
+ let touch24=false;const show24=o=>{held24=o&&o.name+o.p;if(!o){name24.hidden=true;return}name24.textContent=o.name;name24.hidden=false;const r=mini.clientWidth/mini.width,w=name24.offsetWidth/2,max=compass.clientWidth-4;name24.style.left=Math.max(w+4,Math.min(max-w,mini.offsetLeft+o.x*r))+'px';const top=mini.offsetTop+(o.y-o.r)*r-6;name24.classList.toggle('low',top<30);name24.style.top=(top<30?mini.offsetTop+(o.y+o.r)*r+6:top)+'px'};
+ mini.addEventListener('pointerdown',e=>{touch24=e.pointerType==='touch'});
+ mini.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')show24(over24(e))});mini.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')show24(null)});
  mini.onclick=e=>{if(small()&&!BIG()){bigMap(true);return}
+ if(touch24){const o=over24(e);if(o&&held24!==o.name+o.p){show24(o);return}}show24(null);
  const r=mini.getBoundingClientRect(),x=Math.floor(MV.x+(e.clientX-r.left)/r.width*MV.w),y=Math.floor(MV.y+(e.clientY-r.top)/r.height*MV.h),p=id(x,y);
  if(x>=0&&y>=0&&x<N&&y<H&&seen.has(p)&&!blocked.has(p)&&!fighting){arrival=null;route(p)}
  if(BIG())bigMap(false)};
- const bigMap=on=>{compass.classList.toggle('big',on);zoomB.textContent=on?'✕':'⤢';zoomB.title=on?'Zamknij mapę':'Pokaż całą mapę';zoomB.setAttribute('aria-label',zoomB.title);map(true)};const zoomB=btn('⤢',()=>bigMap(!BIG()),'zoom20');zoomB.title='Pokaż całą mapę';zoomB.setAttribute('aria-label',zoomB.title);compass.append(zoomB);
- mini.title='Kliknij miejsce na mapie, aby tam pójść';
+ const bigMap=on=>{show24(null);compass.classList.toggle('big',on);zoomB.textContent=on?'✕':'⤢';zoomB.title=on?'Zamknij mapę':'Pokaż całą mapę';zoomB.setAttribute('aria-label',zoomB.title);map(true)};const zoomB=btn('⤢',()=>bigMap(!BIG()),'zoom20');zoomB.title='Pokaż całą mapę';zoomB.setAttribute('aria-label',zoomB.title);compass.append(zoomB);
+ compass.append(name24);mini.setAttribute('aria-label','Mapa. Kliknij odkryte miejsce, aby tam pójść');
  const ctx=mini.getContext('2d'),seen=new Set();
+ // odkryte pola, po jednym bicie na pole. Świat pamięta je na stałe, grota do odświeżenia strony, bo codziennie układa się inaczej
+ const seenId=cave?saveKey:'zpmapa.'+(user?.id||'demo')+'.'+k;let seenT=0;
+ const seenSave=()=>{clearTimeout(seenT);seenT=0;const B=new Uint8Array(Math.ceil(N*H/8));for(const p of seen)B[p>>3]|=1<<(p&7);let t='';for(const b of B)t+=String.fromCharCode(b);const v=N+'x'+H+':'+btoa(t);seenBook.set(seenId,v);if(!cave)try{localStorage.setItem(seenId,v)}catch{}};
+ const seenLoad=()=>{let v=seenBook.get(seenId);if(!cave)try{v??=localStorage.getItem(seenId)}catch{}const [d,b]=String(v||'').split(':');if(d!==N+'x'+H||!b)return;try{const t=atob(b);for(let p=0;p<N*H;p++)if(t.charCodeAt(p>>3)>>(p&7)&1){seen.add(p);fogC.clearRect(X(p),Y(p),1,1)}}catch{}};
  let mapAt=0,mapPos=-1;
  function map(force){const t=Date.now();if(!force&&pos===mapPos&&t<mapAt)return;mapAt=t+250;mapPos=pos;
 const big=BIG(),span=cave?N:big?N:30,w=span,h=cave?H:span,px=big?Math.min(16,Math.floor(976/N)):Math.floor(432/span),W2=w*px,H2=h*px;
  if(mini.width!==W2||mini.height!==H2){mini.width=W2;mini.height=H2}
  const fx=meEnt?ux/size:X(pos)+.5,fy=meEnt?uy/size:Y(pos)+.5;MV.w=w;MV.h=h;MV.x=Math.max(0,Math.min(N-w,fx-w/2));MV.y=Math.max(0,Math.min(H-h,fy-h/2));
- const R0=cave?7:9;for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=X(pos)+a,y=Y(pos)+b;if(Math.abs(a)+Math.abs(b)>R0||x<0||y<0||x>=N||y>=H)continue;const p=id(x,y);if(!seen.has(p)){seen.add(p);fogC.clearRect(x,y,1,1)}}
+ const R0=cave?7:9;for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=X(pos)+a,y=Y(pos)+b;if(Math.abs(a)+Math.abs(b)>R0||x<0||y<0||x>=N||y>=H)continue;const p=id(x,y);if(!seen.has(p)){seen.add(p);fogC.clearRect(x,y,1,1);seenT||=setTimeout(seenSave,1200)}}
  const at=(x,y)=>[(x-MV.x)*px,(y-MV.y)*px];
  const [ox,oy]=at(0,0),base=MV.img||terrain();ctx.imageSmoothingEnabled=true;ctx.fillStyle='#0a1a24';ctx.fillRect(0,0,W2,H2);ctx.drawImage(base,ox,oy,N*px,H*px);ctx.drawImage(fog,ox,oy,N*px,H*px);
  // kadr widoczny na ekranie
  if(!cave&&PH.cur){const [a,b]=at(-PH.cur[0]/size,-PH.cur[1]/size);ctx.strokeStyle='#ffffff66';ctx.lineWidth=2;ctx.strokeRect(a,b,VW0/size*px,VH0/size*px)}
  // znaczniki; ważne cele spoza kadru trzymają się krawędzi
  const tiny=small()&&!big,u=W2/(mini.clientWidth||204)*(big?.62:tiny?.42:.56);
- function mark(p,c,r,icon,keep){let [x,y]=at(X(p)+.5,Y(p)+.5);const m=r*u+3,out=x<0||y<0||x>W2||y>H2;if(out&&!keep)return;x=Math.max(m,Math.min(W2-m,x));y=Math.max(m,Math.min(H2-m,y));if(out)ctx.globalAlpha=.85;
- ctx.beginPath();ctx.arc(x,y,r*u,0,7);ctx.fillStyle=icon?'#0b1a2d':c;ctx.fill();ctx.lineWidth=(icon?3.5:2)*u;ctx.strokeStyle=icon?c:'#0b1a2dcc';ctx.stroke();
+ dots24.length=0;
+ function mark(p,c,r,icon,keep,name){let [x,y]=at(X(p)+.5,Y(p)+.5);const m=r*u+3,out=x<0||y<0||x>W2||y>H2;if(out&&!keep)return;x=Math.max(m,Math.min(W2-m,x));y=Math.max(m,Math.min(H2-m,y));if(out)ctx.globalAlpha=.85;
+ ctx.beginPath();ctx.arc(x,y,r*u,0,7);ctx.fillStyle=icon?'#0b1a2d':c;ctx.fill();ctx.lineWidth=(icon?3.5:2)*u;ctx.strokeStyle=icon?c:'#0b1a2dcc';ctx.stroke();if(name)dots24.push({x,y,r:r*u,p,name});
  if(icon){ctx.fillStyle=c;ctx.font='800 '+Math.round(r*1.25*u)+'px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(icon,x,y+u)}ctx.globalAlpha=1}
- for(const m of mobs)if(!m.node.hidden&&(m.nest||m.elite?seen.has(m.p)&&(m.seen||=dist(pos,m.p)<=R0):dist(pos,m.p)<=R0))m.nest?mark(m.p,'#ff5a3c',13,'✹'):m.elite?mark(m.p,'#fff176',14,'!',true):mark(m.p,'#ff815e',6);
+ for(const m of mobs)if(!m.node.hidden&&(m.nest||m.elite?seen.has(m.p)&&(m.seen||=dist(pos,m.p)<=R0):dist(pos,m.p)<=R0))m.nest?mark(m.p,'#ff5a3c',13,'✹',false,foeName(m)):m.elite?mark(m.p,'#fff176',14,'!',true,foeName(m)):mark(m.p,'#ff815e',6,'',false,foeName(m));
  const jobs=['🎣','⛏','🪓','🌿','⚒','⚖'];
- for(const s of places){const n=s.type==='npc'&&npcMark(s.n);n?mark(s.p,'#fff176',15,'!',true):tiny&&s.type!=='gate'&&s.type!=='exit'&&s.type!=='down'&&s.type!=='up'?0:s.type==='npc'?mark(s.p,'#94fff5',11,'☻'):s.type==='work'?mark(s.p,'#ffe4a3',12,jobs[s.skill]):['gate','exit','down','up'].includes(s.type)?mark(s.p,'#cfb4ff',13,{gate:'∩',exit:'∩',down:'↓',up:'↑'}[s.type],true):s.type==='fire'?mark(s.p,'#ffa94d',12,'♨'):s.type==='relic'?mark(s.p,'#94fff5',12,'◆'):mark(s.p,'#94fff5',11,{smith:'⚔',guide:'✦',inn:'☕'}[s.type]||'•')}
- traces.forEach(o=>o.seen&&mark(o.p,'#fff176',14,'?',true));if(hint24){const [a,b]=at(hint24.x+.5,hint24.y+.5),R=hint24.r*px;if(a<-R||b<-R||a>W2+R||b>H2+R)mark(id(hint24.x,hint24.y),'#fff176',15,'➤',true);else{ctx.beginPath();ctx.arc(a,b,R,0,7);ctx.fillStyle='#fff17633';ctx.fill();ctx.setLineDash([8*u,6*u]);ctx.lineWidth=3*u;ctx.strokeStyle='#fff176';ctx.stroke();ctx.setLineDash([])}}chests.forEach(c=>{if(!c.done&&seen.has(c.p))mark(c.p,'#ffa94d',11,'▣')});if(raid.node&&!raid.st?.killed)mark(raid.p,'#ff6fa4',15,'♛',true);if(gold.node)mark(gold.p,'#ffe14d',13,'★',true);if(!boss.hidden||(!cave&&revealed.has(key)))mark(den,'#ffcf41',16,'☠',true);
+ for(const s of places){const n=s.type==='npc'&&npcMark(s.n);if(!n&&!seen.has(s.p))continue;n?mark(s.p,'#fff176',15,'!',true,s.name):tiny&&s.type!=='gate'&&s.type!=='exit'&&s.type!=='down'&&s.type!=='up'?0:s.type==='npc'?mark(s.p,'#94fff5',11,'☻',false,s.name):s.type==='work'?mark(s.p,'#ffe4a3',12,jobs[s.skill],false,s.name):['gate','exit','down','up'].includes(s.type)?mark(s.p,'#cfb4ff',13,{gate:'∩',exit:'∩',down:'↓',up:'↑'}[s.type],true,s.name):s.type==='fire'?mark(s.p,'#ffa94d',12,'♨',false,s.name):s.type==='relic'?mark(s.p,'#94fff5',12,'◆',false,s.name):mark(s.p,'#94fff5',11,{smith:'⚔',guide:'✦',inn:'☕'}[s.type]||'•',false,s.name)}
+ traces.forEach(o=>o.seen&&mark(o.p,'#fff176',14,'?',true,'Ślad'));if(hint24){const [a,b]=at(hint24.x+.5,hint24.y+.5),R=hint24.r*px;if(a<-R||b<-R||a>W2+R||b>H2+R)mark(id(hint24.x,hint24.y),'#fff176',15,'➤',true,'Tędy do celu misji');else{ctx.beginPath();ctx.arc(a,b,R,0,7);ctx.fillStyle='#fff17633';ctx.fill();ctx.setLineDash([8*u,6*u]);ctx.lineWidth=3*u;ctx.strokeStyle='#fff176';ctx.stroke();ctx.setLineDash([])}}chests.forEach(c=>{if(!c.done&&seen.has(c.p))mark(c.p,'#ffa94d',11,'▣',false,chestNames[c.t])});if(raid.node&&!raid.st?.killed&&seen.has(raid.p))mark(raid.p,'#ff6fa4',15,'♛',true,'Rajd: '+(raid.st?.name||'boss'));if(gold.node)mark(gold.p,'#ffe14d',13,'★',true,'Złoty potwór');if(!boss.hidden||(!cave&&revealed.has(key)))(seen.has(den)||revealed.has(key))&&mark(den,'#ffcf41',16,'☠',true,'Boss: '+bosses[k]);
  const [mx,my]=at(fx,fy);ctx.fillStyle='#7af2dc55';ctx.beginPath();ctx.arc(mx,my,15*u,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.strokeStyle='#0b1a2d';ctx.lineWidth=3*u;ctx.beginPath();ctx.arc(mx,my,8*u,0,7);ctx.fill();ctx.stroke()
  }
  // podkład minimapy: od razu proste barwy terenu, a po chwili malowana miniatura
- const MV={x:0,y:0,w:N,h:H,img:null},fog=el('canvas');fog.width=N;fog.height=H;const fogC=fog.getContext('2d');fogC.fillStyle='#06121e90';fogC.fillRect(0,0,N,H);
+ const MV={x:0,y:0,w:N,h:H,img:null},fog=el('canvas');fog.width=N;fog.height=H;const fogC=fog.getContext('2d');fogC.fillStyle='#0a1a24';fogC.fillRect(0,0,N,H);seenLoad();
  let flat=null;function terrain(){if(flat)return flat;flat=el('canvas');flat.width=N;flat.height=H;const c=flat.getContext('2d'),ink={g:ground,l:road,p:road,H:roof,h:shadow,r:water,w:water,b:'#bf8852',t:crown,s:'#8d8a96',x:ore,c:'#b9b4c0',e:shadow};for(let p=0;p<N*H;p++){c.fillStyle=ink[cells[p]]||ground;c.fillRect(X(p),Y(p),1,1)}return flat}
  if(D3)setTimeout(()=>{if(!dead)D3.mini(N*16,H*16).then(c=>{if(!dead){MV.img=c;map(true)}}).catch(()=>{})},900);
  let tap=0,direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,keys=new Map(),pending=false,ambushAt=0;
@@ -2324,7 +2336,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  shareTimer=setInterval(share,60);
  }catch(e){town=null}}
  tick();camera();const loop=setInterval(tick,65);if(ready&&!home.active&&!cave)setTimeout(()=>starter(false),450);
- endBattle=()=>{dead=true;D3?.stop();gearSync=()=>false;try{sprObs?.disconnect()}catch{}if(PH.game){clearTimeout(PH.nap);try{PH.game.destroy(true);PH.game.loop.wake()}catch{}PH.game=null}closeGuide();stop16();workOpen=()=>{};clearInterval(shareTimer);clearInterval(stepTimer);if(town){try{sb.removeChannel(town)}catch{}town=null}document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
+ endBattle=()=>{dead=true;if(seenT)seenSave();D3?.stop();gearSync=()=>false;try{sprObs?.disconnect()}catch{}if(PH.game){clearTimeout(PH.nap);try{PH.game.destroy(true);PH.game.loop.wake()}catch{}PH.game=null}closeGuide();stop16();workOpen=()=>{};clearInterval(shareTimer);clearInterval(stepTimer);if(town){try{sb.removeChannel(town)}catch{}town=null}document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
 }
 // odświeża postać, statystyki i plecak na działającej mapie; zwraca false, gdy mapy nie ma
 let gearSync=()=>false;

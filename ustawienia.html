@@ -508,6 +508,12 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 <div id="rs-list" class="rs-list">Ładowanie…</div>
                 <p id="rs-status" class="rs-status" role="status" aria-live="polite"></p>
             </section>
+            <section id="reset-pets" class="hud panel wide" aria-labelledby="rp-title">
+                <h2 id="rp-title" class="panel-title">Zawlox Pets – zerowanie gry dla wszystkich</h2>
+                <p class="rs-info">Usuwa postęp <strong>wszystkich graczy</strong>: pupile, poziomy, sprzęt, rudę, profesje, światy, misje, pojedynki, rajdy i oferty materiałów. Każdy zacznie od wyboru pierwszego pupila. Z Coins, drużyny i reszta strony zostają.</p>
+                <div class="rs-list"><div class="rs-row"><div class="rs-txt"><strong>Cały postęp w grze</strong><span id="rp-val" class="rs-val">Ładowanie…</span></div><div id="rp-act" class="rs-act"></div></div></div>
+                <p id="rp-status" class="rs-status" role="status" aria-live="polite"></p>
+            </section>
             <section id="live-bonus" class="hud panel wide" aria-labelledby="lb-title">
                 <h2 id="lb-title" class="panel-title">Bonus „Zawlox na żywo”</h2>
                 <p class="rs-info">Gdy streamujesz, włącz bonus: gracze w Zawlox Pets dostają <strong>×2 XP i Z Coins</strong> (i dwa razy wyższe dzienne limity), a na mapie widać baner „Zawlox na żywo”. Bonus wyłącza się sam po 8 godzinach.</p>
@@ -1212,7 +1218,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             $('doladuj').onclick=()=>rewardPerson({user_id:user.id,name:'Twoje konto',self:true});
             $('settings').hidden = false;
             if(location.hash==='#doladuj')$('doladuj').click();
-            await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord(), loadReset(), loadLive()]);
+            await Promise.all([loadContent(), loadPush(), loadTheme(), loadColor(), loadPeople(), loadDiscord(), loadReset(), loadResetPets(), loadLive()]);
             if(location.hash==='#nagrody') $('nagrody').scrollIntoView();
         }
 
@@ -1265,6 +1271,28 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 };
                 list.append(row);
             }
+        }
+        // zerowanie Zawlox Pets u wszystkich graczy (właściciel; baza też to sprawdza)
+        async function loadResetPets() {
+            const act = $('rp-act'), WORD = 'ZERUJ WSZYSTKICH';
+            const { data, error } = await sb.rpc('owner_reset_pets');
+            act.replaceChildren();
+            if (error) { $('rp-val').textContent = 'Zerowanie nie jest jeszcze włączone w bazie.'; return; }
+            $('rp-val').textContent = 'Gracze: ' + data.gracze + ' · pupile: ' + data.pupile;
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-danger'; b.textContent = 'Wyzeruj grę…'; b.disabled = !data.gracze; act.append(b);
+            b.onclick = () => {
+                act.innerHTML = '<label class="rs-confirm"><span class="rs-q">Wpisz <b>' + WORD + '</b>, aby usunąć postęp każdego gracza</span><input type="text" autocomplete="off" spellcheck="false" maxlength="16" style="max-width:230px"></label><div class="rs-btns"><button type="button" class="btn btn-ghost">Anuluj</button><button type="button" class="btn btn-danger" disabled>Wyzeruj wszystkich</button></div>';
+                const inp = act.querySelector('input'), [cancel, go] = act.querySelectorAll('button'), word = () => inp.value.trim().toUpperCase();
+                inp.oninput = () => { go.disabled = word() !== WORD; };
+                cancel.onclick = loadResetPets;
+                go.onclick = async () => {
+                    go.disabled = cancel.disabled = inp.disabled = true; $('rp-status').textContent = 'Zeruję grę…';
+                    const r = await sb.rpc('owner_reset_pets', { p_confirm: word() });
+                    $('rp-status').textContent = r.error ? 'Nie udało się wyzerować gry (' + r.error.message + ').' : 'Gotowe. Wszyscy gracze zaczynają od nowa, a Z Coins zostały bez zmian.';
+                    loadResetPets(); if (!r.error) loadReset();
+                };
+                inp.focus();
+            };
         }
         async function loadReset() {
             const { data, error } = await sb.rpc('owner_reset', { p_what: 'podglad' });

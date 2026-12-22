@@ -851,3 +851,23 @@ body:has(.screen9):not(.reading9),:where(body:has(.screen9):not(.reading9)) :whe
 }
 /* pasek nocy i transmisji na papierowej karcie misji: jasny tekst na ciemnym tle */
 #zoo#zoo .quest9 .live14{color:#eaf1ff;text-shadow:none}#zoo#zoo .quest9 .live14.on{color:#fff}
+/* rozwijana lista graczy online: na komputerze pod minimapą, na telefonie obok menu */
+#zoo .folk26{position:absolute;z-index:29;right:11px;top:276px;width:232px;border:2px solid #2b1708;border-radius:10px;background:var(--ui-glass);box-shadow:inset 0 0 0 1px #a06c3c99,0 3px 0 #1f1208,0 6px 12px #0005;color:var(--ui-text);overflow:hidden}
+#zoo .folk26[hidden],#zoo .folkl26[hidden],#zoo .screen9:has(.compass9.big) .folk26{display:none}
+#zoo .folkb26{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;margin:0;padding:6px 12px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font-size:var(--ui-f2);font-weight:700;text-align:left}
+#zoo .folkb26:hover{background:#ffffff14}#zoo .folkb26:focus-visible{outline-offset:-3px}
+#zoo .folkb26 b{flex:1}#zoo .folkb26 strong{color:#ffdc91}#zoo .folkb26 i{font-style:normal;color:#ffdc91}
+#zoo .folkl26{list-style:none;margin:0;padding:0 6px 6px;max-height:min(300px,calc(100dvh - 640px));min-height:96px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#zoo .folkl26 li{border-top:1px solid #ffffff1a;font-size:12px}#zoo .folkl26 .none26{padding:8px;color:#ddcfb6}
+#zoo .folkl26 li>:is(div,button){display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:4px 6px;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font-size:12px;text-align:left}
+#zoo .folkl26 li>button:hover{background:#ffffff1f}#zoo .folkl26 .me b{color:#ffdc91}
+#zoo .folkl26 li i{flex:none;width:32px;height:32px}#zoo .folkl26 li i svg{display:block;width:100%;height:100%;animation:none}
+#zoo .folkl26 span{flex:1;min-width:0;display:grid}#zoo .folkl26 :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zoo .folkl26 b{font-size:13px}#zoo .folkl26 small{color:#ddcfb6;font-size:11px}#zoo .folkl26 em{flex:none;font-style:normal;font-weight:700;color:#ddcfb6}
+@media(max-width:760px),(max-height:520px){
+ #zoo .folk26{position:fixed;top:calc(176px + env(safe-area-inset-top));right:56px;width:auto}
+ #zoo .folkb26{min-height:40px;padding:4px 10px;gap:6px}#zoo .folk26:not(.open) .folkb26 b{display:none}
+ #zoo .folk26.open{width:min(250px,calc(100vw - 70px));z-index:37}#zoo .folkl26{min-height:0;max-height:min(320px,45dvh)}
+ #zoo .screen9:is(.menuopen,:has(.quest9.qopen)) .folk26{display:none}
+}
+@media(max-height:520px){#zoo .folk26{top:calc(102px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right))}#zoo .folkl26{max-height:calc(100dvh - 215px)}}

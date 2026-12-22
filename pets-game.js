@@ -360,6 +360,22 @@ function achRender(){if(!window.ZP_ACH||!user||!home.active)return;const host=$(
  achSeen=ids}
 // wymiany przedmiotów i drużyny (panel Areny)
 let myGuild=null;
+const nickOf=u=>{const m=u?.user_metadata||{};return String(m.custom_claims?.global_name||m.full_name||m.name||'Widz').slice(0,18)};
+// gracze online we wszystkich krainach (Supabase Realtime presence, bez zapisu w bazie); lista żyje dłużej niż pojedyncza mapa
+const online=(()=>{let ch=null,uid=null,on=false,mine='',place=[0,0],shown=()=>{},open=false;
+ const card=()=>({n:nickOf(user),g:myGuild?.tag||'',sp:home.active||'',lv:level(home.pets[home.active]?.xp||0),k:place[0],c:place[1]});
+ const share=()=>{if(!ch||!on||user?.id!==uid)return;const c=card(),s=JSON.stringify(c);if(s===mine)return;mine=s;Promise.resolve(ch.track(c)).catch(()=>{mine=''})};
+ const stop=()=>{if(ch)try{sb.removeChannel(ch)}catch{}ch=null;uid=null;on=false;mine=''};
+ // dane wpisuje przeglądarka gracza, więc przycinamy i sprawdzamy każde pole
+ const read=()=>{if(!ch||!on)return null;const out=[];for(const [id,arr] of Object.entries(ch.presenceState())){const m=arr?.[arr.length-1];if(!m)continue;const k=Number.isInteger(m.k)&&realms[m.k]?m.k:0;
+  out.push({id,me:id===uid,n:String(m.n||'Widz').slice(0,18),g:/^[A-Z0-9]{2,4}$/.test(m.g||'')?m.g:'',sp:m.sp,lv:Math.max(1,Math.min(100,Math.floor(Number(m.lv))||1)),k,c:!!m.c})}
+  return out.sort((a,b)=>b.me-a.me||(b.k===place[0])-(a.k===place[0])||b.lv-a.lv||a.n.localeCompare(b.n,'pl'))};
+ setInterval(share,3000);
+ return {read,get open(){return open},set open(v){open=v},
+ enter(k,cave,fn){shown=fn;place=[k,cave?1:0];if(!user||!sb?.channel)return stop();if(uid===user.id){share();return}
+  stop();uid=user.id;try{const c=ch=sb.channel('zp-gracze',{config:{presence:{key:uid}}});
+  c.on('presence',{event:'sync'},()=>{if(c===ch)shown()}).subscribe(st=>{if(c!==ch)return;on=st==='SUBSCRIBED';mine='';share();shown()})}catch{stop()}},
+ leave(fn){if(shown===fn)shown=()=>{}},stop}})();
 const freeItems=g=>{const worn=new Set(Object.values(g?.gear||{}).map(Number));return Object.entries(g?.bag||{}).map(([n,c])=>[+n,c-(worn.has(+n)?1:0)]).filter(([,c])=>c>0).map(([n])=>n).sort((a,b)=>b-a)};
 const itemName=n=>n==null?'nic (prezent)':ranks[tier(n)]+' · '+item(n);
 function itemTile(n,on,pick){const b=btn('',pick,'titem14'+(on?' on':''));b.style.setProperty('--q',inks[tier(n)]);b.append(gearIcon(n,40));b.title=itemName(n);return b}
@@ -2396,9 +2412,9 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  }
  if(reopenSmith){reopenSmith=false;queueMicrotask(()=>{if(!dead)visit(places.find(s=>s.type==='smith'))})}
  // inni widzowie w osadzie (Supabase Realtime: presence = kto jest, broadcast = płynny ruch; bez zapisu w bazie)
- let town=null,shareTimer=0,stepTimer=0;const peers=new Map();
+ let town=null,shareTimer=0,stepTimer=0,peerMenu26=()=>{};const peers=new Map();
  if(!cave&&user&&!guest&&sb?.channel){try{
- const meta=user.user_metadata||{},nick=String(meta.custom_claims?.global_name||meta.full_name||meta.name||'Widz').slice(0,18);
+ const nick=nickOf(user);
  town=sb.channel('zp-town2-'+k,{config:{presence:{key:user.id},broadcast:{self:false}}});const subscribed={v:false};
  const ok=p=>Number.isInteger(p)&&p>=0&&p<N*H;
  const spawn=(pid,m)=>{let o=peers.get(pid);if(!o||o.sp!==m.sp){o?.node.remove();const node=actor(m.p,dressed(Math.max(0,idx(m.sp)),Number(m.xp)||0,{}),'peer12');node.append(el('i',String(m.n||'Widz').slice(0,18),'tag12'));o={node,sp:m.sp,p:m.p,q:[],at:0,n:String(m.n||'Widz').slice(0,18)};node.onclick=e=>{e.stopPropagation();peerMenu(pid)};peers.set(pid,o)}o.n=String(m.n||o.n||'Widz').slice(0,18);const gt=/^[A-Z0-9]{2,4}$/.test(m.g||'')?'['+m.g+'] ':'';o.node.querySelector('.tag12').textContent=gt+o.n;return o};
@@ -2408,6 +2424,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  for(const [pid,o] of peers)if(!seen.has(pid)){o.node.remove();peers.delete(pid)}};
  // pojedynek z graczem obok (zaproszenie przez pet_duel + powiadomienie na żywo)
  const say=(ev,p)=>Promise.resolve(town.send?.({type:'broadcast',event:ev,payload:{i:user.id,n:nick,...p}})).catch(()=>{});
+ peerMenu26=peerMenu;
  function peerMenu(pid){const o=peers.get(pid);if(!o||fighting||busy)return;release();queue=[];
  talk.className='talk10';talk.replaceChildren(el('small','Gracz w osadzie'),el('h3',o.n));
  const go=btn('⚔ Wyzwij na pojedynek',()=>duelPlan(o.n,'Wyślij wyzwanie',async plan=>{
@@ -2472,8 +2489,17 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  town.on('presence',{event:'sync'},sync).subscribe(st=>{if(st==='SUBSCRIBED'){subscribed.v=true;lastP=pos;lastTrack=0;share()}});
  shareTimer=setInterval(share,60);
  }catch(e){town=null}}
+ // rozwijana lista graczy online
+ const folk=el('div','','folk26'),folkB=btn('',()=>{online.open=!online.open;screen.classList.remove('menuopen');questBox.classList.remove('qopen');folks()},'folkb26'),folkL=el('ul','','folkl26');folkL.setAttribute('aria-label','Gracze online');folk.append(folkB,folkL);
+ const folkRow=x=>{const li=el('li','',x.me?'me':''),near=!cave&&!x.me&&!x.c&&x.k===k&&peers.has(x.id),row=near?btn('',()=>{if(small())online.open=false;folks();peerMenu26(x.id)}):el('div');
+ const pic=el('i');pic.innerHTML=dressed(Math.max(0,idx(x.sp)),0,{});const d=el('span');d.append(el('b',(x.g?'['+x.g+'] ':'')+x.n+(x.me?' (Ty)':'')),el('small',(x.c?'Grota · ':'')+realms[x.k]));
+ row.append(pic,d,el('em','Poz. '+x.lv));if(near){row.title='Pojedynek albo wymiana';row.setAttribute('aria-label',x.n+', pojedynek albo wymiana')}li.append(row);return li};
+ const folks=()=>{if(dead)return;const all=online.read();folk.hidden=!all;if(!all)return;const n=all.length,show=online.open;
+ folkB.replaceChildren(el('span','👥'),el('b','Gracze online'),el('strong',String(n)),el('i',show?'▴':'▾'));folkB.setAttribute('aria-expanded',String(show));folkB.setAttribute('aria-label','Gracze online: '+n);folkB.title='Kto teraz gra';folk.classList.toggle('open',show);folkL.hidden=!show;
+ if(show){const top=folkL.scrollTop;folkL.replaceChildren(...all.slice(0,60).map(folkRow));if(n>60)folkL.append(el('li','i jeszcze '+(n-60),'none26'));if(n===1)folkL.append(el('li','Teraz grasz tylko Ty.','none26'));folkL.scrollTop=top}};
+ folk.hidden=true;screen.append(folk);view.addEventListener('pointerdown',()=>{if(small()&&online.open){online.open=false;folks()}});online.enter(k,cave,folks);folks();
  tick();camera();const loop=setInterval(tick,65);if(ready&&!home.active&&!cave)setTimeout(()=>starter(false),450);
- endBattle=()=>{dead=true;if(seenT)seenSave();D3?.stop();gearSync=()=>false;try{sprObs?.disconnect()}catch{}if(PH.game){clearTimeout(PH.nap);try{PH.game.destroy(true);PH.game.loop.wake()}catch{}PH.game=null}closeGuide();stop16();workOpen=()=>{};clearInterval(shareTimer);clearInterval(stepTimer);if(town){try{sb.removeChannel(town)}catch{}town=null}document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
+ endBattle=()=>{dead=true;online.leave(folks);if(seenT)seenSave();D3?.stop();gearSync=()=>false;try{sprObs?.disconnect()}catch{}if(PH.game){clearTimeout(PH.nap);try{PH.game.destroy(true);PH.game.loop.wake()}catch{}PH.game=null}closeGuide();stop16();workOpen=()=>{};clearInterval(shareTimer);clearInterval(stepTimer);if(town){try{sb.removeChannel(town)}catch{}town=null}document.body.classList.remove('reading9');clearInterval(loop);resize.disconnect();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',up);window.removeEventListener('blur',release)}
 }
 // odświeża postać, statystyki i plecak na działającej mapie; zwraca false, gdy mapy nie ma
 let gearSync=()=>false;
@@ -2826,7 +2852,7 @@ async function act(action,pet_name=null){
  finally{busy=false;root.inert=false}
 }
 async function init(){smithItem=null;smithMessage="";reopenSmith=false;recap=null;chosenTarget='';demoChapter=0;
- ready=false;user=null;home={pets:{},total:0};filter='all';selected=0;
+ ready=false;user=null;online.stop();home={pets:{},total:0};filter='all';selected=0;
  try{
   const {data,error}=await sb.auth.getSession();if(error)throw error;
   user=data.session?.user;

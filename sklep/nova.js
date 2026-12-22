@@ -1,5 +1,7 @@
 (()=>{'use strict';
 if(window.obsstudio||(self!==top&&!(()=>{try{return parent===top&&/^\/zawlox-pets(-nowa)?\.html$/.test(parent.location.pathname)&&frameElement?.id==='storeFrame'}catch{return false}})())||new URLSearchParams(location.search).has('obs'))return;
+// sklep otwarty w grze: linki do ekwipunku pupila przełączają okno gry zamiast ładować grę w ramce
+if(self!==top)document.addEventListener('click',e=>{const a=e.target.closest?.('a[href*="#sprzet"]');if(!a)return;e.preventDefault();parent.postMessage({typ:'zp-ekwipunek',n:a.dataset.gear?Number(a.dataset.gear):-1},location.origin)});
 const W=window.ZawloxWyglad;
 if(!W)return;
 const series = [
@@ -407,7 +409,7 @@ let seriesRun=null;
  }
  reveal(x.g);result.dataset.prize=x.id;result.replaceChildren(cell(x,api.name()),element('strong','',(demo?'Podgląd · bez zapisu':'Zdobyto za '+paid+' ZC')+' · '+x.label+' · '+x.name));
  if(!demo&&gear&&account===api.uid()){
- const link=element('a','nv-link','Załóż w ekwipunku →');link.href='zwierzaki.html#sprzet';result.append(link,element('b','','W ekwipunku ×'+dataBag));document.dispatchEvent(new Event('zawlox-points-changed'));
+ const link=element('a','nv-link','Załóż w ekwipunku →');link.href='zawlox-pets.html#sprzet';link.dataset.gear=x.n;result.append(link,element('b','','W ekwipunku ×'+dataBag));document.dispatchEvent(new Event('zawlox-points-changed'));
  }else if(!demo&&account===api.uid()){
  result.append(button('Załóż teraz',async e=>{e.currentTarget.disabled=true;await api.equip(x)}));
  document.dispatchEvent(new Event('zawlox-points-changed'));

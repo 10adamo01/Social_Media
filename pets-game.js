@@ -2728,7 +2728,7 @@ function suggest(g,gear){
  return {top,points}
 }
 // wspólny widok przedmiotów: siatka ikon i karta wybranego (Magazyn i Ekwipunek)
-let afterUse=()=>{},bodyFull=()=>false,goodPick=-1,invPart='items',goodNote='';
+let afterUse=()=>{},bodyFull=()=>false,goodPick=-1,invPart='items',goodNote='',freshGear=-1;
 function goodsView(act){
  const box=el('div','','goodsbox20'),list=goods.map((_,n)=>n).sort((a,b)=>Number(haveGood(b)>0)-Number(haveGood(a)>0)||a-b),grid=el('div','','goods20'),n=list.includes(goodPick)?goodPick:list[0],c=haveGood(n);
  list.forEach(i=>grid.append(goodTile(i,haveGood(i),()=>act.pick(i),i===n)));
@@ -2780,7 +2780,7 @@ function drawGear(bag,g,gear){
  const tabs=el('div','','tabs13');[[-1,'Wszystko','🎒'],...slots.map((s,k)=>[k,s,icons[k]])].forEach(([k,n,ic])=>{const b=btn(ic+' '+n,()=>{eqFilter=k;bag.replaceChildren();drawEq(bag,g,gear)},'tab13');b.setAttribute('aria-pressed',String(eqFilter===k));tabs.append(b)});bag.append(tabs);
  const items=Object.entries(g.bag||{}).map(([id,c])=>[+id,c]).filter(([id,c])=>c>0&&(eqFilter<0||slot(id)===eqFilter)).sort((x,y)=>tier(y[0])-tier(x[0])||value(y[0])-value(x[0]));
  if(!items.length){bag.append(emptyCard('🎒',eqFilter<0?'Plecak jest pusty':'Brak: '+slots[eqFilter],'Sprzęt zdobywasz na polowaniach, w gniazdach i w skrzynkach wyposażenia.','Otwórz skrzynki',()=>openPanel('skrzynki')));return}
- const grid=el('div','','inv13');items.forEach(([id,c])=>{const on=gear[slot(id)]===id,b=btn('',()=>{if(!on)quest('equip',id)},'item13'+(on?' on':''));b.style.setProperty('--q',inks[tier(id)]);b.append(gearIcon(id,64),el('small',ranks[tier(id)]),el('b',item(id).split(' · ')[0]),el('span','+'+value(id)+' '+labels[slot(id)]+(bonus(id)?' [+'+bonus(id)+']':'')));if(c>1)b.append(el('i','×'+c,'cnt13'));if(on)b.append(el('i','Założony','eqd13'));b.disabled=on;b.title=on?'Założony':'Załóż';grid.append(b)});bag.append(grid)
+ const grid=el('div','','inv13');items.forEach(([id,c])=>{const on=gear[slot(id)]===id,b=btn('',()=>{if(!on)quest('equip',id)},'item13'+(on?' on':'')+(id===freshGear?' fresh25':''));b.style.setProperty('--q',inks[tier(id)]);b.append(gearIcon(id,64),el('small',ranks[tier(id)]),el('b',item(id).split(' · ')[0]),el('span','+'+value(id)+' '+labels[slot(id)]+(bonus(id)?' [+'+bonus(id)+']':'')));if(c>1)b.append(el('i','×'+c,'cnt13'));if(on)b.append(el('i','Założony','eqd13'));b.disabled=on;b.title=on?'Założony':'Załóż';grid.append(b)});bag.append(grid)
 }
 let starterSeen=false;
 function starter(force){
@@ -2872,8 +2872,15 @@ function openPanel(id,keep=false){if(id==='jobs'){if(home.game?.trip)msg.textCon
 $('closeGamePanel').onclick=()=>drawer.close();
 drawer.onclose=()=>{
  $('petTabs').after(msg);
- if(!frame.hidden){frame.src='about:blank';frame.hidden=true;if(!busy&&!home.game?.trip)init()}
+ freshGear=-1;
+ if(!frame.hidden){const n=shopGear;shopGear=null;frame.src='about:blank';frame.hidden=true;
+ const show=()=>{if(n===null||!user)return;invPart='gear';eqFilter=n<0?-1:slot(n);freshGear=n;const bag=$('bag');if(home.active){bag.replaceChildren();drawEq(bag,home.game||{},home.game?.gear||{})}openPanel('sprzet');const t=bag.querySelector('.fresh25');if(t){t.scrollIntoView({block:'center'});t.focus({preventScroll:true})}};
+ if(!busy&&!home.game?.trip)init().then(show);else show()}
 };
+// „Załóż w ekwipunku” w skrzynkach: zamknij sklep i pokaż zdobyty przedmiot w Ekwipunku
+let shopGear=null;
+addEventListener('message',e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data?.typ!=='zp-ekwipunek'||frame.hidden)return;
+ const n=e.data.n;shopGear=Number.isInteger(n)&&n>=0&&n<180?n:-1;drawer.close()});
 document.querySelectorAll('#petTabs button').forEach(b=>b.onclick=()=>openPanel(b.dataset.tab));
 init().then(()=>{let id=location.hash.slice(1);if(['skrzynki','sprzet','kolekcja','swiaty','pojedynki'].includes(id)){openPanel(id);history.replaceState(null,'',location.pathname)}});
 })();

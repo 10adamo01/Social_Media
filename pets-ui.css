@@ -585,3 +585,21 @@ html.fight20,html.fight20 body{overflow:hidden}
  #zoo .goodcard20{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px}#zoo .goodbar20{grid-column:1/-1}#zoo .goodbar20 button{flex:1 1 40%}
 }
 #zoo .talk10.atlas17 button.more20{margin:0 10px 16px 0}
+/* ===== ikonki w Kolekcjach i Mistrzostwie ===== */
+#zoo .talk10.atlas17 .tabs17 button.icon20{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 14px}
+#zoo .icon20 svg{width:32px;height:32px;flex:none}
+#zoo .kinds20{flex-wrap:wrap;margin:0 0 12px}
+#zoo .album20{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+#zoo .spec20{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;padding:14px 8px 11px;border-radius:16px;border:2px solid color-mix(in srgb,var(--q) 55%,#22344f);background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--q) 30%,#14233a),#0f1b30 74%);text-align:center}
+#zoo .spec20 svg{width:78px;height:78px}#zoo .spec20 b{font-size:14px}
+#zoo .spec20 small{font-size:13px;color:#ffdc91;font-weight:700}#zoo .spec20 em{font-size:12px;font-style:normal;color:color-mix(in srgb,var(--q) 75%,#fff)}
+#zoo .spec20.none{border-color:#22344f;background:#0f1b30}#zoo .spec20.none svg{filter:brightness(0) invert(1);opacity:.14}#zoo .spec20:hover svg{transform:none}
+#zoo .spec20.none :is(small,em){color:#9fb0c6}
+#zoo .side20{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:4px;align-items:center}
+#zoo .side20 .pic20{grid-row:1/span 3}#zoo .side20 :is(h3,p){margin:0!important}#zoo .atlas17 .side20 progress{margin:4px 0 0}
+#zoo .atlas17 .row17.master20{border-color:#ffdb70}
+#zoo .order20{display:inline-flex;align-items:center;gap:10px}#zoo .order20 svg{width:38px;height:38px;flex:none}
+#zoo .place20{flex-direction:row;align-items:center;gap:12px;padding:12px 16px}#zoo .place20 b{min-width:32px;font-size:20px;text-align:center}#zoo .place20 strong{flex:1;min-width:0;overflow-wrap:anywhere}#zoo .place20 span{color:#ffdc91;font-weight:700}#zoo .me20{border-color:#7af2dc}
+#zoo .catch20{margin:10px auto 4px;width:104px;height:104px}#zoo .catch20 svg{width:88px;height:88px}
+@media(max-width:620px){#zoo .album20{grid-template-columns:repeat(3,minmax(0,1fr))}#zoo .spec20{padding:10px 4px 9px}#zoo .spec20 svg{width:64px;height:64px}#zoo .spec20 b{font-size:13px}}
+@media(max-width:620px){#zoo .atlas17 .tabs17:has(.icon20){display:grid;grid-template-columns:1fr 1fr;overflow:visible}#zoo .talk10.atlas17 .tabs17 button.icon20{padding:6px 8px;font-size:13px;white-space:normal;line-height:1.2}}

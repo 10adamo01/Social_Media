@@ -154,7 +154,7 @@ const ART={
   else{c.beginPath();c.moveTo(-6,-132);c.bezierCurveTo(-44,-126,-30,-84,-54,-54);c.bezierCurveTo(-76,-14,-40,8,0,8);c.bezierCurveTo(42,8,74,-14,52,-54);c.bezierCurveTo(30,-84,40,-126,-6,-132);c.closePath();c.fillStyle=rad(c,-22,-60,96,'#fbff9c','#b9d83c','#648a28');c.fill();c.strokeStyle=INK;c.lineWidth=4;c.stroke();c.strokeStyle=INK;c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(-2,-130);c.quadraticCurveTo(0,-146,12,-152);c.stroke();c.strokeStyle='#8a5a38';c.lineWidth=5;c.stroke();c.beginPath();c.moveTo(4,-142);c.quadraticCurveTo(30,-166,52,-146);c.quadraticCurveTo(30,-130,4,-142);c.fillStyle='#6cb840';c.fill();c.strokeStyle=INK;c.lineWidth=3;c.stroke();c.beginPath();c.moveTo(-15,9);c.lineTo(-15,-18);c.quadraticCurveTo(0,-38,15,-18);c.lineTo(15,9);c.closePath();c.fillStyle='#96603c';c.fill();c.stroke();for(const x of [-30,30]){oval(c,x,-36,10,10,INK);oval(c,x,-36,7,7,'#ffe08a');c.lineWidth=2;c.beginPath();c.moveTo(x,-43);c.lineTo(x,-29);c.moveTo(x-7,-36);c.lineTo(x+7,-36);c.stroke()}for(let i=0;i<14;i++)oval(c,-40+r()*76,-96+r()*88,1.7,1.7,'#7a8a2888')}}
 };
 // ---- domy w stylu krainy: ten sam szyld i drzwi, inna bryła ----
-function badge(c,i,x,y){
+function badge(c,i,x,y){if(PLAIN)return;
  oval(c,x,y,17,17,INK);oval(c,x,y,14,14,lin(c,x-12,y-12,x+12,y+12,'#f7d693','#b77b46'));c.save();c.translate(x,y);c.fillStyle='#4c2d28';c.strokeStyle='#4c2d28';c.lineWidth=3.2;
  if(i===0){c.rotate(-.7);c.fillRect(-2,-7,4,17);c.fillRect(-8,-11,16,7)}
  else if(i===1){c.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4,q=j%2?3.6:11;c.lineTo(Math.sin(a)*q,-Math.cos(a)*q)}c.closePath();c.fill()}
@@ -214,7 +214,10 @@ const HOMES={
   for(const x of [-41,42])pane(c,x,-34,10,10,1);door(c,0,15,36);badge(c,i,0,-62)}
 };
 // dom w rzucie ukośnym: ściana frontowa, bok w cieniu i dach z dachówek
-function house(c,i){
+// v od 3 w górę to zwykła chata: te same barwy dachu, ale bez szyldu
+let PLAIN=false;
+function house(c,v){
+ const i=v%3;PLAIN=v>2;
  const own=HOMES[TH.indexOf(Z)];if(own)return own(c,i,Z.roofs[i]);
  const roof=Z.roofs[i],W=62,DX=30,DY=-17,H=50;
  poly(c,[[-W-5,1],[W,1],[W+DX+3,DY+1],[W+DX+3,DY-7],[W,-7],[-W-5,-7]],lin(c,-W,0,W+DX,0,'#b7b3ac','#6d6b75'));
@@ -239,6 +242,7 @@ function house(c,i){
  c.fillStyle=lin(c,0,A[1]-10,0,A[1]+2,'#0000','#2a152a66');c.fillRect(-90,A[1]-10,190,12);c.restore();
  c.strokeStyle=INK;c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(D[0]+2,D[1]);c.lineTo(C[0]-1,C[1]);c.stroke();c.strokeStyle=mix(roof[0],'#ffffff',.4);c.lineWidth=4;c.stroke();
  if(Z.snow){poly(c,[[D[0]-2,D[1]-5],[C[0],C[1]-5],[C[0]-1,C[1]+13],[20,C[1]+9],[0,C[1]+18],[-24,C[1]+10],[D[0]-6,D[1]+16]],'#f7fcff',INK,2.4)}
+ if(PLAIN)return;
  // szyld
  c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.moveTo(-9,-60);c.lineTo(-9,-66);c.moveTo(9,-60);c.lineTo(9,-66);c.stroke();
  oval(c,0,-68,18,18,INK);oval(c,0,-68,15,15,lin(c,-12,-80,12,-56,'#f7d693','#b77b46'));
@@ -320,7 +324,7 @@ function build(o){
  const n1=noise(seed%9973+1,4,4),n2=noise(seed%9973+9,16,3);
  const field=(test,passes=2)=>{let a=new Float32Array(FW*FH);for(let y=0;y<FH;y++)for(let x=0;x<FW;x++)a[y*FW+x]=test(cell(x>>2,y>>2))?1:0;
   for(let p=0;p<passes;p++){const b=new Float32Array(FW*FH);for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){let s=0;for(let d=-1;d<=1;d++)s+=a[y*FW+Math.max(0,Math.min(FW-1,x+d))];b[y*FW+x]=s/3}for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){let s=0;for(let d=-1;d<=1;d++)s+=b[Math.max(0,Math.min(FH-1,y+d))*FW+x];a[y*FW+x]=s/3}}return a};
- const road=field(c=>c==='l'||c==='a'||c==='p'||c==='b'||c==='H',3),wet=field(c=>c==='r'||c==='w'||c==='b',3),town=field(c=>c==='p'||c==='H',2),wood=field(c=>c==='t'||c==='e',9);
+ const road=field(c=>c==='l'||c==='a'||c==='p'||c==='b'||c==='H',3),wet=field(c=>c==='r'||c==='w'||c==='b',3),town=field(c=>c==='p'||c==='H',2),wood=field(c=>c==='t'||c==='e'||c==='v',9),mist=cells.includes('v')?field(c=>c==='v',6):null;
  const get=(f,x,y)=>{x=x*Q/S-.5;y=y*Q/S-.5;x=x<0?0:x>FW-1.001?FW-1.001:x;y=y<0?0:y>FH-1.001?FH-1.001:y;const a=x|0,b=y|0,u=x-a,v=y-b,i=b*FW+a,p=f[i],q=f[i+1],r=f[i+FW],s=f[i+FW+1];return p+(q-p)*u+(r-p+(p-q-r+s)*u)*v};
  const C={g0:hex(B.g[0]),g1:hex(B.g[1]),g2:hex(B.g[2]),wood:hex(B.g[3]),r0:hex(B.r[0]),r1:hex(B.r[1]),w0:hex(B.w[0]),w1:hex(B.w[1]),w2:hex(B.w[2]),bank:hex(B.bank[0]),bank2:hex(B.bank[1]),sand:hex(B.sand),town:hex(B.town),foam:hex(B.foam),rip:hex(B.rip),wall:hex(B.rock[2]),face:hex(B.rock[1])};
  const wall=B.cave?field(c=>c==='e',1):null,wallAt=(x,y)=>get(wall,x+wob(x+11,y)*20,y+wob(y+5,x)*14)-.5;
@@ -353,6 +357,8 @@ function build(o){
    else{const s=ease(.05,-.02,wetAt(x-6,y-32))*.28;q0*=1-s;q1*=1-s;q2*=1-s}
    t=ease(-.02,.012,w);r+=(q0-r)*t;g+=(q1-g)*t;l+=(q2-l)*t;sh=1+(sh-1)*(1-t)}
   if(wall){const v=wallAt(x,y);if(v>-.02){const down=wallAt(x,y+34),face=ease(.04,-.04,down),n=.72+a*.35+f*.3,y0=ease(.05,-.3,down);let q0=C.wall[0]*n*.8,q1=C.wall[1]*n*.8,q2=C.wall[2]*n*.8;const z=(.62+b*.5)*(1.05-y0*.45)*(at(n2,x*1.6,y*.35)>.72?.72:1);q0+=(C.face[0]*z-q0)*face;q1+=(C.face[1]*z-q1)*face;q2+=(C.face[2]*z-q2)*face;const rim=ease(.09,.02,Math.abs(down-.03))*.35*(1-ease(-.02,-.12,down));q0+=(255-q0)*rim*.5;q1+=(255-q1)*rim*.5;q2+=(255-q2)*rim*.5;const u=ease(-.02,.03,v);r+=(q0-r)*u;g+=(q1-g)*u;l+=(q2-l)*u;sh=1+(sh-1)*(1-u)}else{const z=ease(-.1,.1,wallAt(x-5,y-20))*.42;sh*=1-z}}
+  // poza brzegiem krainy teren ginie w ciemnej mgle
+  if(mist){const m=ease(.12,.8,get(mist,x,y)+(a-.5)*.25);r=r*sh*(1-m)+13*m;g=g*sh*(1-m)+30*m;l=l*sh*(1-m)+40*m;sh=1}
   px[i]=r*sh;px[i+1]=g*sh;px[i+2]=l*sh;px[i+3]=255}
 
  // ---- bryły ----
@@ -365,7 +371,7 @@ function build(o){
   else if(c==='x'){const fx=u+(r()-.5)*12,fy=v+(r()-.5)*8;put('crystal',Math.floor(r()*3),fx,fy,.85+r()*.25);round.set(y*N+x,[fx,fy-19,20])}
   else if(c==='c'){put('pillar',r()<.55?0:1,u,v,1);round.set(y*N+x,[u,v-20,16])}
   else if(c==='g'){let q=r();for(const [kind,pr,sc] of B.under){if(q<pr){const z=r();put(kind,kind==='bush'?(z<.35?1:0):kind==='cactus'?Math.floor(z*2):kind==='stal'?0:Math.floor(z*3),u+(r()-.5)*26,v-8+(r()-.5)*24,(sc||1)*(.75+r()*.35));break}q-=pr}}}
- for(const h of o.houses||[])put('house',h.v,h.x,h.y);
+ for(const h of o.houses||[])put('house',h.v,h.x,h.y,h.v>2?.86:1);
  for(const l of o.lanterns||[])put('lantern',0,l[0],l[1]);
  for(const l of o.signs||[])put('sign',0,l[0],l[1]);
  for(const [name,v,x,y,sc] of o.props||[])put(name,v,x,y,sc||1);
@@ -381,7 +387,7 @@ function build(o){
  const petals=B.petals;
  function details(c,x0,y0,x1,y1){
   const a=Math.max(0,Math.floor(x0/S)-1),b=Math.min(N-1,Math.floor(x1/S)+1),d=Math.max(0,Math.floor(y0/S)-1),e=Math.min(H-1,Math.floor(y1/S)+1);
-  for(let y=d;y<=e;y++)for(let x=a;x<=b;x++){const t=cell(x,y),r=rng(seed%4093+y*733+x*29+7),u=x*S,v=y*S,rand=()=>[u+r()*S,v+r()*S];
+  for(let y=d;y<=e;y++)for(let x=a;x<=b;x++){const t=cell(x,y);if(t==='v')continue;const r=rng(seed%4093+y*733+x*29+7),u=x*S,v=y*S,rand=()=>[u+r()*S,v+r()*S];
    if(t==='p'||t==='H'){ // bruk: owalne kamienie
     for(let j=0;j<4;j++)for(let i=0;i<3;i++){const sx=u+i*18+(j%2?9:0)+4+r()*4,sy=v+j*13.5+5+r()*3,k=r();if(get(town,sx,sy)<.6||roadAt(sx,sy)<.08)continue;oval(c,sx+1,sy+1.8,8.6,5.9,B.cob[2]+'99');oval(c,sx,sy,8.2,5.4,mix(B.cob[0],B.cob[1],k));oval(c,sx-1.6,sy-1.4,5,2.5,'#ffffff30')}
     continue}

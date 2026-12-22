@@ -1128,7 +1128,9 @@ const seenBook=new Map(),mapZoom=[1,1];let workOpen=()=>{};function explore(stor
  endBattle();
  const view=el('div','','wildmap'),land=el('div','','terrain'),bar=el('div','','radar'),action=btn('Szukaj bossa',()=>{},'primary'),log=el('div','','log'),hp=el('progress');
  const cave=underworld===k;
- const size=54,N=cave?27:61,H=cave?21:61,DX=cave?0:17,DY=cave?0:19,CX=13+DX,CY=11+DY,key='zp23.'+(user?.id||'demo')+'.'+k+'.'+Math.floor(Date.now()/86400000);
+ // M: nowy układ świata z pets-mapy.js (własny kształt, drogi i osada); bez niego zostaje kwadrat 61×61
+ const M=cave?null:window.ZPM?.make(k)||null;
+ const size=54,N=cave?27:M?M.N:61,H=cave?21:M?M.H:61,CX=cave?13:M?M.CX:30,CY=cave?11:M?M.CY:30,[GX,GY]=M?M.gate:cave?[13,5]:[30,24],key='zp23.'+(user?.id||'demo')+'.'+k+(window.ZPM?.has(k)?'.m':'')+'.'+Math.floor(Date.now()/86400000);
  const surfaceKey=key;let seed=underworld===k?813+(caveFloor-1)*131:123;for(const c of key)seed=(seed*31+c.charCodeAt(0))>>>0;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const [grass,leaf,shade,path]=['588f58 9bc747 236454 d9b470','28665e 4cb691 15354a 9f8976','d49150 91bd55 996044 ffda85','79b2cf edffff 4476aa cce9ef','633944 f87435 3a2337 d96a46','403760 9671c1 251e40 80719b','252d62 70e1ff 181741 7464bc','629044 d3e94d 245842 eac361'][k].split(' ').map(x=>'#'+x);
@@ -1139,8 +1141,8 @@ const seenBook=new Map(),mapZoom=[1,1];let workOpen=()=>{};function explore(stor
  const region=cave?caverns[k]+(caveFloor>1?' · piętro '+caveFloor:''):villages[k],ore=['#84f1ac','#82f4ed','#ffcc57','#97eaff','#ff733c','#cb96ff','#84a4ff','#dcfb44'][k];
  const [ground,crown,shadow,road]=cave?['#293043',ore,'#151931','#474559']:[grass,leaf,shade,path];
  const roof=['#bc5038','#327675','#d78946','#4977ac','#822939','#59416e','#324f97','#66a042'][k];
- const TOWN=cave?null:TOWNS[k],inTown=(x,y)=>{const a=x-CX,b=y-CY;return !k?Math.abs(a)<=6&&b>=-3&&b<=2:(a/TOWN.core[2])**2+((b-TOWN.core[1])/TOWN.core[3])**2<=1||[...TOWN.npc,TOWN.work,TOWN.stall].some(([u,v])=>Math.abs(a-u)<=2&&b>=v-1&&b<=v+1)};
- const sites=cave?[[13,17,'Wyjście','exit'],[13,3,'Relikt','relic'],[5,5,'Ognisko','fire'],...(caveFloor<5?[[21,11,'Schody ↓','down']]:[]),...(caveFloor>1?[[5,11,'Schody ↑','up']]:[])]:[...TOWN.npc.map(([x,y],i)=>[CX+x,CY+y,['Kowal','Mira','Gospoda'][i],['smith','guide','inn'][i]]),[13+DX,5+DY,'Grota','gate']];
+ const TOWN=cave?null:M?M.town:TOWNS[k],inTown=(x,y)=>{const a=x-CX,b=y-CY;return !k?Math.abs(a)<=6&&b>=-3&&b<=2:(a/TOWN.core[2])**2+((b-TOWN.core[1])/TOWN.core[3])**2<=1||[...TOWN.npc,TOWN.work,TOWN.stall].some(([u,v])=>Math.abs(a-u)<=2&&b>=v-1&&b<=v+1)};
+ const sites=cave?[[13,17,'Wyjście','exit'],[13,3,'Relikt','relic'],[5,5,'Ognisko','fire'],...(caveFloor<5?[[21,11,'Schody ↓','down']]:[]),...(caveFloor>1?[[5,11,'Schody ↑','up']]:[])]:[...TOWN.npc.map(([x,y],i)=>[CX+x,CY+y,['Kowal','Mira','Gospoda'][i],['smith','guide','inn'][i]]),[GX,GY,'Grota','gate']];
  const places=sites.map(([x,y,name,type])=>({x,y,p:id(x,y),name,type}));
  const base=cave?id(13,16):id(CX,CY);
  const tile=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
@@ -1187,28 +1189,29 @@ const seenBook=new Map(),mapZoom=[1,1];let workOpen=()=>{};function explore(stor
  // ===== powierzchnia 45×45: drogi, kręte rzeki, jezioro i cztery strefy =====
  const rs=(()=>{let q=9871+k*7919;return()=>((q=Math.imul(q,1664525)+1013904223>>>0)/4294967296)})();
  const roadsY=[13,CY,47],roadsX=[13,CX,47],riverAt=[20,41].map((b,j)=>y=>b+Math.round(Math.sin(y/4.5+k*1.7+j*2)*1.2));
+ const linked=new Set(M?[base]:[]);if(M)for(const p of linked)for(const d of [1,-1,N,-N])if(!'vehHrwc#'.includes(M.cells[p+d]))linked.add(p+d);
  const quad=(x,y)=>(x<CX?0:1)+(y<CY?0:2),zones=['las','ruiny','laka','jezioro'],zone=q=>zones[(q+k)%4];
  const lq=[0,1,2,3].find(q=>zone(q)==='jezioro'),lc=[[8.5,7],[52.5,7],[8.5,53],[52.5,53]][lq];
- zoneOf=(x,y)=>zone(quad(x,y));
- const inLake=(x,y,m=1)=>((x-lc[0])/(5.2*m))**2+((y-lc[1])/(3.8*m))**2<=1;
+ zoneOf=M?M.zone:(x,y)=>zone(quad(x,y));
+ const inLake=(x,y,m=1)=>!M&&((x-lc[0])/(5.2*m))**2+((y-lc[1])/(3.8*m))**2<=1;
  const dens={las:.74,ruiny:.4,laka:.2,jezioro:.42},bloom=['#ff8fb1','#ffe066','#8fd3ff','#ffffff','#c99bff'];
  for(let y=0;y<H;y++)for(let x=0;x<N;x++){
- const p=id(x,y),u=x*54,v=y*54,edge=!x||!y||x===N-1||y===H-1;
- const plaza=inTown(x,y),pond=!!TOWN.pond&&((x-CX-TOWN.pond[0])/TOWN.pond[2])**2+((y-CY-TOWN.pond[1])/TOWN.pond[3])**2<=1;
- const lane=roadsY.includes(y)||roadsX.includes(x);
- const river=riverAt.some(f=>x>=Math.min(f(y),f(Math.max(0,y-1)))&&x<=Math.max(f(y),f(Math.max(0,y-1))));
- const lake=pond||(!plaza&&!lane&&!river&&inLake(x,y));
- const wall=TOWN.npc.some(([a,b])=>y===CY+b-1&&Math.abs(CX+a-x)<=1)||(x===CX&&y===4+DY);
- const zn=zone(quad(x,y));
- const col=zn==='ruiny'&&!lane&&!plaza&&!river&&!edge&&x%4===2&&y%4===2&&rs()<.6;
- const solid=edge||wall||lake||col||(river&&!roadsY.includes(y))||(!river&&!lane&&!plaza&&x%2===0&&rand()<dens[zn]);
- cells[p]=edge?'e':wall?(y===4+DY?'h':'H'):river?(solid?'r':'b'):lake?'w':col?'c':plaza?'p':lane?'l':'g';
+ const p=id(x,y),u=x*54,v=y*54,sq=M?M.cells[p]:'',edge=M?sq==='e'||sq==='v':!x||!y||x===N-1||y===H-1;
+ const plaza=M?sq==='p':inTown(x,y),pond=!M&&!!TOWN.pond&&((x-CX-TOWN.pond[0])/TOWN.pond[2])**2+((y-CY-TOWN.pond[1])/TOWN.pond[3])**2<=1;
+ const lane=M?sq==='l':roadsY.includes(y)||roadsX.includes(x);
+ const river=M?sq==='r'||sq==='b':riverAt.some(f=>x>=Math.min(f(y),f(Math.max(0,y-1)))&&x<=Math.max(f(y),f(Math.max(0,y-1))));
+ const lake=M?sq==='w':pond||(!plaza&&!lane&&!river&&inLake(x,y));
+ const wall=M?sq==='H'||sq==='h':TOWN.npc.some(([a,b])=>y===CY+b-1&&Math.abs(CX+a-x)<=1)||(x===GX&&y===GY-1);
+ const zn=zoneOf(x,y);
+ const col=M?sq==='c':zn==='ruiny'&&!lane&&!plaza&&!river&&!edge&&x%4===2&&y%4===2&&rs()<.6;
+ const solid=M?'vehHrwc#'.includes(sq):edge||wall||lake||col||(river&&!roadsY.includes(y))||(!river&&!lane&&!plaza&&x%2===0&&rand()<dens[zn]);
+ cells[p]=M&&edge?sq:edge?'e':wall?(M?sq:y===GY-1?'h':'H'):river?(solid?'r':'b'):lake?'w':col?'c':plaza?'p':lane?'l':'g';
  if(solid)blocked.add(p);
- else if(x%2&&y%2&&!plaza&&dist(base,p)>4&&places.every(s=>dist(s.p,p)>2))spots.push(p);
+ else if(x%2&&y%2&&!plaza&&(!M||linked.has(p))&&dist(base,p)>4&&places.every(s=>dist(s.p,p)>2))spots.push(p);
  if((lane||plaza)&&!pond){
  svg+=tile(u,v,54,54,road);
  for(let r=0;r<2;r++)svg+=tile(u+3+r*25,v+6+r*22,22,14,rand()<.5?'#ffffff10':'#39232710');
- if(lane&&roadsX.includes(x)&&roadsY.includes(y)&&!plaza)signs3.push([u+44,v+20]),svg+=group(u+44,v+14,tile(-2,-2,4,22,'#5b3b2c')+tile(-12,-4,24,9,'#c08a52')+tile(-12,-4,24,2,'#ffe2a0'));
+ if(!M&&lane&&roadsX.includes(x)&&roadsY.includes(y)&&!plaza)signs3.push([u+44,v+20]),svg+=group(u+44,v+14,tile(-2,-2,4,22,'#5b3b2c')+tile(-12,-4,24,9,'#c08a52')+tile(-12,-4,24,2,'#ffe2a0'));
  }else if(lake){
  svg+=tile(u,v,54,54,water)+(rs()<.5?tile(u+10,v+20,18,3,glint+'88'):'')+(rs()<.12?'<ellipse cx="'+(u+30)+'" cy="'+(v+30)+'" rx="9" ry="6" fill="#4fae5a"/>':'');
  }else{
@@ -1260,7 +1263,8 @@ function lodge(n){
 }
 if(!cave)TOWN.npc.forEach(([x,y],i)=>svg+=group((CX+x)*54+27,(CY+y)*54-2,lodge(i)));
 const arch='<path fill="#495061" stroke="#1b2533" stroke-width="5" d="M-65 0v-32h10v-20h16v-14h20v-12h38v12h19v12h14v22h12V0Z"/><path fill="#111526" d="M-32 0v-31l15-18h34l15 18V0Z"/>'+tile(-18,-69,36,9,ore)+tile(-52,-37,10,26,ore)+tile(42,-37,10,26,ore);
-svg+=group(729+DX*54,cave?929:269+DY*54,arch);
+if(M){signs3.push(...M.signs);M.homes.forEach(([x,y],i)=>svg+=group((CX+x)*54+27,(CY+y)*54-2,lodge(i%3)))}
+svg+=group(GX*54+27,cave?929:GY*54-1,arch);
 if(cave)svg+=group(729,157,crystal);
 for(const [x,y] of cave?[[7,10],[7,12],[19,10],[19,12]]:TOWN.lamps.map(([a,b])=>[CX+a,CY+b])){
  svg+=group(x*54+27,y*54+30,tile(-3,-34,6,36,'#653e32')+tile(-9,-47,18,18,'#482934')+tile(-6,-44,12,12,'#ffda67')+'<circle cy="-38" r="47" fill="url(#fire10)"/>')
@@ -1273,8 +1277,8 @@ if(!cave){
  const reach=new Set([base]);for(const p of reach)for(const d of [1,-1,N,-N])if(!blocked.has(p+d))reach.add(p+d);
  const beaches=[[9,12],[52,12],[9,48],[52,48]];
  const locate=type=>[0,1,2,3].find(q=>['las','ruiny','laka','jezioro'][(q+k)%4]===type);
- const point=type=>{const q=locate(type);return [q%2?46:15,q<2?17:44]};
- [beaches[locate('jezioro')],point('ruiny'),point('las'),point('laka'),[CX+TOWN.work[2],CY+TOWN.work[3]],[CX+TOWN.stall[2],CY+TOWN.stall[3]]].forEach(([x,y],skill)=>{
+ const point=type=>{if(M)return M.jobs[type];const q=locate(type);return [q%2?46:15,q<2?17:44]};
+ [M?M.jobs.jezioro:beaches[locate('jezioro')],point('ruiny'),point('las'),point('laka'),[CX+TOWN.work[2],CY+TOWN.work[3]],[CX+TOWN.stall[2],CY+TOWN.stall[3]]].forEach(([x,y],skill)=>{
  const dest=id(x,y),p=[...reach].filter(n=>places.every(s=>dist(s.p,n)>2)&&dist(base,n)>2).sort((a,b)=>dist(a,dest)-dist(b,dest))[0];
  if(p==null)return;
  places.push({x:X(p),y:Y(p),p,skill,type:'work',name:['🎣 Łowisko','⛏ Żyła','🪓 Wyrąb','🌿 Zioła','⚒ Warsztat','⚖ Kupiec'][skill]});
@@ -1283,24 +1287,24 @@ if(!cave){
  // postacie z misjami: każda w swojej strefie mapy
  const claim=(dest,gap)=>[...reach].filter(n=>X(n)%2&&X(n)>2&&Y(n)>2&&X(n)<N-3&&Y(n)<H-3&&places.every(s=>dist(s.p,n)>gap)&&nests.every(g=>dist(g,n)>gap+3)&&dist(base,n)>8).sort((a,b)=>dist(a,dest)-dist(b,dest))[0];
  const clear=(p,d)=>{for(let i=spots.length-1;i>=0;i--)if(dist(spots[i],p)<=d)spots.splice(i,1)};
- (window.ZPF?.npcs?.[k]||[]).forEach((o,n)=>{const q=locate(o.strefa),p=claim(id(q%2?51:9,q<2?21:39),3);if(p==null)return;places.push({x:X(p),y:Y(p),p,type:'npc',n,name:o.name});clear(p,2)});
+ (window.ZPF?.npcs?.[k]||[]).forEach((o,n)=>{const q=locate(o.strefa),p=claim(M?id(...M.people[o.strefa]):id(q%2?51:9,q<2?21:39),3);if(p==null)return;places.push({x:X(p),y:Y(p),p,type:'npc',n,name:o.name});clear(p,2)});
  // gniazda: trzy na świat, na obrzeżach, każde z czterema strażnikami
- [[25,7],[54,35],[28,54]].forEach(([x,y],j)=>{if(k%2)x=N-1-x;const p=claim(id(x,y),4);if(p!=null){nests[j]=p;clear(p,1)}})
+ (M?M.nests:[[25,7],[54,35],[28,54]]).forEach(([x,y],j)=>{if(!M&&k%2)x=N-1-x;const p=claim(id(x,y),4);if(p!=null){nests[j]=p;clear(p,1)}})
 }
 // nowa grafika 2,5D (pets-3d.js); bez tego pliku zostaje mapa z kafli
  const with3=!!(window.ZP3&&window.Phaser&&(cave?window.ZP3.caves:window.ZP3.worlds.includes(k)));
  // warsztat i stragan stoją przy swoich punktach, po zewnętrznej stronie placu
  const stalls3=with3&&!cave?['work','stall'].map(name=>{const x=CX+TOWN[name][0],y=CY+TOWN[name][1];for(const d of [-1,0,1]){const p=id(x+d,y);blocked.add(p);cells[p]='H'}for(const b of [1,2])for(let d=-2;d<=2;d++){const p=id(x+d,y+b);if('tsx'.includes(cells[p])){blocked.delete(p);cells[p]='g'}}return{name,x:x*54+27,y:y*54+44}}):[];
  // przed domami i przed budowlą-znakiem też nic nie rośnie
- if(with3&&!cave&&k)for(const [x,y] of [...TOWN.npc,[TOWN.mark[0],TOWN.mark[1]+1]])for(let b=0;b<=2;b++)for(let d=-2;d<=2;d++){const p=id(CX+x+d,CY+y+b);if('tsx'.includes(cells[p])){blocked.delete(p);cells[p]='g'}}
+ if(with3&&!cave&&(k||M))for(const [x,y] of [...TOWN.npc,[TOWN.mark[0],TOWN.mark[1]+1]])for(let b=0;b<=2;b++)for(let d=-2;d<=2;d++){const p=id(CX+x+d,CY+y+b);if('tsx'.includes(cells[p])){blocked.delete(p);cells[p]='g'}}
  // krąg bossa rajdu: osobne miejsce na południowy wschód od placu, ze ścieżką
  const ring3=with3&&!cave?[CX+TOWN.ring[0],CY+TOWN.ring[1]]:null;
  if(ring3){const [rx,ry]=ring3,open=(x,y,c)=>{const p=id(x,y);if(c||'tsxc'.includes(cells[p])){blocked.delete(p);cells[p]=c||'g'}};
- for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<6)open(rx+a,ry+b,'a');{const lx=!k?rx-2:rx+(rx<CX?2:rx>CX?-2:0);for(let y=CY+3;y<ry-1;y++)if(!k||'gtsxc'.includes(cells[id(lx,y)]))open(lx,y,'l')}for(const b of [3,4])for(let a=-2;a<=2;a++)open(rx+a,ry+b);
+ for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<6)open(rx+a,ry+b,'a');if(!M){const lx=!k?rx-2:rx+(rx<CX?2:rx>CX?-2:0);for(let y=CY+3;y<ry-1;y++)if(!k||'gtsxc'.includes(cells[id(lx,y)]))open(lx,y,'l')}for(const b of [3,4])for(let a=-2;a<=2;a++)open(rx+a,ry+b);
  for(let i=spots.length-1;i>=0;i--)if(dist(spots[i],id(rx,ry))<=4)spots.splice(i,1)}
  // Wieża bez końca stoi na Zielonej polanie, z wolnym miejscem przed drzwiami
  let tower3=null;
- if(with3&&!cave&&!k){const dest=id(CX-9,CY-6),free=(x,y)=>'gtsx'.includes(cells[id(x,y)]||'?');
+ if(with3&&!cave&&!k){const dest=M?id(...M.tower):id(CX-9,CY-6),free=(x,y)=>'gtsx'.includes(cells[id(x,y)]||'?');
  const near=new Set([base]);for(const p of near)for(const d of [1,-1,N,-N])if(!blocked.has(p+d))near.add(p+d);
  const p=[...near].filter(n=>{const x=X(n),y=Y(n);if(x<6||y<8||x>N-7||y>H-6||blocked.has(n)||dist(base,n)<7||places.some(s=>dist(s.p,n)<6)||nests.some(g=>dist(g,n)<7))return false;for(let b=-2;b<=1;b++)for(let a=-2;a<=2;a++)if(!free(x+a,y+b))return false;return true}).sort((a,b)=>dist(a,dest)-dist(b,dest))[0];
  if(p!=null){const x=X(p),y=Y(p);for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const q=id(x+a,y+b);if('tsx'.includes(cells[q])){blocked.delete(q);cells[q]='g'}}
@@ -1310,8 +1314,8 @@ if(!cave){
  if(with3&&!cave)for(const o of places)if(o.type==='npc'||o.type==='work')for(let b=1;b<=2;b++)for(let d=-1;d<=1;d++){const p=id(o.x+d,o.y+b);if(cells[p]&&'tsx'.includes(cells[p])){blocked.delete(p);cells[p]='g'}}
  const D3=with3?window.ZP3.build(cave?{N,H,cells,theme:8+k,seed:9001+k*37+caveFloor*131,zones:[],lanterns:[7,19].flatMap(x=>[10,12].map(y=>[x*54+27,y*54+30])),exit:[13*54+27,17*54+30],relic:[13*54+27,157]}
  :{N,H,cells,theme:k,seed:7001+k*37,zones:Array.from({length:N*H},(_,p)=>zoneOf(X(p),Y(p))),
- houses:TOWN.npc.map(([x,y],i)=>({v:i,x:(CX+x)*54+27,y:(CY+y)*54-2})),stalls:tower3?[...stalls3,tower3]:stalls3,arena:[ring3[0]*54+27,ring3[1]*54+27,134,112],props:[['pillar',0,ring3[0]*54-88,ring3[1]*54-70],['pillar',1,ring3[0]*54+142,ring3[1]*54-70]],lanterns:[...TOWN.lamps.map(([x,y])=>[(CX+x)*54+27,(CY+y)*54+30]),[ring3[0]*54-104,ring3[1]*54+116],[ring3[0]*54+158,ring3[1]*54+116]],
- signs:signs3,gate:[729+DX*54,269+DY*54],mill:[(CX+TOWN.mark[0])*54+27,(CY+TOWN.mark[1])*54+66,id(CX+TOWN.mark[0],CY+TOWN.mark[1])]}):null;
+ houses:[...TOWN.npc.map(([x,y],i)=>[x,y,i]),...(M?.homes||[])].map(([x,y,v])=>({v,x:(CX+x)*54+27,y:(CY+y)*54-2})),stalls:tower3?[...stalls3,tower3]:stalls3,arena:[ring3[0]*54+27,ring3[1]*54+27,134,112],props:[['pillar',0,ring3[0]*54-88,ring3[1]*54-70],['pillar',1,ring3[0]*54+142,ring3[1]*54-70]],lanterns:[...TOWN.lamps.map(([x,y])=>[(CX+x)*54+27,(CY+y)*54+30]),[ring3[0]*54-104,ring3[1]*54+116],[ring3[0]*54+158,ring3[1]*54+116]],
+ signs:signs3,gate:[GX*54+27,GY*54-1],mill:[(CX+TOWN.mark[0])*54+27,(CY+TOWN.mark[1])*54+66,id(CX+TOWN.mark[0],CY+TOWN.mark[1])]}):null;
 if(D3)view.classList.add('d3');
 const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+'px';
  const stage=el('div','','pstage14');view.append(stage,land);
@@ -1352,7 +1356,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  (D3?D3.paint(x-1,y-1,w+2,h+2,pw,ph).then(cv=>{if(!dead&&!c.gone&&!PH.scene.textures.exists(key))PH.scene.textures.addImage(key,cv)}):svgTex(chunkSvg(cx,cy,pw,ph,(x-1)+' '+(y-1)+' '+(w+2)+' '+(h+2)),key,pw,ph)).then(()=>{if(c.gone||dead){try{PH.scene?.textures.remove(key)}catch{}return}c.img=PH.scene.add.image(x-1,y-1,key).setOrigin(0).setDisplaySize(w+2,h+2).setDepth(-1e6+1);wake()}).catch(()=>{CHK.delete(key)}).finally(()=>{chBusy--;if(!dead)chunks(true)})}}
  let VW0=0,VH0=0;
  if(window.Phaser){try{
- const dpr=Math.min(2,window.devicePixelRatio||1)*cz(),W=N*size,Hh=H*size,low=Math.min(.5,4096/Math.max(W,Hh));PH.dpr=dpr;PH.ras=Math.min(dpr,2);PH.idx=()=>{const m=mapIndex();return m.fail?'fail':m.bins.map(b=>b.join('').length)};PH.tag=Date.now().toString(36);
+ const dpr=Math.min(2,window.devicePixelRatio||1)*cz(),W=N*size,Hh=H*size,low=Math.min(.5,(M?2400:4096)/Math.max(W,Hh));PH.dpr=dpr;PH.ras=Math.min(dpr,2);PH.idx=()=>{const m=mapIndex();return m.fail?'fail':m.bins.map(b=>b.join('').length)};PH.tag=Date.now().toString(36);
  land.classList.add('phaser14');VW0=view.clientWidth||360;VH0=view.clientHeight||640;
  PH.game=new Phaser.Game({type:(/[?&]render=canvas/.test(location.search)?Phaser.CANVAS:Phaser.AUTO),parent:stage,transparent:true,antialias:true,powerPreference:matchMedia('(pointer:coarse)').matches?'default':'high-performance',banner:false,audio:{noAudio:true},
  scale:{mode:Phaser.Scale.NONE,width:Math.max(1,Math.round(VW0*dpr)),height:Math.max(1,Math.round(VH0*dpr)),zoom:1/dpr},
@@ -1577,7 +1581,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  const far=spots.filter(p=>dist(p,start)>19&&nests.every(g=>dist(g,p)>6)),den=far[Math.floor(rand()*far.length)],boss=actor(den,foe(k),'chief'),me=actor(pos,dressed(idx(home.active||'cat'),home.pets[home.active]?.xp||0,gear),'player');
  const mobs=[],names=window.ZPF?.monsters?.[k]?.map(m=>m.name)||['Galaretka','Nietoperz','Kolczak'],now=()=>Date.now()/1000+offset;
  for(let i=0;i<(cave?16:48);i++){
- let p=!cave&&i===0?id(21+DX,11+DY):!cave&&i===1?id(5+DX,11+DY):spots[Math.floor(rand()*spots.length)];
+ let p=!cave&&!M&&i===0?id(38,30):!cave&&!M&&i===1?id(22,30):spots[Math.floor(rand()*spots.length)];
  if(dist(p,den)<2||p===start||mobs.some(m=>m.p===p)||cave&&places.some(s=>s.p===p)||nests.some(g=>dist(g,p)<4)){i--;continue}
  let type=(i+k)%3;
  let art=window.ZPF?.monsterArt(k,type)||'<svg viewBox="0 0 64 64" stroke="#151a31" stroke-width="3" stroke-linejoin="round"><path fill="'+['#6ee9dc','#cc95ff','#ff9367'][type]+'" d="'+['M7 45Q8 12 32 12T57 45Q52 56 32 52Q10 57 7 45','M20 24L3 12 7 39 15 34 22 48Q32 57 42 48L49 34 57 39 61 12 44 24 40 9 32 19 24 9Z','M6 48L11 35 3 24 19 24 18 8 32 18 46 8 45 24 61 24 53 35 58 48 32 55Z'][type]+'"/><path d="M18 28l9 5m10 0 9-5M28 42h8" stroke-linecap="round"/><circle cx="23" cy="21" r="3" fill="white" stroke="none"/></svg>';
@@ -1813,7 +1817,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  // glide: w ruchu odświeżamy minimapę razem z klatkami gry, a odkrywanie pól i pomiar szerokości tylko po wejściu na nowe pole
  let miniW=204,glideAt=0;
  function map(force,glide){const t=Date.now(),moved=pos!==mapPos;if(!force&&!glide&&!moved&&t<mapAt)return;mapAt=t+250;mapPos=pos;if(!glide||moved)miniW=mini.clientWidth||204;
-const big=BIG(),span=cave?N:big?N:30,tall=cave?H:span,px0=big?Math.min(16,Math.floor(976/N)):Math.floor(432/span),W2=span*px0,H2=tall*px0;
+const big=BIG(),span=cave?N:big?N:30,tall=cave||big?H:span,px0=big?Math.min(16,Math.floor(976/Math.max(N,H))):Math.floor(432/span),W2=span*px0,H2=tall*px0;
  // przybliżenie: płótno ma stały rozmiar, zmienia się tylko wycinek świata
  const Z=zoomOf(),w=span/Z,h=tall/Z,px=px0*Z;
  if(mini.width!==W2||mini.height!==H2){mini.width=W2;mini.height=H2}
@@ -1838,7 +1842,7 @@ const big=BIG(),span=cave?N:big?N:30,tall=cave?H:span,px0=big?Math.min(16,Math.f
  }
  // podkład minimapy: od razu proste barwy terenu, a po chwili malowana miniatura
  const MV={x:0,y:0,w:N,h:H,img:null},fog=el('canvas');fog.width=N;fog.height=H;const fogC=fog.getContext('2d');fogC.fillStyle='#0a1a24';fogC.fillRect(0,0,N,H);seenLoad();
- let flat=null;function terrain(){if(flat)return flat;flat=el('canvas');flat.width=N;flat.height=H;const c=flat.getContext('2d'),ink={g:ground,l:road,p:road,H:roof,h:shadow,r:water,w:water,b:'#bf8852',t:crown,s:'#8d8a96',x:ore,c:'#b9b4c0',e:shadow};for(let p=0;p<N*H;p++){c.fillStyle=ink[cells[p]]||ground;c.fillRect(X(p),Y(p),1,1)}return flat}
+ let flat=null;function terrain(){if(flat)return flat;flat=el('canvas');flat.width=N;flat.height=H;const c=flat.getContext('2d'),ink={g:ground,l:road,p:road,H:roof,h:shadow,r:water,w:water,b:'#bf8852',v:'#0c1c26',t:crown,s:'#8d8a96',x:ore,c:'#b9b4c0',e:shadow};for(let p=0;p<N*H;p++){c.fillStyle=ink[cells[p]]||ground;c.fillRect(X(p),Y(p),1,1)}return flat}
  if(D3)setTimeout(()=>{if(!dead)D3.mini(N*16,H*16).then(c=>{if(!dead&&!sharp){MV.img=c;map(true)}}).catch(()=>{})},900);
  let tap=0,direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,keys=new Map(),pending=false,ambushAt=0;
  const paused=()=>talk.open||!!root.querySelector('dialog.duel14d[open],dialog.plan22[open]')||$('drawer').open||document.hidden||document.body.classList.contains('reading9');
@@ -2276,7 +2280,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  release();queue=[];
  caveFloor=place==='down'?Math.min(5,caveFloor+1):place==='up'?Math.max(1,caveFloor-1):place==='gate'?floor||1:1;underworld=place==='exit'?null:k;
  if(place==='gate')fires.clear();
- landing=place==='gate'?[13,16]:place==='down'?[5,12]:place==='up'?[21,12]:[30,25];recap=null;if(place==='down')sfx('boss');if(place!=='exit')try{localStorage.removeItem(surfaceKey+'.cave'+(caveFloor>1?caveFloor:''))}catch{}panels()
+ landing=place==='gate'?[13,16]:place==='down'?[5,12]:place==='up'?[21,12]:window.ZPM?.has(k)?window.ZPM.make(k).gate.map((v,i)=>v+i):[30,25];recap=null;if(place==='down')sfx('boss');if(place!=='exit')try{localStorage.removeItem(surfaceKey+'.cave'+(caveFloor>1?caveFloor:''))}catch{}panels()
  }
  // Gospoda: wnętrze karczmy, odpoczynek przy ogniu i tablice z zadaniami
  function innRoom(rumor,s){
@@ -2389,7 +2393,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  }else if(s.type==='npc'){npcTalk(s,say,offer)}else if(s.type==='guide'){
  if(!guest)mark('mira');say(chapters[k][1]);say('Twój cel to '+bosses[k]+'. '+(Y(den)<CY?'Idź na północ':'Idź na południe')+(X(den)<CX?' i na zachód.':' i na wschód.')+' Przepuści cię dopiero, gdy pomożesz mieszkańcom w '+ALL+' misjach. Masz już '+misOf(k).n+'. Jego moc to '+BOSS.moc[k]+', twoja to '+power+'.');
  say('Na północ od placu jest wejście do groty. Relikt w jej głębi odsłoni legowisko bossa – ale potwory w środku atakują same i nie odzyskasz tam sił. Odpocznij w Gospodzie, zanim zejdziesz.');
- offer('Prowadź do groty',()=>{route(id(13+DX,5+DY));arrival=places.find(s=>s.type==='gate')})
+ offer('Prowadź do groty',()=>{route(id(GX,GY));arrival=places.find(s=>s.type==='gate')})
  }else if(s.type==='down'){
  const depth=home.game?.depth?.[k]||1,kills=home.game?.cavek?.[k+':'+caveFloor]||0;
  say('Schody prowadzą głębiej. Na każdym kolejnym piętrze potwory są silniejsze, ale łupy lepsze: +25% XP i ZC, częstsze przedmioty, a od 4. piętra rzadsze wyposażenie.');

@@ -160,7 +160,7 @@ window.showCompanion=async(sb,id)=>{
  panel.innerHTML=dressed(i,r.pet.xp,r.gear)+'<div><small>AKTYWNY PUPIL · '+ranks[rank(i)]+'</small><h3>'+safe(r.pet.name)+' · Poz. '+level(r.pet.xp)+'</h3>'+stats(r.pet.xp,r.gear,r.forge)+'<small>'+r.pet.xp+' XP · Wyprawy: '+(r.wins||0)+'</small></div>'
  if(location.pathname.endsWith('widz.html')&&(await sb.auth.getSession()).data.session?.user.id!==id){
  const challenge=document.createElement('button');challenge.className='btn btn-primary';challenge.textContent='Wyzwij pupila · 1 vs 1';panel.append(challenge);
- challenge.onclick=async()=>{challenge.disabled=true;const {error}=await sb.rpc('pet_duel',{cmd:'invite',ref:id});challenge.textContent=error?({limit:'Zaproszenie już wysłane lub limit wyzwań',pets:'Najpierw adoptuj pupila'}[error.message]||'Zaloguj się i spróbuj ponownie'):'Wysłano · ważne 24 h'}
+ challenge.onclick=async()=>{challenge.disabled=true;const {error}=await sb.rpc('pet_duel',{cmd:'invite',ref:id});challenge.textContent=error?({limit:'Zaproszenie już wysłane lub limit wyzwań',pets:'Najpierw adoptuj pupila'}[error.message]||'Zaloguj się i spróbuj ponownie'):'Wysłano z ostatnim planem. Ruchy zmienisz w Arenie.'}
  }
 };
 if(document.getElementById('shop')){
@@ -176,7 +176,6 @@ let smithItem=null,smithMessage='',reopenSmith=false;
 const SERIES=['mgły','żaru','nocy','burzy','świtu'],setOf=g=>{const c=[0,0,0,0,0];for(const n of Object.values(g||{}))if(n!=null&&n>=0)c[n%5]++;const m=Math.max(...c);return {s:c.indexOf(m),n:m,mult:m>=6?1.3:m>=5?1.2:m>=3?1.1:1}};
 const bonus=n=>home.game?.forge?.[n]||0,value=n=>val(n)+bonus(n),label=n=>item(n).replace('+'+val(n)+' ','+'+value(n)+' ')+(bonus(n)?' [+'+bonus(n)+']':'');
 let user=null,home={pets:{},total:0},selected=0,busy=false,ready=false,filter='all';
-function duelBox(cls){const d=el('dialog','','talk10 '+cls);d.addEventListener('close',()=>d.remove());d.addEventListener('keydown',e=>e.stopPropagation());root.append(d);return d}
 // ewolucja: stary wygląd rozbłyska i zmienia się w nowy
 function evolveShow(i,from,to,gear,name){
  const d=duelBox('evolve24'),old=el('div','','ev24 old'),fresh=el('div','','ev24 new'),n=evo(to),stage=el('div','','evs24');stage.style.setProperty('--beam',EVS[species[i][0]][1]);
@@ -191,6 +190,51 @@ function evoCheck(){
  const now=evo(p.xp),was=evoSeen.get(id);evoSeen.set(id,now);if(was==null||now<=was)return false;
  let tries=0;const wait=setInterval(()=>{if(home.active!==id||++tries>240){clearInterval(wait);return}if(document.hidden||document.querySelector('dialog[open],.beat')||!root.querySelector('.screen9'))return;clearInterval(wait);evolveShow(idx(id),xpAt(EVO[was]),home.pets[id].xp,home.game?.gear,p.name)},700);
  return true
+}
+// moc gatunku (klawisz R na mapie, ruch R w pojedynku)
+const PS=[['Ognisty oddech','🔥','Potężny cios ogniem (×3,4).'],['Lodowy pancerz','❄️','Tarcza na 5 s – obrażenia ×0,25.'],['Cień','🌑','Unikasz ataków przez 3 s.'],['Leśne zioła','🌿','Leczy 25% HP teraz i 25% po 2 s.'],['Burza','⚡','Trzy szybkie ciosy błyskawicą.'],['Gwiezdny pył','✨','Cios ×2 i +30 MP.']];
+ const PSMAP={dragon:0,ember:0,phoenix:0,sun:0,fox:0,szron:1,zefir:1,penguin:1,panda:1,ghost:2,void:2,onyx:2,luna:2,cat:2,gaj:3,paproc:3,mech:3,avo:3,jade:3,bunny:3,mokka:3,storm:4,wolf:4,time:4,dog:4,kometa:5,kosmos:5,pyl:5,prism:5,zorza:5,gold:5};
+const petKind=id=>PSMAP[id]??Math.max(0,idx(id))%6;
+// ---- pojedynek 1 vs 1: pięć tajnych ruchów; walkę liczy baza (nova_internal.duel_fight) ----
+const DUEL={C:['⚔','Cięcie','Najmocniejszy cios. Przebija barierę, ale unik go omija.'],B:['◈','Bariera','Osłabia zwykły cios i odbija unik. Przegrywa z cięciem.'],U:['➤','Unik','Omija całe cięcie i oddaje cios. Słaby na barierę.'],L:['✚','Leczenie','Odzyskujesz jedną czwartą zdrowia. Najwyżej 2 razy.'],R:['','','']};
+const duelR=['Mocny ogień, którego nic nie zatrzyma.','Rywal prawie nic ci nie robi, a ty trafiasz.','Rywal nie może cię trafić, a ty trafiasz.','Duże leczenie i lekki cios.','Mocny cios. Przerywa leczenie rywala.','Cios i trochę leczenia.'];
+const duelMove=(m,kind)=>m==='R'?[PS[kind][1],PS[kind][0],duelR[kind]+' Raz na walkę.']:DUEL[m];
+function duelBox(cls){const d=el('dialog','','talk10 '+cls);d.addEventListener('close',()=>d.remove());d.addEventListener('keydown',e=>e.stopPropagation());root.append(d);return d}
+// wybór pięciu ruchów; run(plan) zwraca treść błędu albo nic
+function duelPlan(rival,cta,run,start){
+ const kind=petKind(home.active||'cat'),d=duelBox('plan22'),plan=(/^[CBULR]{5}$/.test(start||'')?start:/^[CBULR]{5}$/.test(home.game?.duel||'')?home.game.duel:'').split('');
+ const row=el('ol','','moves22'),pick=el('div','','pick22'),note=el('p','','note22'),count=m=>plan.filter(x=>x===m).length,full=m=>plan.length>=5||m==='L'&&count('L')>=2||m==='R'&&count('R')>=1;
+ const go=btn(cta,async()=>{go.disabled=true;note.textContent='Wysyłam…';const bad=await run(plan.join(''));if(bad){note.textContent=bad;go.disabled=false;return}if(home.game)home.game.duel=plan.join('');d.close()},'primary');
+ function draw(){
+ row.replaceChildren(...[0,1,2,3,4].map(i=>{const m=plan[i],li=el('li'),b=btn('',()=>{plan.splice(i,1);draw()},'slot22'+(m?' on':''));b.append(el('i',m?duelMove(m,kind)[0]:String(i+1)),el('span',m?duelMove(m,kind)[1]:'Runda '+(i+1)));b.disabled=!m;b.setAttribute('aria-label',m?'Runda '+(i+1)+': '+duelMove(m,kind)[1]+', usuń':'Runda '+(i+1)+', pusta');li.append(b);return li}));
+ pick.replaceChildren(...Object.keys(DUEL).map(m=>{const [ic,name,text]=duelMove(m,kind),b=btn('',()=>{plan.push(m);sfx('pop');draw()},'move22');b.append(el('i',ic),el('b',name),el('small',text));b.disabled=full(m);return b}));
+ go.disabled=plan.length<5;note.textContent=plan.length<5?'Wybierz jeszcze '+(5-plan.length)+'.':'Gotowe. Kliknij ruch u góry, żeby go zmienić.'}
+ draw();d.append(el('small','Pojedynek z '+rival),el('h3','Ułóż pięć ruchów'),el('p','Rywal zobaczy je dopiero w walce. Poziom i sprzęt dają przewagę, ale dobry plan potrafi ją odrobić.'),row,pick,note,go,btn('Anuluj',()=>d.close()));d.showModal()
+}
+// powtórka walki runda po rundzie
+function duelShow(row){
+ const F=row?.fight;if(!row?.cards||row.cards.length<2||!F?.log)return;
+ const me=row.sent?0:1,d=duelBox('duel14d'),title=el('h3','Runda 1'),ring=el('div','','ring14'),log=el('ol','','log22'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const side=(n,name)=>{const c=row.cards[n],x=el('div','','fighter14'),a=el('span','','art22'),bar=el('div','','hp22'),v=el('em'),i=el('u'),mv=el('strong','','mv22');a.innerHTML=dressed(Math.max(0,idx(c.active)),c.pet?.xp||0,c.gear||{});bar.append(i,v);x.append(a,el('b',name),el('small',(c.pet?.name||'Pupil')+' · poziom '+level(c.pet?.xp||0)),bar,mv);
+ const max=F.hp[n];return{x,a,mv,c,n,set(h){v.textContent=h+' / '+max;i.style.width=100*h/max+'%'}}};
+ const L=side(me,'Ty'),R=side(1-me,row.rival);L.set(F.hp[me]);R.set(F.hp[1-me]);ring.append(L.x,el('strong','VS','vs14'),R.x);
+ const edge=me?1/F.edge:F.edge,p=Math.round(edge*100-100);
+ log.append(el('li','','top22'));log.firstChild.append(el('span','Ty'),el('b','cios'),el('b','cios'),el('span',row.rival));
+ let i=0,timer=0;const end=btn('Pomiń',()=>i<F.log.length?skip():d.close());
+ const pop=(s,t,c)=>{const e=el('strong',t,'pop22 '+c);s.x.append(e);setTimeout(()=>e.remove(),1000)};
+ function round(quiet){
+ const r=F.log[i],k=me?[1,0]:[0,1],mv=[r[0],r[1]],hit=[r[2],r[3]],heal=[r[4],r[5]],hp=[r[6],r[7]];
+ [L,R].forEach((s,j)=>{const n=k[j],m=duelMove(mv[n],F.kind[n]);s.mv.textContent=m[0]+' '+m[1];s.set(hp[n]);
+ if(quiet)return;if(hit[1-n])pop(s,'−'+hit[1-n],'bad');else if('CBUR'.includes(mv[1-n]))pop(s,'Pudło!','miss');if(heal[n])pop(s,'+'+heal[n],'good');
+ if(!calm&&hit[n])s.a.animate([{transform:'none'},{transform:'translateX('+(j?-34:34)+'px) rotate('+(j?-6:6)+'deg)'},{transform:'none'}],{duration:420,easing:'ease-out'})});
+ if(!quiet)sfx(hit[k[0]]>hit[k[1]]?'crit':'hit');
+ const a=duelMove(mv[k[0]],F.kind[k[0]]),b=duelMove(mv[k[1]],F.kind[k[1]]),li=el('li');li.append(el('span',a[0]+' '+a[1]),el('b',(hit[k[0]]?'−'+hit[k[0]]:'0')+(heal[k[0]]?' / +'+heal[k[0]]:'')),el('b',(hit[k[1]]?'−'+hit[k[1]]:'0')+(heal[k[1]]?' / +'+heal[k[1]]:'')),el('span',b[1]+' '+b[0]));log.append(li);
+ title.textContent='Runda '+(++i)}
+ function done(){title.textContent=row.draw?'Remis':row.won?'Wygrana!':'Przegrana';if(!row.draw){(row.won?L:R).x.classList.add('won14');(row.won?R:L).x.classList.add('lost14')}sfx(row.won?'win':'lose');end.textContent='Zamknij';
+ log.before(el('p',Math.abs(p)<3?'Pupile były równie silne. Zdecydował plan.':p>0?'Poziom i sprzęt dały ci '+p+'% mocniejsze ciosy.':'Poziom i sprzęt dały rywalowi '+Math.round(100/edge-100)+'% mocniejsze ciosy.','edge22'))}
+ function next(){if(!d.isConnected||!d.open)return;if(i>=F.log.length)return done();round();timer=setTimeout(next,1350)}
+ function skip(){clearTimeout(timer);while(i<F.log.length)round(true);done()}
+ d.append(el('small','Pojedynek 1 vs 1 · '+row.rival),title,ring,log,end);d.showModal();timer=setTimeout(next,700)
 }
 const threshold=i=>i<3?300*[0,1,2].filter(j=>home.pets[species[j][0]]).length:petXp[order.indexOf(i)],bossOf=i=>petBoss(order.indexOf(i)),bossDone=i=>bossOf(i)<0||!!home.game?.boss?.[bossOf(i)];
 const canAdopt=i=>!home.pets[species[i][0]]&&(home.active?home.total>=threshold(i)&&bossDone(i):i<3);
@@ -1697,12 +1741,10 @@ const big=BIG(),span=cave?N:big?N:30,w=span,h=cave?H:span,px=big?Math.min(16,Mat
  let flat=null;function terrain(){if(flat)return flat;flat=el('canvas');flat.width=N;flat.height=H;const c=flat.getContext('2d'),ink={g:ground,l:road,p:road,H:roof,h:shadow,r:water,w:water,b:'#bf8852',t:crown,s:'#8d8a96',x:ore,c:'#b9b4c0',e:shadow};for(let p=0;p<N*H;p++){c.fillStyle=ink[cells[p]]||ground;c.fillRect(X(p),Y(p),1,1)}return flat}
  if(D3)setTimeout(()=>{if(!dead)D3.mini(N*16,H*16).then(c=>{if(!dead){MV.img=c;map(true)}}).catch(()=>{})},900);
  let tap=0,direction=0,enemy=null,shield=0,evade=0,nextMove=0,patrol=0,regen=0,keys=new Map(),pending=false,ambushAt=0;
- const paused=()=>talk.open||$('drawer').open||document.hidden||document.body.classList.contains('reading9');
+ const paused=()=>talk.open||!!root.querySelector('dialog.duel14d[open],dialog.plan22[open]')||$('drawer').open||document.hidden||document.body.classList.contains('reading9');
  const effects=['Cięcie','Bariera','Unik','Leczenie'],cost=[20,25,15,35],delay=[3,6,4,9];
  let psBtn=null;
- const PS=[['Ognisty oddech','🔥','Potężny cios ogniem (×3,4).'],['Lodowy pancerz','❄️','Tarcza na 5 s – obrażenia ×0,25.'],['Cień','🌑','Unikasz ataków przez 3 s.'],['Leśne zioła','🌿','Leczy 25% HP teraz i 25% po 2 s.'],['Burza','⚡','Trzy szybkie ciosy błyskawicą.'],['Gwiezdny pył','✨','Cios ×2 i +30 MP.']];
- const PSMAP={dragon:0,ember:0,phoenix:0,sun:0,fox:0,szron:1,zefir:1,penguin:1,panda:1,ghost:2,void:2,onyx:2,luna:2,cat:2,gaj:3,paproc:3,mech:3,avo:3,jade:3,bunny:3,mokka:3,storm:4,wolf:4,time:4,dog:4,kometa:5,kosmos:5,pyl:5,prism:5,zorza:5,gold:5};
- const psi=PSMAP[home.active]??(Math.max(0,idx(home.active||'cat'))%6),ps=PS[psi];let psAt=0;
+ const psi=petKind(home.active||'cat'),ps=PS[psi];let psAt=0;
  function petSkill(){if(paused()||guest||Date.now()<psAt||pending)return;psAt=Date.now()+20000;
  if(psi===0)hurt(3.4);if(psi===1)shield=Date.now()+5000;if(psi===2)evade=Date.now()+3000;if(psi===3){v.hp=Math.min(max,v.hp+Math.ceil(max*.25));setTimeout(()=>{v.hp=Math.min(max,v.hp+Math.ceil(max*.25));paint()},2000)}
  if(psi===4){hurt(1.1);setTimeout(()=>hurt(1.1),180);setTimeout(()=>hurt(1.1),360)}if(psi===5){hurt(2);v.mp=Math.min(mpMax,v.mp+30)}
@@ -2299,20 +2341,14 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  for(const [pid,o] of peers)if(!seen.has(pid)){o.node.remove();peers.delete(pid)}};
  // pojedynek z graczem obok (zaproszenie przez pet_duel + powiadomienie na żywo)
  const say=(ev,p)=>Promise.resolve(town.send?.({type:'broadcast',event:ev,payload:{i:user.id,n:nick,...p}})).catch(()=>{});
- function duelShow(row){if(!row?.cards||row.cards.length<2)return;const [A,B]=row.cards,mine=row.sent?A:B,their=row.sent?B:A;
- talk.className='talk10 duel14d';talk.replaceChildren(el('small','Pojedynek 1 vs 1 · '+row.rival),el('h3','Walka trwa…'));
- const ring=el('div','','ring14');const side=(c,lbl)=>{const d=el('div','','fighter14');const art=el('span');art.innerHTML=dressed(Math.max(0,idx(c.active)),c.pet?.xp||0,c.gear||{});d.append(art,el('b',lbl),el('small',(c.pet?.name||'Pupil')+' · moc '+c.power));return d};
- ring.append(side(mine,'Ty'),el('strong','VS','vs14'),side(their,row.rival));talk.append(ring);talk.append(btn('Zamknij',()=>talk.close()));talk.showModal();
- const f=ring.querySelectorAll('.fighter14');f.forEach((x,j)=>x.animate([{transform:'translateX(0)'},{transform:'translateX('+(j?-28:28)+'px)'},{transform:'translateX(0)'}],{duration:420,iterations:3}));sfx('hit');setTimeout(()=>sfx('crit'),500);
- setTimeout(()=>{if(!talk.open)return;talk.querySelector('h3').textContent=row.won?'Wygrana! 🏆':'Przegrana…';f[row.won?1:0].classList.add('lost14');f[row.won?0:1].classList.add('won14');sfx(row.won?'win':'lose')},1400)}
  function peerMenu(pid){const o=peers.get(pid);if(!o||fighting||busy)return;release();queue=[];
  talk.className='talk10';talk.replaceChildren(el('small','Gracz w osadzie'),el('h3',o.n));
- const go=btn('⚔ Wyzwij na pojedynek',async()=>{go.disabled=true;go.textContent='Wysyłam…';
- const {data,error}=await sb.rpc('pet_duel',{cmd:'invite',ref:pid});
- if(error){go.textContent=({limit:'Wyzwanie już wysłane albo limit 10 na godzinę',pets:'Ten gracz nie ma jeszcze pupila'}[error.message]||'Nie udało się wysłać wyzwania');return}
+ const go=btn('⚔ Wyzwij na pojedynek',()=>duelPlan(o.n,'Wyślij wyzwanie',async plan=>{
+ const {data,error}=await sb.rpc('pet_duel',{cmd:'invite',ref:pid,plan});
+ if(error)return {limit:'Wyzwanie już wysłane albo limit 10 na godzinę.',pets:'Ten gracz nie ma jeszcze pupila.'}[error.message]||'Nie udało się wysłać wyzwania. Spróbuj ponownie.';
  const row=(data||[]).find(r=>r.sent&&r.status==='open'&&r.rival_id===pid)||(data||[]).find(r=>r.sent&&r.status==='open');
- if(row)say('duel',{to:pid,id:row.id});go.textContent='Wysłano! Czekamy na odpowiedź…';log.textContent='Wyzwanie wysłane do '+o.n+'. Ważne 24 h – znajdziesz je też w Arenie.'},'primary');
- talk.append(el('p','Wyzwij tego gracza na pojedynek pupili. Wynik zależy od mocy obu pupili (poziom + wyposażenie + zestawy).'),go,btn('🔁 Wymiana przedmiotów',()=>tradeDialog(pid,o.n)),btn('Zamknij',()=>talk.close()));talk.showModal()}
+ if(row)say('duel',{to:pid,id:row.id});go.disabled=true;go.textContent='Wysłano! Czekamy na odpowiedź…';log.textContent='Wyzwanie wysłane do '+o.n+'. Ważne 24 h – znajdziesz je też w Arenie.'}),'primary');
+ talk.append(el('p','Wyzwij tego gracza na pojedynek pupili. Układasz pięć ruchów, a rywal swoje. Liczą się plan, poziom i sprzęt.'),go,btn('🔁 Wymiana przedmiotów',()=>tradeDialog(pid,o.n)),btn('Zamknij',()=>talk.close()));talk.showModal()}
  async function tradeDialog(pid,name){let give=null,want=null;const mine=freeItems(home.game);
  talk.className='talk10 trade14d';talk.replaceChildren(el('small','Wymiana z '+name),el('h3','Co dajesz?'));
  if(!mine.length){talk.append(el('p','Nie masz wolnych przedmiotów do wymiany (założony przedmiot musisz mieć w 2 sztukach).'),btn('Zamknij',()=>talk.close()));if(!talk.open)talk.showModal();return}
@@ -2338,9 +2374,9 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  town.on('broadcast',{event:'duel'},async msg=>{const w=msg?.payload;if(dead||!w||w.to!==user.id||!fresh17(w.id))return;
  const {data:duels}=await sb.rpc('pet_duel',{cmd:'list'});const row=(duels||[]).find(o=>o.id===w.id&&!o.sent&&o.status==='open');if(dead||!row||fighting||busy)return;
  const m={id:row.id,i:row.rival_id,n:row.rival};if(talk.open)talk.close();release();queue=[];sfx('boss');
- talk.className='talk10';talk.replaceChildren(el('small','Wyzwanie na pojedynek'),el('h3',String(m.n||'Gracz').slice(0,18)+' wyzywa cię!'),el('p','Przyjmij, a pupile od razu staną do walki. Możesz też odrzucić.'));
- const yes=btn('Przyjmij',async()=>{yes.disabled=true;const {data,error}=await sb.rpc('pet_duel',{cmd:'accept',ref:m.id});if(error){yes.textContent='Wyzwanie wygasło';return}
- say('duelr',{to:m.i,id:m.id});achLoad();duelShow((data||[]).find(r=>r.id===m.id))},'primary');
+ talk.className='talk10';talk.replaceChildren(el('small','Wyzwanie na pojedynek'),el('h3',String(m.n||'Gracz').slice(0,18)+' wyzywa cię!'),el('p','Przyjmij, ułóż pięć ruchów i zobacz walkę. Możesz też odrzucić.'));
+ const yes=btn('Przyjmij',()=>duelPlan(String(m.n||'Gracz').slice(0,18),'Walcz',async plan=>{const {data,error}=await sb.rpc('pet_duel',{cmd:'accept',ref:m.id,plan});if(error)return error.message==='expired'?'Wyzwanie wygasło.':'Nie udało się. Spróbuj ponownie.';
+ say('duelr',{to:m.i,id:m.id});achLoad();talk.close();duelShow((data||[]).find(r=>r.id===m.id))}),'primary');
  const no=btn('Odrzuć',async()=>{talk.close();await sb.rpc('pet_duel',{cmd:'cancel',ref:m.id});say('duelr',{to:m.i,id:m.id,no:true})});
  talk.append(yes,no);talk.showModal()});
  town.on('broadcast',{event:'duelr'},async msg=>{const m=msg?.payload;if(dead||!m||m.to!==user.id)return;
@@ -2556,23 +2592,23 @@ let seq=0;
 async function petRank(kind){const box=$('petRank');if(!box)return;box.querySelectorAll('[data-rk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rk===kind)));const list=box.querySelector('ol');list.textContent='Ładowanie…';
  if(kind==='druzyny'){const {data,error}=await sb.rpc('pet_guild',{cmd:'list'});list.replaceChildren();if(error||!data?.length){list.textContent=error?'Zaloguj się, by zobaczyć drużyny.':'Nie ma jeszcze drużyn.';return}data.forEach((g,i)=>{const li=document.createElement('li'),a=el('div','','rk12'+(myGuild?.id===g.id?' me':''));a.append(el('b','#'+(i+1)),el('span','['+g.tag+'] '+g.name),el('em',g.members+' członków · rajd w tym tyg.: '+g.raid),el('strong',g.xp+' XP'));li.append(a);list.append(li)});return}
  const {data,error}=await sb.rpc('pet_ranking',{p_kind:kind,p_limit:20});list.replaceChildren();if(error||!data?.length){list.textContent=error?'Nie udało się pobrać rankingu.':'Nikt jeszcze nie ma pupila.';return}for(const r of data){const li=document.createElement('li');const a=document.createElement('a');a.href='widz.html?id='+encodeURIComponent(r.id);a.className='rk12'+(user?.id===r.id?' me':'');const sp=species.findIndex(x=>x[0]===r.active);a.append(el('b','#'+r.rn),el('span',(r.tag?'['+r.tag+'] ':'')+r.nick),el('em',(r.pet||'')+(sp>=0?' · '+species[sp][1]:'')),el('strong',kind==='wins'?r.wins+' wygr.':kind==='kolekcja'?r.kolekcja+'/31':kind==='rajd'?(r.rajd||0)+' obr.':kind==='odznaki'?(r.odznaki||0)+'/19':r.xp+' XP'));li.append(a);list.append(li)}}
- async function arena(cmd='list',ref=null){petRank($('petRank')?.querySelector('[aria-pressed=true]')?.dataset.rk||'xp');
+ async function arena(cmd='list',ref=null,plan){petRank($('petRank')?.querySelector('[aria-pressed=true]')?.dataset.rk||'xp');
  const area=$('duelList'),n=++seq;area.textContent='Ładowanie…';
  if(!user){area.textContent='Zaloguj się, by walczyć.';return}
- const {data,error}=await sb.rpc('pet_duel',{cmd,ref});
- if(seq!==n)return;
+ const {data,error}=await sb.rpc('pet_duel',{cmd,ref,...(plan?{plan}:{})});
+ if(seq!==n)return error?.message;
  area.replaceChildren();
- if(error||!data?.length){area.textContent=error?'Nie udało się odświeżyć pojedynków.':'Brak pojedynków. Wyzwij widza na jego profilu.';return}
+ if(error||!data?.length){area.textContent=error?'Nie udało się odświeżyć pojedynków.':'Brak pojedynków. Wyzwij gracza na mapie albo widza na jego profilu.';return error?.message}
  for(const r of data){
  const row=el('article','','duel');row.append(el('strong',r.rival));
  if(r.status==='open'){
- if(!r.sent)row.append(btn('Przyjmij',()=>arena('accept',r.id),'primary'));
+ const ask=(cta,op)=>()=>duelPlan(r.rival,cta,async plan=>{const bad=await arena(op,r.id,plan);if(bad)return bad==='expired'?'Wyzwanie wygasło.':'Nie udało się. Spróbuj ponownie.'},r.plan);
+ row.append(r.sent?btn('Zmień ruchy',ask('Zapisz ruchy','plan')):btn('Przyjmij',ask('Walcz','accept'),'primary'));
  row.append(btn(r.sent?'Wycofaj zaproszenie':'Odrzuć',()=>arena('cancel',r.id)))
  }else{
- const [l,h]=r.sent?r.cards:[...r.cards].reverse(),stage=el('div','','bout');
- stage.innerHTML=dressed(idx(l.active),l.pet.xp,l.gear)+'<b>VS</b>'+dressed(idx(h.active),h.pet.xp,h.gear);
- stage.classList.add(r.won?'leftWins':'rightWins');const d=el('details'),result=el('summary',(r.won?'Wygrana':'Przegrana')+' · '+l.power+' vs '+h.power);
- d.append(result,stage,el('p',l.pet.name+' kontra '+h.pet.name));row.append(d);d.open=cmd==='accept'&&ref===r.id
+ const [l,h]=r.sent?r.cards:[...r.cards].reverse();
+ row.append(el('span',r.draw?'Remis':r.won?'Wygrana':'Przegrana','res22'+(r.draw?'':r.won?' ok':' no')),el('small',l.pet.name+' kontra '+h.pet.name));if(r.fight)row.append(btn('Zobacz walkę',()=>duelShow(r)));
+ if(cmd==='accept'&&ref===r.id)duelShow(r)
  }area.append(row)
  }
 }

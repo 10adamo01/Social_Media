@@ -21,7 +21,7 @@ extras.push(['ember','Lis żaru',3,'#ec633d'],['mokka','Miś kawowy',4,'#c38958'
 extras.slice(9).forEach(([id,n,b,c])=>species.push([id,n,n,c]));
 const order=[0,1,2,3,4,5,12,13,15,21,22,23,24,6,8,16,17,25,7,9,14,18,26,10,19,20,27,28,29,30,11],grade=n=>n<7?0:n<13?1:n<18?2:n<23?3:n<27?4:n<30?5:6;
 const ranks=['Podstawowy','Niepospolity','Rzadki','Epicki','Legendarny','Mityczny','Nie do zdobycia'],inks=['#c5d5e0','#76eba9','#79beff','#c999ff','#ff7887','#ffd064','#8ffffe'];
-const rank=i=>grade(order.indexOf(i)),level=x=>Math.min(100,1+Math.floor(x/100)),evo=x=>[10,25,50].filter(t=>t<=level(x)).length;
+const rank=i=>grade(order.indexOf(i)),level=x=>Math.min(100,Math.max(1,Math.floor((Math.sqrt(3025+20*x)-45)/10))),evo=x=>[10,25,50].filter(t=>t<=level(x)).length;
 function art(i,x=0,skin=null,kit={}){
  if(i>=12){
  const k=i-12,t=Math.floor(k/3)%3,c=tones[t],shape=['M0 10Q-21 -6 8 -19Q17 5 0 10ZM0 10L5 -8','M0 -16L11 0 0 16 -11 0ZM0 -16V16M-11 0H11','M0 -17L5 -5 17 0 5 5 0 17 -5 5 -17 0 -5 -5Z'][t];

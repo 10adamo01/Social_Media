@@ -314,7 +314,7 @@ body.reading9 #zoo .fold9{display:flex!important;align-items:center;justify-cont
  #zoo:has(.beat){padding-top:0}.mast:has(+#zoo .beat){display:none}
  #zoo #adventure:has(.beat){margin:4px 0}
  #zoo .beat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;max-width:none;padding:0}
- #zoo .beat>:is(.beatHead,progress,.beatHelp,.beatFoot,.chapterReward){grid-column:1/-1;margin:0}
+ #zoo .beat>:is(.beatHead,.vs19,.beatHelp,.beatFoot,.result19){grid-column:1/-1;margin:0}
  #zoo .beat>.wild{grid-area:3/1;margin:0;aspect-ratio:2.4}#zoo .beat>.scoreBox{grid-area:4/1/5/3}#zoo .beat>.tracks{grid-area:3/2;margin:0;gap:4px}#zoo .beat .track{height:auto;min-height:48px}#zoo .beat .caption{font-size:12px}#zoo .beat .caption span{display:none}
 }
 @media (max-height:520px) and (orientation:landscape) and (max-width:740px){
@@ -408,3 +408,31 @@ body.reading9 #zoo .fold9{display:flex!important;align-items:center;justify-cont
 @media (max-width:760px),(max-height:520px){#zoo .track18 .go18{min-height:44px}#zoo .quest9:not(.qopen) .track18 .go18{display:none}}
 #zoo .screen9:not(:has(.raid14:not([hidden]))) .target9{top:var(--qb,190px)!important}
 @media (max-height:520px) and (orientation:landscape){#zoo .npc18{display:none}#zoo .talk10 p{margin-block:4px}}
+
+/* ===== 9. Walka z bossem, groty i cele misji ===== */
+#zoo .vs19{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 10px}
+#zoo .vs19>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:baseline;min-width:0}
+#zoo .vs19 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--ui-f3)}
+#zoo .vs19 span{font-size:var(--ui-f2);font-variant-numeric:tabular-nums;color:var(--ui-muted)}
+#zoo .vs19 i{grid-column:1/-1;height:12px;border-radius:99px;background:linear-gradient(90deg,#4fe0a0,#7af2dc) 0/var(--pct,100%) 100% no-repeat,#ffffff1c;transition:background-size .25s}
+#zoo .vs19 .foe19 i{background-image:linear-gradient(90deg,#ff6b57,#ff9a5c)}
+#zoo .vs19 .ally19.low i{background-image:linear-gradient(90deg,#ff4d5e,#ffb04d)}
+#zoo .dmg19{position:absolute;bottom:58%;z-index:3;pointer-events:none;color:#fff;font:900 clamp(16px,3.4cqw,26px)/1 Inter,system-ui,sans-serif;text-shadow:0 2px 6px #000c,0 0 3px #000;animation:dmg19 .9s ease-out forwards}
+#zoo .dmg19.enemy19{right:22%}#zoo .dmg19.mine19{left:20%;color:#ff9a90}#zoo .dmg19.enemy19.big{color:#ffe370;font-size:clamp(20px,4.6cqw,36px)}#zoo .dmg19.mine19.big{color:#ff5f5f;font-size:clamp(20px,4.2cqw,32px)}
+@keyframes dmg19{from{transform:translateY(8px) scale(.7);opacity:0}20%{transform:none;opacity:1}to{transform:translateY(-34px);opacity:0}}
+#zoo .wild.lost .ally{opacity:.35;filter:grayscale(1);transform:rotate(-14deg) translateY(8%);transition:.6s}
+#zoo .result19{padding:12px 14px;margin:10px 0;border:1px solid var(--ui-line2);border-radius:var(--ui-r2);background:var(--ui-card)}
+#zoo .result19 :is(h4,p){margin:0 0 6px}#zoo .result19 .story19{color:var(--ui-muted);font-size:var(--ui-f3)}
+#zoo .result19 .loot14{margin:8px 0}
+#zoo .boss19{display:flex;gap:12px;align-items:center;margin:6px 0 10px;padding:10px;border:1px solid var(--ui-line2);border-radius:var(--ui-r2);background:var(--ui-card);text-align:left}
+#zoo .boss19>span{flex:0 0 76px}#zoo .boss19 svg{width:76px;height:auto;display:block}
+#zoo .boss19 b,#zoo .boss19 small{display:block}#zoo .boss19 small{color:var(--ui-muted);font-size:var(--ui-f2);margin:2px 0 4px}
+#zoo .boss19 p{margin:2px 0;font-size:var(--ui-f3)}#zoo .talk10 .boss19 .ok19{color:#8ff0c0}#zoo .talk10 .boss19 .low19{color:#ffc18a}
+#zoo .req19{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px}#zoo .req19 li{padding:6px 10px;border-radius:var(--ui-r1);background:#ffffff0d;color:var(--ui-muted)}#zoo .req19 .ok{color:#8ff0c0}
+#zoo .sprite.trace19{z-index:3;pointer-events:none}#zoo .sprite.trace19 svg{width:46px;height:46px;margin:4px}
+#zoo .trace19>b,#zoo .elite19 .nest18 b{white-space:nowrap}
+#zoo .trace19>b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding:1px 8px;border-radius:8px;background:#2b2208e6;border:1px solid #fff17677;color:#fff6b8;font:800 12px/1.5 Inter,system-ui,sans-serif}
+#zoo .sprite.elite19>svg{width:84px;height:84px;margin:-32px 0 0 -15px}#zoo .sprite.elite19 .nest18{bottom:calc(100% + 34px)}
+#zoo .elite19 .nest18 b{background:#2b2208e6;border-color:#fff17677;color:#fff6b8}
+@media(prefers-reduced-motion:reduce){#zoo .dmg19{animation-duration:.01s;animation-delay:.7s;animation-fill-mode:both}#zoo .vs19 i{transition:none}}
+@media(max-height:520px) and (orientation:landscape){#zoo .vs19{margin:0}#zoo .vs19>div{grid-template-columns:auto auto 1fr;align-items:center}#zoo .vs19 i{grid-column:auto;height:9px}#zoo .beat.end19{display:block}#zoo .beat.end19 .wild{max-height:38vh;margin:0 0 6px}#zoo .boss19>span{display:none}#zoo .talk10 .boss19{padding:6px 10px;margin:4px 0}#zoo:has(.beat) #petTabs{display:none}}

@@ -144,7 +144,7 @@ function gearIcon(id,size=84){
 }
 function metal(n){return '<g transform="scale('+[.8,.66,.72,.69,.34,.32][slot(n)]+')">'+gearArt(n)+'</g>'}
 function dressed(i,x=0,g={}){
- const a=evo(x),c=EVS[species[i][0]][1],s=[.78,.84,.89,.93,.95][a];
+ const a=evo(x),c=EVS[species[i][0]][1],s=.9; // każdy etap ma tę samą wielkość
  return art(i,x,null,g||{}).replace(/(<svg[^>]*>)/,'$1<g transform="translate(110 198) scale('+s+') translate(-110 -198)">'+(a>=4?'<circle class="orbit" cx="110" cy="106" r="98" stroke="'+c+'" stroke-dasharray="9 12" fill="none"/>':'')).replace('</svg>','</g></svg>')
 }
 function stats(x,g={},forge={}){
@@ -1399,7 +1399,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  let job=POSES.get(key);
  if(!job){job=poseLine=poseLine.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,20))).then(()=>{if(dead||!PH.scene)return null;
  const list=mon?window.ZPF?.monsterPoses?.(+mon[1],+mon[2]):petPoses(src);if(!list)return null;
- const r=Math.min(ent.node.classList.contains('peer12')?1.5:2,window.devicePixelRatio||1),cw=Math.ceil(ent.w*(1+2*PADX)*r),ch=Math.ceil(ent.h*(1+PADT+PADB)*r),cols=Math.ceil(Math.sqrt(list.length*ch/cw)),rows=Math.ceil(list.length/cols);
+ const r=Math.min(2,window.devicePixelRatio||1),cw=Math.ceil(ent.w*(1+2*PADX)*r),ch=Math.ceil(ent.h*(1+PADT+PADB)*r),cols=Math.ceil(Math.sqrt(list.length*ch/cw)),rows=Math.ceil(list.length/cols);
  const iw=ent.w*r,ih=ent.h*r,ix=(cw-iw)/2,iy=ent.h*PADT*r;
  const txt='<svg xmlns="http://www.w3.org/2000/svg" width="'+cols*cw+'" height="'+rows*ch+'">'+list.map(([n,q],i)=>'<svg x="'+i%cols*cw+'" y="'+Math.floor(i/cols)*ch+'" width="'+cw+'" height="'+ch+'">'+q.replace('<svg','<svg overflow="visible" x="'+ix+'" y="'+iy+'" width="'+iw+'" height="'+ih+'"')+'</svg>').join('')+'</svg>';
  return svgTex(txt,key,cols*cw,rows*ch).then(()=>{const t=PH.scene?.textures.get(key);if(!t||dead)return null;const names=new Set();list.forEach(([n],i)=>{t.add(n,0,i%cols*cw,Math.floor(i/cols)*ch,cw,ch);names.add(n)});return {key,names,mon:!!mon,w:cw/r,h:ch/r,oy:(iy+ih)/ch}})}).catch(()=>null);POSES.set(key,job)}
@@ -1447,7 +1447,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  if(/translateY/.test(t))PH.scene.tweens.add({targets:ent,oy:ent.oy-10,duration:Math.max(40,d/2),yoyo:true})}
  function applyLook(ent){const n=ent.node,img=ent.img;if(!img||img.tintMode===Phaser.TintModes?.FILL)return;
  if(n.classList.contains('dead14')){img.setTint(0x777777);img.setAlpha(.55)}else if(view.classList.contains('night14')&&n.classList.contains('monster'))img.setTint(0x9fb6ff);else img.clearTint();
- if(!n.classList.contains('dead14')&&!ent.opened)img.setAlpha(n.classList.contains('peer12')?.88:1)}
+ if(!n.classList.contains('dead14')&&!ent.opened)img.setAlpha(1)}
  function sync(node,instant){const ent=SPR.get(node);if(!ent?.img)return;const img=ent.img;
  const st=node.className+'|'+node.hidden+'|'+node.isConnected;
  if(st!==ent.st){ent.st=st;const vis=!node.hidden&&node.isConnected&&!node.classList.contains('snapgone');if(img.visible!==vis)img.setVisible(vis);

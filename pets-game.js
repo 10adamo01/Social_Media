@@ -2014,14 +2014,17 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  if(!s||busy||fighting||dead)return;
  release();queue=[];
  const close=()=>talk.close();
- talk.className='talk10';talk.replaceChildren(el('small',region),el('h3',s.name));
+ talk.removeAttribute('autofocus');talk.className='talk10';talk.replaceChildren(el('small',region),el('h3',s.name));
  function say(t){talk.append(el('p',t))}
  function offer(t,fn){talk.append(btn(t,()=>{close();fn()},'primary'))}
  if(s.type==='work'){tradeWindow(s);return}if(s.type==='smith'){
  const bag=home.game?.bag||{},ids=Object.keys(bag).map(Number).filter(n=>bag[n]>0).sort((a,b)=>Number(gear[slot(b)]===b)-Number(gear[slot(a)]===a)||b-a);
  const ore=home.game?.ore||0;
- talk.classList.add('forge11');
- talk.append(el('strong','◆ '+ore+' rudy  ·  '+(3-(home.game?.huntCount||0)%3)+' do następnej','ore11'));
+ talk.classList.add('forge11');talk.setAttribute('autofocus','');
+ // materiały gracza: najpierw to, czego używa kowal, dalej reszta zapasów
+ if(!guest){const inv=home.game?.work?.inv||[],have=n=>n===12?ore:n===11?home.game?.fangs||0:inv[n]||0,box=el('div','','mats24'),row=el('div','','matrow24'),tell=el('p','','mattip24');let open=-1;
+ for(const n of [12,1,...goods.keys()].filter((n,j,a)=>a.indexOf(n)===j&&(n===12||n===1||have(n)))){const b=goodTile(n,have(n),()=>{open=open===n?-1:n;row.childNodes.forEach(x=>{const on=x===b&&open===n;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});tell.textContent=open<0?'':goods[n]+': '+goodInfo[n]+(n===12?' Następna za '+(3-(home.game?.huntCount||0)%3)+' z polowań.':'')});row.append(b)}
+ tell.setAttribute('role','status');box.append(el('small','Twoje materiały · kliknij, by zobaczyć, skąd są','smithHint'),row,tell);talk.append(box)}
  if(guest||!ids.length){
  say(guest?'Adoptuj pupila i przynieś pierwszy łup.':'W plecaku nie ma jeszcze sprzętu.');
  say('Za co trzecie nagradzane polowanie dostajesz rudę. Jest też szansa na przedmiot, a Szczęście ją zwiększa.');
@@ -2058,7 +2061,8 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  }
  const forge=btn(lv===15?'Maksymalny poziom':('Ulepsz do +'+(lv+1)+' · '+cost+' rudy'+(cr?' · '+cr+' kryszt.':'')),()=>send('forge'),'primary');
  forge.disabled=lv===15||ore<cost||craft<needLv||haveCr<cr;
- if(cr&&lv<15)card.append(el('small','Od +6 kuźnia wymaga Rzemiosła i kryształów: poziom '+needLv+' (masz '+craft+'), kryształy '+cr+' (masz '+haveCr+').',craft<needLv||haveCr<cr?'warn14':'ok14'));
+ if(lv<15){const need=el('div','','matneed24');need.append(el('span','Koszt:'),goodNeed(12,ore,cost));if(cr){const c=el('span','','need20'+(craft>=needLv?'':' lack'));c.title='Poziom Rzemiosła: masz '+craft+', potrzeba '+needLv;c.insertAdjacentHTML('beforeend',craftArt(6));c.append(el('b','Rzemiosło '+craft+' / '+needLv));need.append(goodNeed(1,haveCr,cr),c)}card.append(need);
+ if(ore<cost||cr&&(craft<needLv||haveCr<cr))card.append(el('small','Brakuje: '+[ore<cost&&(cost-ore)+' szt. rudy',cr&&haveCr<cr&&(cr-haveCr)+' szt. kryształów',cr&&craft<needLv&&(needLv-craft)+' poz. Rzemiosła'].filter(Boolean).join(', ')+'.','warn14'))}
  if(lv<15)card.append(el('div',labels[slot(n)]+'  '+value(n)+' → '+(value(n)+1)+'   ·   +12 mocy'+(wear?'':' po założeniu')));
  card.append(forge);
  if(!wear)card.append(btn('Załóż za darmo',()=>send('equip')));

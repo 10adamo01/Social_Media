@@ -644,3 +644,10 @@ body.reading9 :is(.bg-glow,.bg-grid){display:none}
 body.reading9{background:var(--wood-planks),radial-gradient(ellipse at 50% 0,#4a2f1b,#24160b 75%) fixed!important}
 .reading9 #zoo #adventure{border:14px solid #7a4a24;border-image:var(--wood-frame) 32/20px stretch;border-radius:8px;background:var(--wood-planks),linear-gradient(180deg,#3b2616,#291a0e)}
 @media(max-height:520px) and (orientation:landscape){#zoo .hud9 strong{font-size:12px!important}#zoo .hud9 .hsub14{font-size:11px}}
+
+/* Kowal: materiały gracza i koszt ulepszenia */
+#zoo .mats24{margin:4px 0 12px}#zoo .matrow24{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#zoo .talk10 .matrow24 button.good20{flex:0 0 86px;width:86px;min-height:88px;padding:12px 4px 7px}#zoo .matrow24 .good20 svg{width:42px;height:42px}
+#zoo .mattip24{margin:8px 0 0;font-size:14px;line-height:1.4;color:#f6d284}#zoo .mattip24:empty{display:none}
+#zoo .matneed24{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 6px;font-size:14px;color:#e4d3b8}
+@media(max-width:700px){#zoo .matrow24{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}#zoo .talk10 .matrow24 button.good20{flex-basis:78px;width:78px}}
+#zoo dialog.forge11:focus{outline:none}#zoo .forgeCard button.primary:disabled{background:var(--ui-off);color:var(--ui-offtext);border-color:#ffffff14;box-shadow:none;cursor:default}

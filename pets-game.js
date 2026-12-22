@@ -1335,7 +1335,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  if(i<n)return MIDX={fail:true};return MIDX={head,bins,cols}}
  function chunkSvg(cx,cy,pw,ph,vb){const m=mapIndex();if(m.fail)return sized(pw,ph,vb);return m.head.replace(/^<svg width="[\d.]+" height="[\d.]+"/,'<svg width="'+pw+'" height="'+ph+'" viewBox="'+vb+'"')+m.bins[cy*m.cols+cx].join('')+'</svg>'}
  const sized=(pw,ph,vb)=>mapSvg.replace(/^<svg width="[\d.]+" height="[\d.]+"/,'<svg width="'+pw+'" height="'+ph+'"'+(vb?' viewBox="'+vb+'"':' viewBox="0 0 '+N*size+' '+H*size+'"'));
- function chunks(force){if(!PH.scene||!PH.cur||dead)return;const t=performance.now(),W=N*size,T=H*size,vw=view.clientWidth||VW0,vh=view.clientHeight||VH0,l=-PH.cur[0],tp=-PH.cur[1];
+ function chunks(force){if(!PH.scene||!PH.cur||dead)return;const t=performance.now(),W=N*size,T=H*size,vw=VW0||view.clientWidth,vh=VH0||view.clientHeight,l=-PH.cur[0],tp=-PH.cur[1];
  const k=Math.floor(l/(CH/4))+','+Math.floor(tp/(CH/4))+','+vw+','+vh;if(!force&&k===chLast&&t-chAt<400)return;chLast=k;chAt=t;
  const M=CH*.4,x0=Math.max(0,Math.floor((l-M)/CH)),x1=Math.min(Math.ceil(W/CH)-1,Math.floor((l+vw+M)/CH)),y0=Math.max(0,Math.floor((tp-M)/CH)),y1=Math.min(Math.ceil(T/CH)-1,Math.floor((tp+vh+M)/CH));
  for(const [key,c] of CHK)if(c.cx<x0-1||c.cx>x1+1||c.cy<y0-1||c.cy>y1+1){if(c.img){c.img.destroy();PH.scene.textures.remove(key)}c.gone=true;CHK.delete(key)}
@@ -1348,7 +1348,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  if(window.Phaser){try{
  const dpr=Math.min(2,window.devicePixelRatio||1)*cz(),W=N*size,Hh=H*size,low=Math.min(.5,4096/Math.max(W,Hh));PH.dpr=dpr;PH.ras=Math.min(dpr,2);PH.idx=()=>{const m=mapIndex();return m.fail?'fail':m.bins.map(b=>b.join('').length)};PH.tag=Date.now().toString(36);
  land.classList.add('phaser14');VW0=view.clientWidth||360;VH0=view.clientHeight||640;
- PH.game=new Phaser.Game({type:(/[?&]render=canvas/.test(location.search)?Phaser.CANVAS:Phaser.AUTO),parent:stage,transparent:true,antialias:true,banner:false,audio:{noAudio:true},
+ PH.game=new Phaser.Game({type:(/[?&]render=canvas/.test(location.search)?Phaser.CANVAS:Phaser.AUTO),parent:stage,transparent:true,antialias:true,powerPreference:matchMedia('(pointer:coarse)').matches?'default':'high-performance',banner:false,audio:{noAudio:true},
  scale:{mode:Phaser.Scale.NONE,width:Math.max(1,Math.round(VW0*dpr)),height:Math.max(1,Math.round(VH0*dpr)),zoom:1/dpr},
  scene:{create(){const sc=this;PH.scene=sc;const vw0=view.clientWidth,vh0=view.clientHeight;if(vw0&&vh0&&(vw0!==sc.scale.width/dpr||vh0!==sc.scale.height/dpr)){VW0=vw0;VH0=vh0;sc.scale.resize(Math.round(vw0*dpr),Math.round(vh0*dpr));sc.scale.setZoom(1/dpr)}PH.cam=sc.cameras.main;PH.cam.setOrigin(0,0);PH.cam.setZoom(dpr);if(PH.cur)PH.cam.setScroll(-PH.cur[0],-PH.cur[1]);window.__zpPH=PH;
  const key='zpmap'+PH.tag,pw=Math.round(W*low),ph=Math.round(Hh*low);
@@ -1391,9 +1391,10 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  let any=false;for(const q of Object.values(LIVE)){any=any||q.n>0;for(let i=q.n;i<q.list.length;i++)q.list[i].setVisible(false)}return any}
  // ---- klatka: płynny ruch postaci + kamera przyklejona do pupila ----
  let meEnt=null;
- function frame(delta){if(!PH.cam||dead)return;let busy=false,idleAnim=false;const now14=performance.now();
+ function frame(delta){if(!PH.cam||dead)return;let busy=false,idleAnim=false,going=false;const now14=performance.now();
  // własny pomiar czasu klatki: Phaser uśrednia deltę, co po przycięciu dawało zwalnianie
- delta=Math.min(120,now14-(PH.last||now14-16));PH.last=now14;if(freeOn())freeMove(delta);else stepMove(Date.now());
+ // na komputerze czas bierzemy z odświeżenia ekranu, więc każda klatka przesuwa mapę o równy odcinek
+ const pc=!small(),beat14=pc&&document.timeline?.currentTime||now14;delta=Math.max(0,Math.min(120,beat14-(PH.last||beat14-16)));PH.last=beat14;if(freeOn())freeMove(delta);else stepMove(Date.now());
  for(const e of SPR.values()){if(!e.img)continue;
  // oddychanie i mruganie tylko u postaci widocznych na ekranie
  const seen14=!!PH.cur&&e.img.visible&&e.rx>-PH.cur[0]-90&&e.rx<-PH.cur[0]+VW0+90&&e.ry>-PH.cur[1]-90&&e.ry<-PH.cur[1]+VH0+90;
@@ -1401,19 +1402,20 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  if(e.sq&&!PH.scene.tweens.isTweening(e.img)){const q=e.sq*Math.sin(now14/420+e.off);e.img.setDisplaySize(e.w*(1+q),e.h*(1-q))}
  if(e.blink){const shut=(now14+e.off*900)%4700<140;if(shut!==e.shut){e.shut=shut;skin(e,shut?e.blink:e.key)}}
  if(e.set&&!e.act)pose(e,now14)}
- if(moveEnt(e,delta))busy=true}
+ if(moveEnt(e,delta)){busy=true;if(e===meEnt)going=true}}
  let x,y;const vw=VW0,vh=VH0,W=N*size,T=H*size;
  if(meEnt?.img&&meEnt.placed){x=vw/2-(meEnt.rx-meEnt.dx)-27;y=vh/2-(meEnt.ry-meEnt.dy)-27}
  else if(PH.cur){const k=Math.min(1,(performance.now()-PH.t0)/130);x=PH.from[0]+(PH.to[0]-PH.from[0])*k;y=PH.from[1]+(PH.to[1]-PH.from[1])*k;if(k<1)busy=true}
  else return;
  x=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,x));y=T<=vh?(vh-T)/2:Math.min(0,Math.max(vh-T,y));
- const d=PH.dpr;x=Math.round(x*d)/d;y=Math.round(y*d)/d;
+ // w ruchu bez zaokrąglania do pikseli (na zwykłym monitorze dawało to drganie); po zatrzymaniu wracamy na równy piksel, żeby obraz był ostry
+ const d=PH.dpr;if(!pc||!going){x=Math.round(x*d)/d;y=Math.round(y*d)/d}
  if(!PH.cur||PH.cur[0]!==x||PH.cur[1]!==y){PH.cur=[x,y];PH.cam.setScroll(-x,-y);land.style.transform='translate3d('+x+'px,'+y+'px,0)';busy=true}
  chunks(false);const bd=bodies(now14,delta);if(bd===2)busy=true;else if(bd)idleAnim=true;if(PH.base&&alive(now14))idleAnim=true;
  const clock14=PH.scene.time,work14=PH.scene.tweens.getTweens().length||clock14._active?.length||clock14._pendingInsertion?.length;
- if(chBusy||(!PH.zz&&(busy||work14)))PH.idle=0;
+ if(chBusy||(!PH.zz&&(busy||work14||pc&&idleAnim)))PH.idle=0;
  else if(++PH.idle>4)try{PH.game.loop.sleep();clearTimeout(PH.nap);
- // gdy tylko oddychają: ok. 20 klatek na sekundę zamiast pełnej prędkości; pod otwartym panelem pełny postój
+ // na telefonie, gdy tylko oddychają: ok. 20 klatek na sekundę zamiast pełnej prędkości (bateria); pod otwartym panelem pełny postój
  if(idleAnim&&!PH.zz)PH.nap=setTimeout(()=>{if(dead||document.hidden)return;PH.idle=4;try{PH.game?.loop.wake()}catch{}},45)}catch{}}
  function skin(e,key){if(e.set||!PH.scene?.textures.exists(key))return;const fl=e.img.flipX;e.img.setTexture(key).setDisplaySize(e.w,e.h).setFlipX(fl)}
  // zmiana wyglądu postaci bez budowania mapy od nowa

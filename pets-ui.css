@@ -471,3 +471,9 @@ body.reading9 #zoo .fold9{display:flex!important;align-items:center;justify-cont
  #zoo .screen9:has(.raid14:not([hidden])) .quest9{visibility:hidden}
  #zoo .raid14{top:calc(78px + var(--ui-top))!important;padding:8px 12px;gap:5px}#zoo .raid14 .rname14{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#zoo .raid14 .rtop14{display:none}
 }
+/* telefon: spokojny widok mapy, gdy nic nie grozi */
+@media(max-width:760px),(max-height:520px) and (orientation:landscape){
+ #zoo .dock9>*{transition:opacity .2s,scale .2s!important}
+ #zoo .dock9.calm20:not(.hurt20)>*,#zoo .dock9.calm20.hurt20>:not([data-k="3"]){opacity:0;scale:.6;pointer-events:none!important;visibility:hidden}
+ #zoo .stick9{opacity:.5;transition:opacity .2s}#zoo .stick9:active{opacity:1}
+}

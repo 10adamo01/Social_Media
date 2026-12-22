@@ -1241,7 +1241,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  log.textContent='Skrzynia: '+ranks[tier(n)]+' • '+label(n)}
  let VW=0,VH=0,camKey='';const dark=el('div','','dark14');view.append(dark);
  function camera(){if(!VW){VW=view.clientWidth;VH=view.clientHeight}if(!VW)return;const vw=VW,vh=VH,W=N*size,T=H*size;let x=vw/2-X(pos)*size-27,y=vh/2-Y(pos)*size-27;x=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,x));y=T<=vh?(vh-T)/2:Math.min(0,Math.max(vh-T,y));const ck=Math.round(x)+','+Math.round(y)+','+pos;if(ck===camKey)return;camKey=ck;if(PH.game){const nx=Math.round(x),ny=Math.round(y);if(!PH.cur){PH.cur=[nx,ny];PH.from=[nx,ny];PH.to=[nx,ny];PH.t0=0;land.style.transform='translate3d('+nx+'px,'+ny+'px,0)';PH.cam?.setScroll(-nx,-ny)}else{PH.from=PH.cur.slice();PH.to=[nx,ny];PH.t0=performance.now();PH.idle=0;try{PH.game.loop.wake()}catch{}}}else land.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)';dark.style.transform='translate3d('+Math.round(x+X(pos)*size+27)+'px,'+Math.round(y+Y(pos)*size+27)+'px,0)'}
- function track(){
+ let calmAt=0;function track(){
  const dx=X(den)-X(pos),dy=Y(den)-Y(pos),d=dist(pos,den);
  setH(boss,cave||d>6);const place=closest();setH(nearby,!place||fighting||!!queue.length);if(place)setT(nearby,'💬 '+place.name+(small()?'':' · E'));
  setT(bar,cave?(Y(pos)>10?'Piętro '+caveFloor+'/5  •  Relikt ↑':'Piętro '+caveFloor+'/5  •  Relikt na północy'):revealed.has(key)?'Boss • złoty punkt':(d<7?bosses[k]:d<12?'Ślady są świeże':Math.abs(dx)>Math.abs(dy)?dx>0?'Trop na wschód':'Trop na zachód':dy>0?'Trop na południe':'Trop na północ'));
@@ -1252,6 +1252,8 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  const tr=traces.find(o=>dist(pos,o.p)<=1);if(tr&&!fighting&&!queue.length)findTrace(tr);
  const by=mobs.filter(m=>m.back<=now()&&dist(pos,m.p)<=1),m=by.find(m=>!m.nest)||by[0],gl=m?.nest?guards(m):0;
  focus=!cave&&d<=1?'boss':m;
+ // telefon: umiejętności tylko przy zagrożeniu; leczenie zostaje, gdy brakuje zdrowia
+ if(small()){const near=fighting||!!focus||mobs.some(m=>!m.node.hidden&&dist(pos,m.p)<=4)||!!raid.node&&!raid.st?.killed&&dist(pos,raid.p)<=3||!!document.querySelector('.tut14');if(near)calmAt=Date.now()+1500;const calm=Date.now()>calmAt;if(calm!==dock.classList.contains('calm20'))dock.classList.toggle('calm20',calm);const hurt=(vitals.get(statusKey)?.hp??max)<max;if(hurt!==dock.classList.contains('hurt20'))dock.classList.toggle('hurt20',hurt)}
  const dis=!focus||fighting||!!queue.length;if(action.disabled!==dis)action.disabled=dis;
  setT(action,fighting?'Walka…':focus==='boss'?(guest||bossReady(k)?'Walcz z bossem':'Boss · misje '+misOf(k).n+'/'+ALL):gl?'Najpierw strażnicy: '+gl:m?'Atakuj · '+foeName(m):'Podejdź do celu');
  if(gl)action.disabled=true;

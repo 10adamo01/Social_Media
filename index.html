@@ -1438,6 +1438,28 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             </nav>
         </section>
 
+        <!-- ===================== ZAWLOX PETS NA KOMPUTER (tylko Windows) ===================== -->
+        <style>
+        .pcgra { display: grid; grid-template-columns: 250px minmax(0, 1fr) auto; align-items: center; gap: 22px; margin-top: 18px; padding: 14px 22px 14px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+        .pcgra[hidden] { display: none; }
+        #pets-pc ~ #teraz { margin-top: 18px; }
+        .pcgra img { display: block; width: 100%; height: 128px; object-fit: cover; border-radius: 12px; }
+        .pcgra h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 28px; line-height: 1.05; }
+        .pcgra p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+        .pcgra .btn { white-space: nowrap; }
+        @media (max-width: 900px) { .pcgra { grid-template-columns: 1fr; padding: 14px; } }
+        </style>
+        <section id="pets-pc" class="pcgra" aria-labelledby="pcgra-title" hidden>
+            <img src="pets-pc/okladka.jpg" alt="Kot w zbroi na rynku Zielonej polany, za nim Mira przed domem" width="900" height="507" loading="lazy">
+            <div>
+                <h2 id="pcgra-title">Zawlox Pets w 3D na komputer</h2>
+                <p>Ta sama gra i to samo konto co na stronie. Launcher sam pobiera aktualizacje.</p>
+                <p>Gdy Windows pokaże niebieskie okno, kliknij „Więcej informacji”, a potem „Uruchom mimo to”.</p>
+            </div>
+            <a class="btn btn-primary" href="pets-pc/Zawlox-Pets-Instalator.exe" download>Pobierz na Windows (102 MB)</a>
+        </section>
+        <script>if (/Windows NT/.test(navigator.userAgent)) document.getElementById('pets-pc').hidden = false;</script>
+
         <!-- ===================== TERAZ: STREAM ALBO NAJNOWSZY FILM ===================== -->
         <section id="teraz" aria-label="Teraz na kanale">
             <div id="dash" class="dash">

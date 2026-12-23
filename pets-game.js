@@ -178,7 +178,7 @@ if(document.getElementById('shop')){
 if(!document.getElementById('zoo'))return;
 const $=id=>document.getElementById(id),root=$('zoo'),hero=$('petHero'),grid=$('petGrid'),msg=$('petStatus');
 const cfg=window.ZAWLOX_CONFIG,sb=cfg&&window.supabase?.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-let smithItem=null,smithMessage='',reopenSmith=false;
+let innTab=0,smithItem=null,smithMessage='',reopenSmith=false;
 const SERIES=['mgły','żaru','nocy','burzy','świtu'],setOf=g=>{const c=[0,0,0,0,0];for(const n of Object.values(g||{}))if(n!=null&&n>=0)c[n%5]++;const m=Math.max(...c);return {s:c.indexOf(m),n:m,mult:m>=6?1.3:m>=5?1.2:m>=3?1.1:1}};
 const bonus=n=>home.game?.forge?.[n]||0,value=n=>val(n)+bonus(n),label=n=>item(n).replace('+'+val(n)+' ','+'+value(n)+' ')+(bonus(n)?' [+'+bonus(n)+']':'');
 let user=null,home={pets:{},total:0},selected=0,busy=false,ready=false,filter='all';
@@ -2365,11 +2365,13 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  const show=()=>{hpBar(v.hp,max);mpBar(v.mp,mpMax);const full=v.hp>=max&&v.mp>=mpMax;rest.textContent=full?'Wypoczęty ✓':'Odpocznij przy ogniu';rest.disabled=full};
  const nap=()=>{if(rest.disabled)return;v.hp=max;v.mp=mpMax;paint();log.textContent='Pełne zdrowie i mana.';sfx('level');room.classList.add('nap24');show();setTimeout(()=>room.classList.remove('nap24'),3200)};
  const rest=btn('',nap,'primary');room.querySelector('.hearth24').onclick=nap;show();
- talk.append(room,node('restbar24',bars,rest));
+ // na telefonie tablice są w zakładkach obok pokoju, na komputerze jedna pod drugą
+ const side=node('innr31'),pickB=node('innt31');talk.append(node('innw31',node('innl31',room,node('restbar24',bars,rest)),side));
+ const tab31=n=>{innTab=n;[...side.querySelectorAll('.board24')].forEach((b,i)=>b.classList.toggle('off31',i!==n));[...pickB.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))};
  // kartka przypięta do tablicy: zadanie, postęp, odbiór
  const sheet=(text,have,need,done,run)=>{const h=Math.min(need,Math.max(0,have)),ok=h>=need&&!done,c=el('article','','note24'+(done?' done':ok?' ok':'')),bar=el('i','','pg24');bar.style.setProperty('--pct',100*h/need+'%');c.append(el('b',text),bar,el('small',h+' / '+need));
  if(ok){const b=btn('Odbierz',async()=>{b.disabled=true;await run();const y=talk.scrollTop;talk.close();if(!dead){visit(s);queueMicrotask(()=>{talk.scrollTop=y})}},'primary');c.append(b)}else c.append(el('em',done?'Odebrano':'W toku'));return c};
- const board=(name,prize,notes,foot)=>{const list=node('notes24',...notes),b=node('board24',node('bhead24',el('h4',name),el('span',prize)),list,el('small',foot,'limit12'));talk.append(b)};
+ const board=(name,prize,notes,foot)=>{const list=node('notes24',...notes),b=node('board24',node('bhead24',el('h4',name),el('span',prize)),list,el('small',foot,'limit12')),i=pickB.childElementCount,ready=notes.filter(n=>n.classList.contains('ok')).length;pickB.append(btn(name+(ready?' ('+ready+')':''),()=>tab31(i)));side.append(b)};
  const z=home.game?.dz,today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'});
  if(user&&z?.q&&z.d===today){
  const Q=[['Pokonaj 15 potworów','k',15],['Pokonaj 30 potworów','k',30],['Wygraj 3 walki z bossem','n',3],['Wygraj 6 walk z bossem','n',6],['Ulepsz przedmiot u Kowala','f',1],['Rozłóż duplikat u Kowala','v',1]];
@@ -2382,7 +2384,8 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  board('Zadania tygodniowe','każde: +150 ZC, +150 XP i przedmiot',W.map(([t,have,need],j)=>sheet(t,have,need,(wk.ok||[]).includes(j),async()=>{
  try{const {data,error}=await sb.rpc('pet_quest',{op:'weekly',choice:j});if(error)throw error;home=data;offset=data.clock-Date.now()/1000;renderLazy();hudRefresh();sfx('chest');log.textContent='Zadanie tygodniowe! +150 XP · +150 ZC · '+ranks[tier(data.loot)]+' • '+item(data.loot)}
  catch(e){log.textContent=({done:'To zadanie już odebrano.',wait:'Zadanie nie jest jeszcze ukończone.'})[e.message]||'Sprawdź połączenie i spróbuj ponownie.'}})),'Zadania odnawiają się w poniedziałek')}
- if(guest)talk.append(el('p','Na tablicy pojawią się zadania, gdy adoptujesz pupila.'))
+ if(pickB.childElementCount){if(pickB.childElementCount>1)side.prepend(pickB);tab31(Math.min(innTab,pickB.childElementCount-1))}
+ if(guest)side.append(el('p','Na tablicy pojawią się zadania, gdy adoptujesz pupila.'))
  }
  function visit(s){
  if(!s||busy||fighting||dead)return;
@@ -2413,7 +2416,7 @@ let stop16=()=>{},page17=0,selected17=0,filter17=0,allGoods=false,shown17=-1,ran
  b.style.setProperty('--q',inks[tier(n)]);b.append(gearIcon(n,46));if(bonus(n))b.append(el('b','+'+bonus(n),'slv'));if(bag[n]>1)b.append(el('i','×'+bag[n],'scnt'));if(worn)b.append(el('i','✓','sworn'));
  b.title=ranks[tier(n)]+' · '+label(n);b.setAttribute('aria-label',b.title);tiles.set(n,b);grid.append(b)}
  left.append(el('small','Twój ekwipunek · ✓ założone · kliknij przedmiot','smithHint'),grid);wrap.append(left,card);
- talk.append(note,wrap);
+ const box31=el('div','','smithBox31'),mats31=talk.querySelector('.mats24');if(mats31)box31.append(mats31);box31.append(note,wrap);talk.append(box31);
  function draw(){
  tiles.forEach((b,id)=>b.setAttribute('aria-pressed',String(id===cur)));
  const n=smithItem=cur,lv=bonus(n),cost=1+Math.floor(lv/2),cr=Math.max(0,lv-1),needLv=Math.max(1,(lv-4)*3),craft=Math.min(100,1+Math.floor((home.game?.work?.xp?.[6]||0)/100)),haveCr=home.game?.work?.inv?.[1]||0,count=bag[n],gain=[1,2,4,7,11,16][tier(n)],wear=gear[slot(n)]===n,delta=value(n)-value(gear[slot(n)]);

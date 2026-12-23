@@ -924,3 +924,44 @@ body:has(.screen9):not(.reading9),:where(body:has(.screen9):not(.reading9)) :whe
 #zoo .offers30{display:grid;gap:8px}#zoo .offer30{display:grid;grid-template-columns:50px 1fr auto;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;border:1px solid var(--q,#ffffff2a);background:#0003;text-align:left}#zoo .offer30>span svg{width:46px;height:46px;display:block}#zoo .offer30 button{min-width:96px;min-height:44px;margin:0}
 @media(max-width:760px),(max-height:520px){#zoo .compass9:not(.big) .find30n{display:none}#zoo .wildmap :is(.nook30,.kupiec30)>b{font-size:16px}}
 #zoo .offers30+.hint20{margin:10px 0!important}
+
+/* Gospoda i Kowal na telefonie: wszystko na jednym ekranie, przewija się tylko lista przedmiotów */
+#zoo :is(.innw31,.innl31,.innr31){display:contents}#zoo .innt31{display:none}
+@media(max-width:620px) and (orientation:portrait),(max-height:520px) and (orientation:landscape){
+ #zoo#zoo .innr31{display:block}#zoo#zoo .innt31{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0 0 6px}#zoo#zoo .talk10 .innt31 button{margin:0;padding:4px 6px;font-size:13px}
+ #zoo#zoo .board24{margin:0;padding:6px 8px;border-width:4px}#zoo#zoo .board24.off31{display:none}
+ #zoo#zoo .innr31:has(.innt31) .bhead24 h4{display:none}#zoo#zoo .bhead24 span{font-size:12px}
+ #zoo#zoo .notes24{grid-template-columns:1fr 1fr;gap:9px 8px;margin:9px 0 4px}#zoo#zoo .note24{padding:10px 8px 6px;gap:3px;grid-template-columns:1fr auto}
+ #zoo#zoo .note24>:is(b,.pg24,button){grid-column:1/-1}#zoo#zoo .note24 b{font-size:12.5px;line-height:1.2}#zoo#zoo .note24 :is(small,em){font-size:12px}#zoo#zoo .note24 .pg24{height:7px}
+ #zoo#zoo .note24 button{min-height:44px;margin:0;padding:2px 6px;font-size:13px}#zoo#zoo .board24 .limit12{font-size:11px;margin:0}
+ #zoo#zoo .room24{border-width:2px}#zoo#zoo .room24>svg{height:122px}#zoo#zoo dialog.inn24 .say24{padding:5px 10px}#zoo#zoo dialog.inn24 .room24 .say24 p{font-size:12.5px;line-height:1.3}#zoo#zoo .say24 b{font-size:12px}
+ #zoo#zoo .restbar24{flex-direction:row;align-items:center;gap:10px;margin:6px 0}#zoo#zoo .restbar24>.vit24{flex:1;min-width:0;font-size:12px}#zoo#zoo .restbar24>button{flex:0 0 128px;width:128px;padding:4px 6px;font-size:13px}
+ #zoo#zoo .restbar24 .vit24>*{gap:6px;grid-template-columns:46px minmax(0,1fr) auto;font-size:12px}
+ /* kowal */
+ #zoo#zoo .mats24{margin:0 0 6px}#zoo#zoo .mats24>.smithHint{display:none}#zoo#zoo .matrow24{flex-wrap:nowrap;gap:6px;margin:0;padding:0 0 2px;overflow-x:auto;scrollbar-width:none}
+ #zoo#zoo .talk10 .matrow24 button.good20{display:flex;align-items:center;flex:none;width:auto;min-height:44px;padding:2px 10px 2px 4px;gap:5px}#zoo#zoo .matrow24 button.good20 svg{width:30px;height:30px}#zoo#zoo .matrow24 .good20 b{font-size:12px}#zoo#zoo .matrow24 .good20 i{position:static;min-width:0;font-size:12px}
+ #zoo#zoo .mattip24{font-size:12px;margin:3px 0 0}
+ #zoo#zoo .forge11:has(.smithWrap)>p{display:none}#zoo#zoo .note11{margin:0;font-size:12.5px;line-height:1.3}#zoo#zoo .note11:empty{display:none}
+ #zoo#zoo .smithHint{font-size:11px;margin:0}#zoo#zoo .smithGrid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;padding:4px;overflow-y:auto;overscroll-behavior:contain}#zoo#zoo .stile{min-height:0}#zoo#zoo .stile>:is(svg,img,canvas){max-width:36px;max-height:36px}
+ #zoo#zoo .forgeCard{position:static;display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-content:start;margin:0;padding:8px 10px;font-size:13px}#zoo#zoo .forgeCard>*{grid-column:1/-1;margin:0}
+ #zoo#zoo .smithRow{gap:10px;margin:0;font-size:13px;line-height:1.3}#zoo#zoo .smithRow>:first-child{width:44px;height:44px}
+ #zoo#zoo .forgeCard .matneed24{gap:4px;font-size:12px}#zoo#zoo .forgeCard .need20{padding:1px 6px;min-height:0;font-size:12px}#zoo#zoo .forgeCard .need20 svg{width:22px;height:22px}#zoo#zoo .forgeCard .warn14{font-size:12px}
+ #zoo#zoo .talk10 .forgeCard button{margin:0;padding:4px 6px;font-size:13px;line-height:1.2;min-height:44px}#zoo#zoo .forgeCard>button:not(.primary){grid-column:auto}#zoo#zoo .forgeCard>button.primary+button:last-child{grid-column:1/-1}
+ #zoo#zoo .forgeCard>button:has(+.confirm11):not(.primary){display:none}#zoo#zoo .forgeCard:has(.warn14)>div:not([class]){display:none}
+}
+@media(max-width:620px) and (orientation:portrait){#zoo#zoo .smithWrap{display:flex;flex-direction:column;align-items:stretch;gap:6px}#zoo#zoo .smithWrap>*{width:auto;max-width:none}#zoo#zoo .smithGrid{max-height:max(130px,calc(100dvh - 470px))}#zoo#zoo .forge11:has(.smithWrap)>button:last-child{position:static}}
+@media(max-height:520px) and (orientation:landscape){
+ #zoo#zoo .innw31{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:12px;align-items:start}#zoo#zoo .innl31{display:block}#zoo#zoo .restbar24>button{flex-basis:104px;width:104px}
+ #zoo#zoo .say24{display:block}#zoo#zoo .innt31 button{min-height:44px}
+ #zoo#zoo .smithBox31{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);grid-template-rows:auto auto 1fr;column-gap:10px;align-items:start}#zoo#zoo .smithWrap{display:contents}#zoo#zoo .smithBox31>*,#zoo#zoo .smithLeft{grid-column:1}#zoo#zoo .forgeCard{grid-column:2;grid-row:1/span 4}#zoo#zoo .smithGrid{max-height:calc(100dvh - 190px)}
+ /* gildia w poziomie: trzy kolumny i niższe kafelki */
+ #zoo#zoo .atlas17 .grid17:has(>.row17>.pic20):not(:has(input)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #zoo#zoo .atlas17 .craft20:not(.side20){grid-template-columns:36px minmax(0,1fr) 78px;column-gap:7px;padding:5px 7px}
+ #zoo#zoo .craft20:not(.side20) .pic20{grid-area:1/1/3/2;width:36px;height:36px}#zoo#zoo .craft20:not(.side20) .pic20>*{width:30px;height:30px}
+ #zoo#zoo .craft20:not(.side20) .needs20,#zoo#zoo .craft20:not(.side20)>p{grid-area:3/1/4/4;flex-wrap:nowrap}#zoo#zoo .atlas17 .craft20:not(.side20)>button{grid-area:1/3/3/4}#zoo#zoo .atlas17 .craft20:not(.side20) :is(h3,small){line-height:1.15;letter-spacing:-.2px}#zoo#zoo .craft20:not(.side20) .need20{padding:0 3px;gap:1px;white-space:nowrap}#zoo#zoo .craft20:not(.side20) .need20 svg{width:16px;height:16px}
+ #zoo#zoo .atlas17 .goods20{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}#zoo#zoo .atlas17 button.good20{min-height:66px;padding:6px 2px 3px}#zoo#zoo .atlas17 button.good20 svg{width:30px;height:30px}
+ #zoo#zoo .atlas17 .main17:has(>.more20)>.hint20{display:none}
+}
+@media(max-height:520px) and (orientation:landscape) and (max-width:740px){#zoo#zoo .atlas17 .grid17:has(>.craft20:not(.side20)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px) and (orientation:portrait) and (max-height:680px){#zoo#zoo .room24>svg{height:64px}#zoo#zoo .smithGrid{max-height:112px}#zoo#zoo .innr31 .limit12{display:none}}
+@media(max-height:350px) and (orientation:landscape){#zoo#zoo .room24>svg{height:76px}#zoo#zoo .innr31 .limit12{display:none}#zoo#zoo .smithGrid{max-height:150px}}

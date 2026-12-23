@@ -1696,8 +1696,8 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  if(kind==='kupiec'){ev30.node=actor(ev30.p,window.ZPS.merchantArt,'kupiec30');ev30.node.append(el('b','Wędrowny kupiec'));log.textContent='🛒 Na mapie stanął wędrowny kupiec. Odjedzie za '+span30(1200-sec)+'.'}
  else{ev30.node=actor(ev30.p,window.ZPF.monsterArt(slot%8,2),'raidboss14 bestia30');ev30.bar=el('i','','rbar14');ev30.tag=el('b',beast30(),'rtag14');ev30.node.append(el('u','','stomp30'),ev30.tag,ev30.bar);log.textContent='🐾 '+beast30()+' grasuje w okolicy! Zbierzcie się i pokonajcie bestię razem.'}
  sfx('chest');const p=ev30.p;ev30.node.onclick=e=>{e.stopPropagation();if(fighting)return;if(dist(pos,p)>1){beside({p})}else if(kind==='kupiec')shop30();else beastPanel(true)}}map(true)}
- const left=kind==='kupiec'?1200-sec:kind==='bestia'?3000-sec:0,soon=sec<300?300-sec:sec>=1800&&sec<2100?2100-sec:0;
- const hide=!kind&&!soon;if(chip30.hidden!==hide)chip30.hidden=hide;chip30.disabled=!kind;setT(chip30,kind==='kupiec'?'🛒 Kupiec · '+span30(left):kind==='bestia'?'🐾 '+beast30()+(ev30.st?.killed?' · pokonany':' · '+span30(left)):soon?(sec<300?'🛒 Kupiec za ':'🐾 Bestia za ')+span30(soon):'');
+ const left=3000-sec,soon=sec>=1800&&sec<2100?2100-sec:0;
+ const hide=kind!=='bestia'&&!soon;if(chip30.hidden!==hide)chip30.hidden=hide;chip30.disabled=!kind;setT(chip30,kind==='bestia'?'🐾 '+beast30()+(ev30.st?.killed?' · pokonany':' · '+span30(left)):soon?'🐾 Bestia za '+span30(soon):'');
  if(!kind)return;const d=dist(pos,ev30.p),near=d<=(kind==='bestia'?2:1);
  if(near&&!ev30.near&&!queue.length&&!fighting&&!talk.open){ev30.near=true;if(kind==='kupiec')shop30();else beastPanel(true)}if(d>2){ev30.near=false;if(ev30.panel&&!ev30.panel.hidden){ev30.panel.hidden=true}}
  if(kind==='bestia')beastTick(t,s,sec,d)}

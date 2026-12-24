@@ -12,7 +12,10 @@ for(const s of [src,pc]){
  const home={active:'cat',game:{academy:{cat:{0:1,6:3},dog:{0:4}},forge:{0:15},gems:{0:6}}};
  const ctx={home,level:()=>1};
  vm.runInNewContext(code+';Object.assign(this,{training,trainedStat,stats,subjects,lessonPrices})',ctx);
+ home.game.collection24={cat:{points:{0:6}}};
+ assert.equal(ctx.trainedStat(0,0,1.3),36);
  assert.equal(ctx.training(0),1);
+ delete home.game.collection24;
  assert.equal(ctx.trainedStat(0,0,1.3),30);
  assert.equal(ctx.trainedStat(null,0,1),1);
  assert.equal(ctx.lessonPrices.reduce((a,b)=>a+b),9125);

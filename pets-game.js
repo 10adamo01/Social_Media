@@ -1881,6 +1881,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  ['[data-tab="sprzet"]','Akademia i Kolekcja','Trenuj wybranego pupila za ZC. W Kolekcji dobierz ubranie, aurę i relikt. Zapisz je w zakładce Zestawy.'],
  ['[data-tab="sprzet"]','Domek na polanie','Od poziomu 10 kup domek w Kolekcja → Rozwój. W Domku wybierz Rozbudowę, Salon z meblami lub Układ. W ogródku zbierz zioła po 4 godzinach. W Gościach możesz otworzyć domek dla innych.'],
  ['[data-tab="sprzet"]','Lochy','Blokuj silne ataki. Gdy masz 2 energii, użyj Furii. Każdy loch podnosi limit punktów prestiżu o 3. Zapis działa po każdej turze.'],
+ ['.compass9','Pieczęcie bossów','Gdy pojawi się „Traf teraz!”, trafienie przerywa atak specjalny. W Światach otwórz Bestiariusz i załóż jedną z odblokowanych pieczęci.'],
  ['.compass9','Co dalej?','Złoty punkt to boss. Wpuści cię dopiero po 15 misjach mieszkańców. Fioletowy punkt prowadzi do groty, różowy oznacza wspólny rajd. Sprawdź też Arenę i wyzwij innego gracza. Do przewodnika wrócisz przyciskiem „?”.']
  ];
  let i=0;
@@ -2089,16 +2090,16 @@ const big=BIG(),span=cave?N:big?N:30,tall=cave||big?H:span,px0=big?Math.min(16,M
  if(!guest){if(spoils.n>=12){log.textContent='Zbierasz poprzednie łupy…';while(spoils.n>=12)await nap(80);if(dead)return}
  record(m,new Promise(r=>finish=r)).catch(e=>tell(oops(e)))}
  if(dead)return;pending=false;enemy=m;hp.hidden=false;hp.max=m.hp=foeHp(k,m.type,cave?caveFloor:0,m);hp.value=m.hp;
- m.node.classList.add('hit');let hitAt=0,retaliate=Date.now()+1400;
+ m.node.classList.add('hit');let eliteTurn29=0,hitAt=0,retaliate=Date.now()+1400;
  while(m.hp>0&&v.hp>0){
  if(dead)return;
  const t=Date.now();if(t>=hitAt){hurt(1);hitAt=t+pace(speed)}
  if(m.hp>0&&t>=retaliate){
  land.__act?.(m.node,'a',(X(pos)-X(m.p))*26,(Y(pos)-Y(m.p))*22);const dodge=t<evade||Math.random()<dodgeP(speed);
- const damage=dodge?0:Math.max(1,Math.round(BAL.dmg[k]*(1+.1*m.type)*(m.nest?.8:m.elite?.85:1)*(cave?1.1*(1+.18*(caveFloor-1)):1)*armor(def)*(t<shield?.25:1)));
+ if(m.elite&&dodge)eliteTurn29++;const damage=dodge?0:Math.max(1,Math.round(BAL.dmg[k]*(1+.1*m.type)*(m.nest?.8:m.elite?(++eliteTurn29%3===0?1.275:.85):1)*(cave?1.1*(1+.18*(caveFloor-1)):1)*armor(def)*(t<shield?.25:1)));
  v.hp=Math.max(0,v.hp-damage);pop(me,dodge?'Unik!':'−'+damage,dodge?'#96f4ff':'#ff948a',dodge?'':'hurt14');if(!dodge){sfx('hurt');me.firstElementChild?.animate([{filter:'drop-shadow(0 0 10px #ff4d4d) brightness(1.6)'},{filter:'none'}],260)}retaliate=t+1500
  }
- log.textContent=foeName(m)+' · '+m.hp+' HP  ·  '+(retaliate-t<700?'Nadchodzi atak!':'Atak automatyczny');paint();
+ log.textContent=foeName(m)+' · '+m.hp+' HP  ·  '+(m.elite&&eliteTurn29%3===2?'Silny atak! Osłona lub unik':retaliate-t<700?'Nadchodzi atak!':'Atak automatyczny');paint();
  await new Promise(r=>setTimeout(r,80))
  }
  if(dead)return;
@@ -2762,8 +2763,12 @@ let endBattle=()=>{};
 // jedna runda walki z bossem w treningu; prawdziwą walkę liczy tak samo baza (pet_quest, op strike)
 function sparring(k,gear,lv){
  const M=setOf(gear).mult,[a,d,h,sp,,c]=slots.map((_,i)=>trainedStat(gear[i],i,M)),cut=Math.max(1,blow(a,lv)-BOSS.arm[k]),auto=cut*(1+.8*critP(c))*2000/pace(sp),s={pmax:vital(h,lv),bmax:BOSS.hp[k]};s.php=s.pmax;s.bhp=s.bmax;
- s.round=(hit,t)=>{const dealt=auto*(.85+.3*Math.random())+(hit?1.5*cut:0);s.bhp=Math.max(0,s.bhp-dealt);let took=0;
- if(s.bhp>0){const p=s.bhp/s.bmax;took=BOSS.atk[k]*armor(d)*(p<.2?1.35:p<.55?1.15:1)*Math.max(1,1+(t-75)/6);took=hit?.4*took:Math.random()<dodgeP(sp)?0:took;s.php=Math.max(0,s.php-took)}
+ s.pulse29=4;
+ s.round=(hit,t)=>{const special=--s.pulse29===0;if(special)s.pulse29=s.bhp<.55*s.bmax?3:4;
+ const miss=special&&!hit;
+ if(miss&&(k===0||k===6))s.bhp=Math.min(s.bmax,s.bhp+s.bmax*(k===0?.04:.02));
+ let dealt=auto*(.85+.3*Math.random())+(hit?1.5*cut:0);if(miss)dealt*=[1,.65,1,.5,1,.8,.7,.6][k];s.bhp=Math.max(0,s.bhp-dealt);let took=0;
+ if(s.bhp>0){const p=s.bhp/s.bmax;took=BOSS.atk[k]*armor(d)*(p<.2?1.35:p<.55?1.15:1)*Math.max(1,1+(t-75)/6);if(miss)took*=[1,1.1,1.55,1,1.8,1.45,1.2,1.6][k];took=hit?.4*took:Math.random()<dodgeP(sp)?0:took;s.php=Math.max(0,s.php-took)}
  return {hit,dealt:Math.round(dealt),took:Math.round(took),php:Math.ceil(s.php),bhp:Math.ceil(s.bhp)}};return s
 }
 const ROUND=2000;
@@ -2864,6 +2869,7 @@ function playBattle(a,trip){
  const acc=shots?Math.round(100*hits/shots):0,note=el('div','','result19');
  if(won){
  note.append(el('h4',training?'Trening wygrany':floor?'Piętro '+floor+' zdobyte':data.first?'Odłamek Pestki jest twój!':'Boss pokonany ponownie'));
+ if(data?.first&&!floor)note.append(el('p','Pieczęć: '+seals29[k][4]+' · Światy → Bestiariusz'));
  if(data){note.append(el('p',[data.gain?'+'+data.gain+' XP':'','+'+data.coins+' ZC',data.oreGain?'+'+data.oreGain+' rudy':'',floor?'':'kieł bossa'].filter(Boolean).join(' · ')));if(data.loot!=null){const l=el('div','','loot14');l.style.setProperty('--q',inks[tier(data.loot)]);const ic=el('span');ic.append(gearIcon(data.loot,54));l.append(ic,el('b',ranks[tier(data.loot)]),el('p',label(data.loot)));note.append(l)}}
  if(floor)note.append(el('p','Strażnik piętra '+(floor+1)+' ma '+towerFloor(floor+1).hp+' życia. Wchodzisz od razu albo wracasz później, rekord zostaje.'));
  else if(!training||guest)note.append(el('p',chapters[k][3],'story19'));
@@ -2885,8 +2891,10 @@ function playBattle(a,trip){
  function run(now){
  if(dead||done)return;
  const t=Math.max(0,Math.floor(secs())),part=bhp/full.b;
- if(t!==shown){shown=t;time.textContent=t+' s';rage.textContent=t>=75?floor?'SZAŁ STRAŻNIKA!':'SZAŁ BOSSA!':'Szał za '+(75-t)+' s';box.classList.toggle('rage',t>=75||part<.2);
- setT(title,(training?'Trening · ':floor?'Piętro '+floor+' · ':'')+'Faza '+(part<.2?'III: furia':part<.55?'II: natarcie':'I: zwiad'))}
+ const pulse=training?mate.pulse29:home.game?.trip?.pulse29;
+ if(t!==shown||box.dataset.pulse!==String(pulse)){box.dataset.pulse=String(pulse);shown=t;time.textContent=t+' s';rage.textContent=t>=75?floor?'SZAŁ STRAŻNIKA!':'SZAŁ BOSSA!':'Szał za '+(75-t)+' s';box.classList.toggle('rage',t>=75||part<.2);
+ title.style.color=pulse===1?'#ffbf6b':'';
+ setT(title,pulse===1?seals29[k][0]+' · Traf teraz!':(training?'Trening · ':floor?'Piętro '+floor+' · ':'')+'Faza '+(part<.2?'III: furia':part<.55?'II: natarcie':'I: zwiad'))}
  if(document.hidden||$('przygoda').hidden){consume();plan=null;beat=now+ROUND}
  else{
  if(shot){
@@ -3226,7 +3234,7 @@ function cryptPanel(bag,again){
  if(c.state==='run'){
   box.className='fight26';actions.className='moves26';
   const i=c.tier-1;
-  box.append(el('b',names[i]+' · komnata '+c.room+'/3'),art(i,c.room-1));
+  box.append(el('b',names[i]+' · '+c.room+'/3'+(['',' · Źródło +16 HP',' · Iskra +1 energii',' · Zasadzka +5 HP, wróg −10 HP'][c.event29]||'')),art(i,c.room-1));
   for(const [name,n,max,color] of [['Pupil',c.hp,90,'#69dfaa'],[['Cień','Wartownik','Władca'][c.room-1],c.foe,24+8*c.tier+(c.extra||0)+10*(c.room-1),colors[i]]]){
    const bar=el('progress');bar.max=max;bar.value=n;bar.style.cssText='width:100%;accent-color:'+color;bar.setAttribute('aria-label',name);
    box.append(el('b',name+' · '+n+'/'+max+' HP'),bar)
@@ -3238,7 +3246,7 @@ function cryptPanel(bag,again){
   box.append(actions,el('small','Cios daje 1 energii. Blok zmniejsza stratę do '+(c.block||1)+' HP i daje energię przy silnym ataku. Furia kosztuje 2. Pokonany wróg nie odpowiada. Po komnacie odzyskujesz 8 HP. Możesz zamknąć okno i wrócić do tej tury.'))
  }else{
   if(c.state)box.append(el('b',names[c.tier-1]+(c.state==='won'?' · Zwycięstwo!':' · Próba zakończona. Możesz spróbować ponownie.')));
-  box.append(el('p','Trzy komnaty na próbę. Wejście jest darmowe. Blokuj silne ataki i zużywaj energię na Furię. Moc pupila zwiększa obrażenia na starcie. Pokonaj poprzedni loch, żeby otworzyć kolejny.'));
+  box.append(el('p','Po przejściu komnaty możesz trafić na źródło, iskrę lub zasadzkę. Trzy komnaty na próbę. Wejście jest darmowe. Blokuj silne ataki i zużywaj energię na Furię. Moc pupila zwiększa obrażenia na starcie. Pokonaj poprzedni loch, żeby otworzyć kolejny.'));
   names.forEach((name,i)=>{
    const need=[1,15,30][i],locked=home.game?.trip?'Zakończ walkę':best<i?'Najpierw '+names[i-1]:level(p.xp)<need?'Od poz. '+need:'';
    const row=el('div'),b=btn(locked||(best>i?'Powtórz':'Wejdź'),()=>turn(String(i+1)),'primary');b.disabled=!!locked;
@@ -3530,6 +3538,8 @@ html body #drawer #sprzet #bag section div[style*=aspect-ratio] button,html body
 }
 function drawGear(bag,g,gear){
  const pet=home.pets[home.active]||{xp:0},i=idx(home.active),lv=level(pet.xp||0);
+ const seal29=g.collection24?.[home.active]?.seal29;
+ if(seal29!=null){const badge=el('div');badge.style.cssText='display:flex;align-items:center;gap:8px';badge.innerHTML=sealArt29(seal29,false);const [, ,stat,n,name]=seals29[seal29];badge.append(el('b',name+' · '+subjects[stat][0]+' +'+n));bag.append(badge)}
  const SET=setOf(gear),sum=k=>trainedStat(gear[k],k,SET.mult),power=50+(lv-1)*90+slots.reduce((t,_,k)=>t+sum(k)*12,0);
  const top=el('div','','eqtop13');top.append(el('strong','Moc '+power,'pow13'),el('span','◆ '+(g.ore||0)+' rudy','ore13'),el('small','Kowal w osadzie ulepsza sprzęt do +15','hint13'));bag.append(top);
  const best16=suggest(g,gear),nextPower=50+(lv-1)*90+(best16.points+slots.reduce((a,_,k)=>a+training(k)+collectionPoints(k),0))*12;
@@ -3615,8 +3625,62 @@ const drawer=$('drawer'),frame=$('storeFrame');
 frame.addEventListener('load',()=>{try{const d=frame.contentDocument;if(!/sklep\.html$/.test(d.location.pathname))return;const s=d.createElement('style');
  s.textContent=':root,html,body{--text:#fbf8f2!important;--muted:#ddcfb6!important;--dim:#d3ba99!important;--surface:#3e2d20!important;--surface-2:#4f3a2a!important;--line:#ffffff26!important;color:#fbf8f2!important}html{background:#2d1c10!important}body{background:'+getComputedStyle(document.documentElement).getPropertyValue('--wood-planks')+',linear-gradient(#38230f00,#24160b66)!important}.bg-glow,.bg-grid{display:none!important}h1,h2,.pzshop>h2{color:#ffe7b5!important}';d.head.append(s)}catch{}});
 const unlocked=i=>i===0||!!home.game?.boss?.[i-1];
+const seals29=[
+ ['Odrost','Odzyskuje 4% maks. HP.',2,2,'Pąk mchu'],
+ ['Splot','Osłabia cios o 35% i zadaje o 10% więcej obrażeń.',1,2,'Węzeł korzeni'],
+ ['Piaskowy wir','Zadaje o 55% więcej obrażeń.',3,3,'Oko burzy'],
+ ['Lodowy pancerz','Zmniejsza twój cios o połowę.',1,4,'Odłamek lodu'],
+ ['Żar','Zadaje o 80% więcej obrażeń.',0,4,'Serce popiołu'],
+ ['Zasadzka','Osłabia cios o 20% i zadaje o 45% więcej obrażeń.',5,5,'Cień kruka'],
+ ['Zaćmienie','Odzyskuje 2% maks. HP i osłabia cios o 30%. Zadaje o 20% więcej obrażeń.',4,5,'Gwiezdny pył'],
+ ['Pestka chaosu','Osłabia cios o 40% i zadaje o 60% więcej obrażeń.',0,6,'Królewska pestka']
+];
+function sealArt29(k,locked){
+ const glyph=['M40 55Q13 35 53 21Q59 51 40 55ZM34 60L47 33','M23 23L40 40L55 22M40 40L26 57M40 40L55 56M40 20V60','M20 33Q40 13 60 33L26 43L51 48L38 59','M40 17V63M21 29L59 51M21 51L59 29M33 21L40 27L47 21','M40 59Q14 52 33 29L36 39L44 18Q44 30 55 38Q62 55 40 59Z','M21 25L40 35L59 25L51 48L40 59L29 48ZM31 39L36 43M49 39L44 43','M40 16L46 33L63 40L46 46L40 64L34 46L17 40L34 33Z','M25 42Q40 3 55 42Q62 61 40 61Q18 61 25 42ZM40 39A7 7 0 1 0 40.1 39'][k];
+ const color=['#82e497','#f9b564','#ffdf77','#99ecff','#ff7654','#c5a1ff','#92abff','#b4fa52'][k];
+ return '<svg aria-hidden="true" width="60" height="60" viewBox="0 0 80 80" style="flex:none;filter:'+(locked?'grayscale(1) opacity(.6)':'drop-shadow(0 2px 3px #0009)')+'"><g stroke-linejoin="round" stroke-linecap="round"><path fill="#d18425" stroke="#181224" stroke-width="4" d="M40 2L72 19V59L40 77L8 59V19Z"/><path fill="#292040" stroke="#ffdc83" stroke-width="4" d="M40 9L65 23V55L40 69L15 55V23Z"/><path d="'+glyph+'" fill="'+color+'44" stroke="'+color+'" stroke-width="4"/><path d="M10 19L37 5M68 45V55" stroke="#fff5cc" stroke-width="3"/></g></svg>'
+}
+function book29(box,g){
+ const id=home.active,d=g.collection24?.[id]||{},uid=user?.id;
+ const panel=el('details'),head=el('summary','Bestiariusz i pieczęcie · '+bosses.filter((_,k)=>g.boss?.[k]).length+'/8'),body=el('div'),menu=el('div');
+ panel.style.cssText='grid-column:1/-1;background:#231b2d;padding:12px;border-radius:14px;color:#ffefcf;min-width:0';
+ head.style.cssText='cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800';
+ menu.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:4px';
+ panel.append(head,el('p','Traf w rytm przy ostrzeżeniu, aby przerwać atak specjalny. Każdy pokonany boss daje pieczęć. Pupil może nosić jedną naraz.'),menu,body);
+ box.append(panel);
+ const tabs=[];
+ function view(k){
+  tabs.forEach((b,j)=>{b.style.outline=j===k?'2px solid #ffc669':'';b.setAttribute('aria-pressed',String(j===k))});
+  const [move,desc,stat,n,title]=seals29[k],owned=!!g.boss?.[k],active=d.seal29===k;
+  const banner=el('div'),icon=el('span');icon.innerHTML=sealArt29(k,!owned);
+  banner.style.cssText='display:flex;gap:8px;align-items:center';banner.append(icon,el('b',title+' · '+subjects[stat][0]+' +'+n+' · Moc +'+12*n));
+  body.replaceChildren(el('h3',bosses[k]+' · '+realms[k]),el('p',move+' · '+desc),banner);
+  const action=btn(active?'Zdejmij pieczęć':!owned?'Pokonaj bossa':g.trip?'Dokończ walkę':'Załóż pieczęć',async()=>{
+   if(busy||!uid||user?.id!==uid||home.active!==id)return;
+   busy=true;panel.inert=true;
+   try{
+    const {data,error}=await sb.rpc('pet_collection_v1',{p_pet:id,p_action:'seal',p_item:active?8:k,p_price:0,p_rev:d.rev||0});
+    if(error)throw error;
+    if(user?.id!==uid||home.active!==id)return;
+    home=data;offset=data.clock-Date.now()/1000;gearSync();hudRefresh();renderCollection();
+    const holder=el('div');book29(holder,data.game);const next=holder.firstChild;next.open=true;panel.replaceWith(next);next.querySelectorAll('button')[k].click()
+   }catch(e){body.append(el('p','Odśwież stan gry przed kolejną próbą.'))}
+   finally{busy=false;panel.inert=false}
+  },'primary');
+  action.disabled=!uid||!id||!owned||!!g.trip;
+  body.append(action,el('p','Polowania od 0.2.9: '+(g.bestiary29?.[k]||0)));
+  const list=el('div');list.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+  (window.ZPF?.monsters?.[k]||[]).forEach((m,j)=>{
+   const tile=el('div'),art=el('div');art.style.cssText='width:54px;height:54px;overflow:hidden';art.innerHTML=window.ZPF.monsterArt(k,j);
+   tile.append(art,el('small',m.name+' · '+foeHp(k,j)+' HP'));list.append(tile)
+  });
+  body.append(list,el('small','Elita misji · 2,2× HP. Co trzeci atak zadaje o 50% więcej obrażeń. Użyj osłony lub uniku.'))
+ }
+ bosses.forEach((name,k)=>{const b=btn('',()=>view(k));b.style.cssText='padding:2px;min-width:0;display:grid;justify-items:center';b.innerHTML=sealArt29(k,!g.boss?.[k])+(d.seal29===k?'✓':'');b.setAttribute('aria-label',name);tabs.push(b);menu.append(b)});
+ view(d.seal29??Math.max(0,Math.min(7,areaId||0)))
+}
 function worlds(){
- const box=$('worldList');box.replaceChildren(towerCard());const g=home.game||{};
+ const box=$('worldList');box.replaceChildren(towerCard());const g=home.game||{};book29(box,g);
  realms.forEach((name,i)=>{
  const open=unlocked(i),here=areaId===i&&underworld===null,beaten=!!g.boss?.[i];
  const c=el('article','','world14'+(open?'':' lock')+(here?' here':''));c.style.setProperty('--beam',colors[i]);

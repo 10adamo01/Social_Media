@@ -2891,6 +2891,65 @@ function suggest(g,gear){
 }
 // wspólny widok przedmiotów: siatka ikon i karta wybranego (Magazyn i Ekwipunek)
 let afterUse=()=>{},bodyFull=()=>false,goodPick=-1,invPart='items',goodNote='',freshGear=-1;
+// Shared by the browser and the desktop overlay. The same renderer supplies every meal icon.
+const mealBook=[
+ [7,'Marchew sprintera',35,'Szybszy ruch po mapie','#ff9748','<path fill="#79de66" d="M37 24Q22 2 38 5L42 15Q52 0 57 8L49 19Q67 15 57 26L39 29Z"/><path fill="#ff8829" d="M6 57Q15 29 30 18Q44 13 48 32Q39 45 6 57Z"/><path d="M25 25l7 6M16 39l5 4M36 40l-4-5" stroke="#a73c19"/>'],
+ [8,'Grzyb szczęścia',65,'+10 p.p. szansy na łup przy zwykłym polowaniu','#ffcf59','<path fill="#fff1bc" d="M26 27Q27 40 19 51Q29 62 45 52L38 27Z"/><path fill="#ed504e" d="M5 32Q10 5 31 5Q53 5 59 32Q40 44 5 32Z"/><g fill="#ffe9a8" stroke="none"><circle cx="21" cy="21" r="6"/><circle cx="39" cy="14" r="4"/><circle cx="45" cy="27" r="5"/></g>'],
+ [9,'Stek łowcy',75,'+25% obrażeń w walce z potworami na mapie','#ff7872','<path fill="#a03643" d="M5 32L9 45Q14 61 36 51L55 39Q65 26 49 15Z"/><path fill="#ffad87" d="M5 32Q9 16 26 9Q48 2 57 25Q61 35 42 39Q18 55 5 32Z"/><path fill="#e24f50" stroke="none" d="M11 31Q25 2 47 17Q58 27 42 33Q17 46 11 31Z"/><ellipse fill="#fff1c8" cx="39" cy="23" rx="8" ry="6"/><path stroke="#902431" d="M19 26l5 6M25 20l5 6"/>'],
+ [10,'Jagody wiedzy',90,'+25% XP z potworów do limitu doświadczenia','#b59aff','<path fill="#72d792" d="M32 23Q12 25 10 5Q29 5 32 19Q39 3 55 7Q52 25 32 23Z"/><circle fill="#7764df" cx="19" cy="33" r="14"/><circle fill="#5244bf" cx="45" cy="33" r="14"/><circle fill="#9870fa" cx="32" cy="44" r="15"/><path fill="#ffe9ab" stroke="none" d="M32 31l3 9 10 3-10 3-3 10-3-10-10-3 10-3Z"/>']
+];
+function mealIcon(item,size=50){
+ const pic=el('span');pic.style.display='inline-flex';pic.setAttribute('aria-hidden','true');
+ pic.innerHTML='<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" style="display:block;filter:drop-shadow(0 3px 4px #0006)"><g stroke="#281b36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+item[4]+'<path d="M14 16l2-5 5-2-5-2-2-5-2 5-5 2 5 2Z" fill="#ffffdf" stroke="none"/></g></svg>';
+ return pic
+}
+function mealLeft(kind){return Math.max(0,Math.ceil(Number(home.game?.work?.buff?.[kind]||0)-Date.now()/1000-offset))}
+function mealTime(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function mealPanel(){
+ const panel=el('details'),head=el('summary','Kuchnia pupila'),hint=el('p','Posiłek działa od razu przez 3 min. Ten sam efekt z eliksiru i jedzenia się nie sumuje.'),note=el('div'),wallet=el('small'),rows=[];
+ panel.style.cssText='grid-column:1/-1;width:100%;box-sizing:border-box;padding:12px;background:#141e34;color:#f5f8ff;border:1px solid #536682;border-radius:16px;text-align:left';
+ head.style.cssText='font-weight:800;cursor:pointer';hint.style.cssText='font-size:13px;color:#c5d5ed;margin:8px 0';
+ note.setAttribute('role','status');panel.append(head,hint,wallet,note);
+ let pending=false;
+ function refresh(){
+  head.replaceChildren('Kuchnia pupila');for(const item of mealBook){const k=item[0];if(mealLeft(k)>0&&home.game?.work?.meals?.[k]===home.game.work.buff[k])head.append(mealIcon(item,24))}
+  wallet.textContent='Saldo: '+(home.balance??0)+' ZC';
+  for(const [item,b] of rows){
+   const [k,,price]=item,left=mealLeft(k);
+   b.disabled=pending||left>0||!user||!home.active||!!home.game?.trip||Number(home.balance||0)<price;
+   b.textContent=left?'Efekt '+mealTime(left):!user?'Zaloguj się':!home.active?'Wybierz pupila':home.game?.trip?'Po walce':Number(home.balance||0)<price?'Brak '+(price-home.balance)+' ZC':'Zjedz za '+price+' ZC';
+  }
+ }
+ async function eat(item){
+  const [kind,name,price]=item;
+  if(pending||busy||!user||mealLeft(kind)>0)return;
+  const uid=user.id,revision=home.game?.work?.rev||0;
+  pending=true;busy=true;refresh();note.textContent='Trwa zakup…';
+  try{
+   const {data,error}=await sb.rpc('pet_meal_v1',{kind,revision,expected_price:price});
+   if(error)throw error;
+   if(user?.id!==uid)return;
+   if((home.game.work?.rev||0)<=data.work.rev){
+    home.game.work=data.work;home.balance=data.balance;offset=data.clock-Date.now()/1000;
+   }
+   note.replaceChildren(mealIcon(item,30),el('b',name+' • −'+price+' ZC'));
+   hudRefresh();sfx('level');
+   const cash=panel.closest('dialog')?.querySelector('.cash17 b');if(cash)cash.textContent=home.balance+' ZC';
+  }catch(e){
+   note.textContent=({active:'Efekt już działa.',fight:'Dokończ walkę.',funds:'Za mało Z Coinów.',stale:'Plecak się zmienił. Otwórz go ponownie.',price:'Odśwież grę, cena uległa zmianie.'})[e?.message]||'Nie potwierdzono zakupu. Sprawdź saldo po odświeżeniu.';
+   if(user?.id===uid)await reloadHome();
+  }finally{busy=false;pending=false;refresh()}
+ }
+ for(const item of mealBook){
+  const row=el('div'),copy=el('div'),b=btn('',()=>eat(item),'primary');
+  row.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #344562';
+  copy.style.cssText='flex:1 1 124px;font-size:13px';const title=el('b',item[1]);title.style.color=item[3];
+  copy.append(title,el('div',item[3]+' · '+item[2]+' ZC'));b.setAttribute('aria-label',item[1]+', '+item[2]+' ZC');
+  row.append(mealIcon(item),copy,b);panel.append(row);rows.push([item,b])
+ }
+ let timer;panel.ontoggle=()=>{clearInterval(timer);{refresh();timer=setInterval(()=>{if(!panel.isConnected)clearInterval(timer);else refresh()},1000)}};
+ panel.ontoggle();return panel
+}
 function goodsView(act){
  const box=el('div','','goodsbox20'),list=goods.map((_,n)=>n).sort((a,b)=>Number(haveGood(b)>0)-Number(haveGood(a)>0)||a-b),grid=el('div','','goods20'),n=list.includes(goodPick)?goodPick:list[0],c=haveGood(n);
  list.forEach(i=>grid.append(goodTile(i,haveGood(i),()=>act.pick(i),i===n)));
@@ -2899,7 +2958,7 @@ function goodsView(act){
  if(n>=4&&n<11){const b=btn('Użyj',()=>act.use(n),'primary');b.disabled=!c||left>0||bodyFull(n);if(c&&bodyFull(n))b.textContent=n===4?'Mana jest pełna':'Zdrowie jest pełne';bar.append(b)}
  if(n<11){const b=btn('Sprzedaj na Rynku',()=>act.sell(n));b.disabled=!c;bar.append(b)}
  if(n<4)bar.append(btn('Zdobądź więcej',()=>act.gather(n)));
- card.append(pic,txt,bar);box.append(card,grid);return box
+ card.append(pic,txt,bar);box.append(mealPanel(),card,grid);return box
 }
 async function useGood(n){
  if(busy||!user)return;busy=true;goodNote='';

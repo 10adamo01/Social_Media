@@ -171,8 +171,8 @@ function gemArt(k){
  }).join('');
  return '<polygon points="'+points+'" fill="'+light+'" stroke="#15112d" stroke-width="4"/>'+facets+'<polygon points="'+points+'" fill="none" stroke="#fff" stroke-opacity=".65"/><polygon transform="translate(16 14) scale(.5)" points="'+points+'" fill="'+light+'" stroke="white" stroke-width="2"/><path fill="#fff" d="M21 9l2 9 9 2-9 2-2 9-2-9-9-2 9-2Z"/>'
 }
-function stats(x,g={},forge={},gems={},badges=gems){
- const M=setOf(g).mult,v=slots.map((_,k)=>Math.round((val(g[k])+(forge?.[g[k]]||0)+(gems?.[g[k]]||0))*M)),l=level(x);
+function stats(x,g={},forge={},gems={},badges=gems,trained={}){
+ const M=setOf(g).mult,v=slots.map((_,k)=>Math.round((val(g[k])+(forge?.[g[k]]||0)+(gems?.[g[k]]||0))*M)+(trained?.[k]||0)),l=level(x);
  return '<div class="pzstats"><b>Moc '+(50+(l-1)*90+v.reduce((a,b)=>a+b)*12)+'</b>'+v.map((a,k)=>'<span>'+(badges?.[g[k]]?'<svg width="20" height="20" viewBox="0 0 64 64" style="vertical-align:middle" aria-label="'+gemBook[k][0]+' +'+badges[g[k]]+'">'+gemArt(k)+'</svg>':'')+labels[k]+' +'+a+'</span>').join('')+'</div>'
 }
 function safe(s){const a=document.createElement('span');a.textContent=s;return a.innerHTML}
@@ -181,7 +181,7 @@ window.showCompanion=async(sb,id)=>{
  const {data:r}=await sb.rpc('pet_card',{owner_id:id});if(panel.dataset.uid!==id)return;
  if(!r){panel.textContent='Brak aktywnego pupila';return}
  const i=idx(r.active);if(i<0)return;
- panel.innerHTML=dressed(i,r.pet.xp,r.gear)+'<div><small>AKTYWNY PUPIL · '+ranks[rank(i)]+'</small><h3>'+safe(r.pet.name)+' · Poz. '+level(r.pet.xp)+'</h3>'+stats(r.pet.xp,r.gear,r.forge,{},r.gems)+'<small>'+r.pet.xp+' XP · Wyprawy: '+(r.wins||0)+'</small></div>'
+ panel.innerHTML=dressed(i,r.pet.xp,r.gear)+'<div><small>AKTYWNY PUPIL · '+ranks[rank(i)]+'</small><h3>'+safe(r.pet.name)+' · Poz. '+level(r.pet.xp)+'</h3>'+stats(r.pet.xp,r.gear,r.forge,{},r.gems,r.training)+'<small>'+r.pet.xp+' XP · Wyprawy: '+(r.wins||0)+'</small></div>'
  if(location.pathname.endsWith('widz.html')&&(await sb.auth.getSession()).data.session?.user.id!==id){
  const challenge=document.createElement('button');challenge.className='btn btn-primary';challenge.textContent='Wyzwij pupila · 1 vs 1';panel.append(challenge);
  challenge.onclick=async()=>{challenge.disabled=true;const {error}=await sb.rpc('pet_duel',{cmd:'invite',ref:id});challenge.textContent=error?({limit:'Zaproszenie już wysłane lub limit wyzwań',pets:'Najpierw adoptuj pupila'}[error.message]||'Zaloguj się i spróbuj ponownie'):'Wysłano z ostatnim planem. Ruchy zmienisz w Arenie.'}
@@ -232,7 +232,7 @@ function gemSummary(gear,mult){
  slots.forEach((s,k)=>{
   const n=gear[k],v=value(n),row=el('div');
   row.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 0';
-  row.append(gemPicture(k),el('span',labels[k]+' · '+gemBook[k][0]+' · '+(n==null?'Brak sprzętu':'Baza '+val(n)+' + kuźnia '+bonus(n)+' + kamień '+gemRank(n)+' + zestaw '+(Math.round(v*mult)-v)+' = '+Math.round(v*mult))));
+  row.append(gemPicture(k),el('span',labels[k]+' · '+gemBook[k][0]+' · '+(n==null?'Brak sprzętu':'Baza '+val(n)+' + kuźnia '+bonus(n)+' + kamień '+gemRank(n)+' + zestaw '+(Math.round(v*mult)-v)+'')+' + trening '+training(k)+' = '+trainedStat(n,k,mult)));
   box.append(row)
  });return box
 }
@@ -362,7 +362,7 @@ let sfxAt={};function sfx(kind){const t=performance.now();if(t-(sfxAt[kind]||-99
 function renderCollection(){
  const i=selected,[id,title,suggest,,gate,story]=species[i],pet=home.pets[id],active=id===home.active,x=pet?.xp||0,l=level(x),missing=threshold(i)-home.total;
  const scene=el('div','','zscene'),info=el('div','','zinfo');
- hero.style.setProperty('--tone',inks[rank(i)]);scene.innerHTML=dressed(i,x,active?home.game?.gear:{});if(active)info.innerHTML=stats(x,home.game?.gear,home.game?.forge,home.game?.gems);
+ hero.style.setProperty('--tone',inks[rank(i)]);scene.innerHTML=dressed(i,x,active?home.game?.gear:{});if(active)info.innerHTML=stats(x,home.game?.gear,home.game?.forge,home.game?.gems,home.game?.gems,home.game?.academy?.[home.active]);
  info.append(el('small',ranks[rank(i)]+' / '+title+(active?' · Aktywny':'')),el('h2',pet?.name||title),el('p',story));
  {const T=traitText(id),P=PS[petKind(id)],ul=el('ul','','trait22');for(const [ic,n,t] of [['◆',T[0],T[1]+'.'],[P[1],P[0],P[2].replace(/^./,c=>c.toUpperCase())+' Klawisz R.']]){const li=el('li');li.append(el('i',ic),el('b',n),el('span',t.replace(/^./,c=>c.toUpperCase())));ul.append(li)}info.append(ul)}
  if(pet){
@@ -1829,7 +1829,7 @@ const mapSvg=svg+'</svg>';land.style.width=N*size+'px';land.style.height=H*size+
  }
  view.onclick=e=>{const r=land.getBoundingClientRect(),z=cz(),x=Math.floor((e.clientX-r.left)/z/size),y=Math.floor((e.clientY-r.top)/z/size);if(x>0&&x<N-1&&y>0&&y<H-1){let to=id(x,y);if(freeOn()&&blocked.has(to))to=[-1,1,N,-N,N-1,N+1,-N-1,-N+1].map(d=>to+d).filter(p=>!blocked.has(p)).sort((p,q)=>Math.hypot(X(p)-X(pos),Y(p)-Y(pos))-Math.hypot(X(q)-X(pos),Y(q)-Y(pos)))[0]??to;route(to);const gx=(e.clientX-r.left)/z,gy=(e.clientY-r.top)/z;if(queue.length&&freeOn()&&to===id(x,y)&&!hits(gx,gy))spot=[gx,gy];wake()}};
 const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','mini9'),stick=el('div','','stick9'),handle=el('i'),questBox=el('div','','quest9');
- let SM=setOf(gear).mult,[atk,def,life,speed,luck,crit]=slots.map((_,i)=>Math.round(value(gear[i])*SM)),pet=home.pets[home.active],lv=level(pet?.xp||0),max=vital(life,lv),mpMax=100+Math.floor(luck/2);
+ let SM=setOf(gear).mult,[atk,def,life,speed,luck,crit]=slots.map((_,i)=>trainedStat(gear[i],i,SM)),pet=home.pets[home.active],lv=level(pet?.xp||0),max=vital(life,lv),mpMax=100+Math.floor(luck/2);
  const statusKey=(user?.id||'guest')+':'+home.active;
  if(!vitals.has(statusKey))vitals.set(statusKey,{hp:max,mp:mpMax,cd:[0,0,0,0]});
  const v=vitals.get(statusKey);afterUse=n=>{if(dead)return;if(n===4)v.mp=mpMax;if(n===5||n===6)v.hp=max;paint()};bodyFull=n=>n===4?v.mp>=mpMax:n===5||n===6?v.hp>=max:false;v.hp=Math.min(max,v.hp);v.mp=Math.min(mpMax,v.mp);
@@ -1839,7 +1839,7 @@ const hud=el('div','','hud9'),dock=el('div','','dock9'),mini=el('canvas','','min
  let lastLv=level(home.pets[home.active]?.xp||0);
  hudRefresh=()=>{const p=home.pets[home.active];if(p&&!guest){const L2=level(p.xp);if(L2>lastLv){sfx('level');pop(me,'Awans! Poz. '+L2,'#ffe370','crit14')}lastLv=L2;if(evoCheck()){const look=dressed(idx(home.active),p.xp,home.game?.gear);icon.innerHTML=look;reskin(me,look)}const n=adoptable();if(n>lastPets){sfx('win');pop(me,'Nowy pupil czeka!','#7af2dc','crit14');setTimeout(()=>{if(!dead)log.textContent='Możesz przygarnąć nowego pupila. Zajrzyj do zakładki Pupil.'},1800)}lastPets=n}if(guest||!p){hName.textContent='Trening · bez pupila';hSub.textContent='Trening • bez nagród';xpb.style.setProperty('--pct','0%');return}
  const L=level(p.xp),P=lvProg(p.xp);hName.textContent=p.name+' · Poz. '+L;hSub.innerHTML='';hSub.append(el('span',(L===100?'MAX':P.have+' / '+P.need+' XP')),el('b',home.balance+' ZC','zc14'));xpb.style.setProperty('--pct',P.pct+'%')};
- gearSync=()=>{if(dead||guest)return false;gear=home.game?.gear||{};pet=home.pets[home.active];lv=level(pet?.xp||0);power=petPower();SM=setOf(gear).mult;[atk,def,life,speed,luck,crit]=slots.map((_,i)=>Math.round(value(gear[i])*SM));max=vital(life,lv);mpMax=100+Math.floor(luck/2);
+ gearSync=()=>{if(dead||guest)return false;gear=home.game?.gear||{};pet=home.pets[home.active];lv=level(pet?.xp||0);power=petPower();SM=setOf(gear).mult;[atk,def,life,speed,luck,crit]=slots.map((_,i)=>trainedStat(gear[i],i,SM));max=vital(life,lv);mpMax=100+Math.floor(luck/2);
  v.hp=Math.min(max,v.hp);v.mp=Math.min(mpMax,v.mp);const look=dressed(idx(home.active||'cat'),pet?.xp||0,gear);icon.innerHTML=look;reskin(me,look);hudRefresh();misPaint();paint();track();const pw=$('adventure').querySelector('.power14');if(pw)pw.textContent=power+' mocy';return true};
  hudRefresh();info.append(hName,health,mana,xpb,hSub);hud.append(icon,info);
  const fold=btn('Dziennik',()=>{if(fighting)return;fold.textContent=document.body.classList.toggle('reading9')?'Wróć na mapę':'Dziennik';queue=[];direction=0;window.scrollTo(0,0)},'fold9');
@@ -2694,7 +2694,7 @@ const BAL={hp:[60,150,240,350,500,700,980,1350],dmg:[8,13,17,22,28,36,46,60]};
 const TR=()=>trait(home.active),blow=(atk,lv)=>(10+.9*atk+.6*lv)*TR()[0],vital=(h,lv)=>Math.round((110+2*h+3*lv)*TR()[1]),pace=sp=>Math.max(420,830-sp*3)*TR()[2],armor=d=>80/(80+d)*TR()[3],dodgeP=sp=>.05+Math.min(.3,sp*.0015)+TR()[5],critP=c=>Math.min(.6,.08+c*.004)+TR()[4];
 const foeHp=(k,type,floor=0,m={})=>Math.round(BAL.hp[k]*(1+.08*type)*(1+.3*Math.max(0,floor-1))*(m.nest?4:m.elite?2.2:1));
 const pct=x=>(Math.round(x*1000)/10).toLocaleString('pl-PL')+'%';
-function effects18(gear,lv){const M=setOf(gear).mult,[a,d,h,sp,l,c]=slots.map((_,i)=>gear[i]!=null?Math.round(value(gear[i])*M):0),ul=el('ul','','eff18');
+function effects18(gear,lv){const M=setOf(gear).mult,[a,d,h,sp,l,c]=slots.map((_,i)=>trainedStat(gear[i],i,M)),ul=el('ul','','eff18');
  [['Cios '+Math.round(blow(a,lv)),'Miecz dodaje '+Math.round(.9*a)+' z tych obrażeń'],['−'+pct(Math.max(0,1-armor(d))),'O tyle słabsze są ciosy potworów'],[vital(h,lv)+' HP','Zbroja dodaje '+2*h+' zdrowia'],[(pace(sp)/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' s','Tyle trwa jeden cios · unik '+pct(dodgeP(sp))],['+'+pct(Math.min(.1,l*.001)),'Szansa na przedmiot · sakiewka +'+pct(Math.min(.15,l*.0015))+' · mana +'+Math.floor(l/2)],[pct(critP(c)),'Szansa na cios ×1,8']]
  .forEach(([v,t],i)=>{const li=el('li');li.append(el('i',icons[i]),el('b',labels[i]),el('strong',v),el('small',t));ul.append(li)});return ul}
 // nagrody misji: ten sam wzór co w bazie
@@ -2706,7 +2706,7 @@ const PREP=[[[5,2],[4,1]],[[5,3],[4,2]],[[5,3],[7,2]],[[5,4],[9,2]],[[6,3],[7,2]
 const prepDone=k=>!!home.game?.boss?.[k]||!!home.game?.prep?.[k];
 const bossReady=k=>!!home.game?.boss?.[k]||misOf(k).n>=ALL;
 const misReady=k=>{const m=misDef(k,misOf(k).n);return !!m&&misOf(k).on&&misHave(k,m)>=m.need};
-const petPower=()=>{const g=home.game?.gear||{},m=setOf(g).mult;return 50+(level(home.pets[home.active]?.xp||0)-1)*90+slots.reduce((s,_,i)=>s+Math.round(value(g[i])*m)*12,0)};
+const petPower=()=>{const g=home.game?.gear||{},m=setOf(g).mult;return 50+(level(home.pets[home.active]?.xp||0)-1)*90+slots.reduce((s,_,i)=>s+trainedStat(g[i],i,m)*12,0)};
 function softRender(){if(home.game?.trip||!gearSync())return false;renderCollection();const bag=$('bag');bag.replaceChildren();drawEq(bag,home.game,home.game.gear||{});return true}
 function campaign(a,g,gear){
  const guest=!home.active,pet=home.pets[home.active],power=guest?0:petPower();
@@ -2748,7 +2748,7 @@ function campaign(a,g,gear){
 let endBattle=()=>{};
 // jedna runda walki z bossem w treningu; prawdziwą walkę liczy tak samo baza (pet_quest, op strike)
 function sparring(k,gear,lv){
- const M=setOf(gear).mult,[a,d,h,sp,,c]=slots.map((_,i)=>gear[i]!=null?Math.round(value(gear[i])*M):0),cut=Math.max(1,blow(a,lv)-BOSS.arm[k]),auto=cut*(1+.8*critP(c))*2000/pace(sp),s={pmax:vital(h,lv),bmax:BOSS.hp[k]};s.php=s.pmax;s.bhp=s.bmax;
+ const M=setOf(gear).mult,[a,d,h,sp,,c]=slots.map((_,i)=>trainedStat(gear[i],i,M)),cut=Math.max(1,blow(a,lv)-BOSS.arm[k]),auto=cut*(1+.8*critP(c))*2000/pace(sp),s={pmax:vital(h,lv),bmax:BOSS.hp[k]};s.php=s.pmax;s.bhp=s.bmax;
  s.round=(hit,t)=>{const dealt=auto*(.85+.3*Math.random())+(hit?1.5*cut:0);s.bhp=Math.max(0,s.bhp-dealt);let took=0;
  if(s.bhp>0){const p=s.bhp/s.bmax;took=BOSS.atk[k]*armor(d)*(p<.2?1.35:p<.55?1.15:1)*Math.max(1,1+(t-75)/6);took=hit?.4*took:Math.random()<dodgeP(sp)?0:took;s.php=Math.max(0,s.php-took)}
  return {hit,dealt:Math.round(dealt),took:Math.round(took),php:Math.ceil(s.php),bhp:Math.ceil(s.bhp)}};return s
@@ -3024,10 +3024,63 @@ async function useGood(n){
  finally{busy=false;const bag=$('bag');bag.replaceChildren();drawEq(bag,home.game||{},home.game?.gear||{})}
 }
 // Ekwipunek: część z przedmiotami i część ze sprzętem pupila
+const lessonPrices=[50,100,175,275,425,650,950,1400,2100,3000];
+const subjects=[
+ ['Siła','Atak','M8 32L29 11L38 8L35 17L14 38ZM8 24L22 38M7 39L15 31','#ff8276'],
+ ['Wytrzymałość','Obrona','M23 5L39 11V22Q39 34 23 41Q7 34 7 22V11ZM23 13V32M15 21H31','#7fcaff'],
+ ['Witalność','Zdrowie','M23 39L7 22C-1 7 17 2 23 14C29 2 47 7 39 22ZM11 23H18L21 18L25 28L28 23H35','#77edb2'],
+ ['Zręczność','Szybkość','M26 4L9 26H21L18 42L38 18H26ZM5 13H14M32 34H41','#64e9ff'],
+ ['Szczęście','Szczęście','M23 22C-5 25 7 2 17 12C16 1 36 4 25 21C44 2 48 32 29 24C43 37 19 43 23 22Q20 36 9 40','#ffd066'],
+ ['Precyzja','Krytyk','M23 6A17 17 0 1 1 22.9 6M23 14A9 9 0 1 1 22.9 14M23 23L40 6M32 6V14H40','#cea2ff'],
+ ['Inteligencja','XP z polowań','M23 14Q16 7 5 10V34Q17 32 23 39Q29 32 41 34V10Q30 7 23 14V39M11 18L17 20M29 20L35 18','#ffa960']
+];
+function training(k){return Number(home.game?.academy?.[home.active]?.[k]||0)}
+function trainedStat(n,k,m){return Math.round(value(n)*m)+training(k)}
+function academyPanel(bag,again){
+ const id=home.active,p=home.pets?.[id];
+ if(!user||!p){bag.append(el('p','Zaloguj się i wybierz pupila.'));return}
+ const lv=level(p.xp||0),panel=el('section'),grid=el('div'),msg=el('p',goodNote);
+ msg.setAttribute('role','status');
+ grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px';
+ panel.append(el('h3',p.name+' · poz. '+lv+' · '+home.balance+' ZC'),el('p','Stały trening tylko dla tego pupila. Zmiana sprzętu zachowuje punkty. Każdy kolejny stopień odblokujesz po 5 poziomach.'),msg,grid);
+ bag.append(panel);
+ subjects.forEach(([title,attr,path,color],k)=>{
+  const rank=training(k),price=lessonPrices[rank],need=1+rank*5;
+  const tile=el('article'),top=el('div'),icon=el('span'),bar=el('progress'),actions=el('div');
+  tile.style.cssText='padding:14px;border:1px solid '+color+'66;background:#101b30;border-radius:16px;color:#f5f9ff;text-align:left';
+  top.style.cssText='display:flex;align-items:center;gap:8px;color:'+color;
+  icon.innerHTML='<svg aria-hidden="true" width="38" height="38" viewBox="0 0 46 46"><path d="'+path+'" stroke="'+color+'" stroke-width="2.7" fill="'+color+'" fill-opacity=".12" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  top.append(icon,el('b',title+' · '+rank+'/10'));
+  bar.max=10;bar.value=rank;bar.style.cssText='width:100%;margin:8px 0;accent-color:'+color;bar.setAttribute('aria-label',title);
+  const bonus=i=>k===6?'+'+i*2+'%':'+'+i;
+  const status=rank>=10?'Maksymalny poziom':home.game?.trip?'Po zakończeniu walki':lv<need?'Od poziomu '+need:home.balance<price?'Brakuje '+(price-home.balance)+' ZC':'';
+  const buy=btn(status||'Trenuj · '+price+' ZC',()=>{
+   const confirm=btn('Zapłać '+price+' ZC',async()=>{
+    if(busy||confirm.disabled||home.active!==id)return;
+    const uid=user?.id;busy=true;confirm.disabled=true;panel.inert=true;goodNote='';
+    try{
+     const {data,error}=await sb.rpc('pet_train_v1',{p_pet:id,p_stat:k,p_rank:rank,p_price:price});
+     if(error)throw error;
+     if(!uid||user?.id!==uid||home.active!==id)return;
+     home=data;offset=data.clock-Date.now()/1000;goodNote=title+' · '+bonus(rank+1)+' · wydano '+price+' ZC';
+     gearSync();hudRefresh();renderCollection();sfx('level');
+    }catch(e){
+     goodNote=({funds:'Za mało ZC.',level:'Zbyt niski poziom.',fight:'Dokończ walkę.',pet:'Zmieniono pupila.',stale:'Trening był już zapisany.'})[e?.message]||'Odśwież stan konta przed kolejną próbą.';
+     if(uid&&user?.id===uid)await reloadHome()
+    }finally{busy=false;panel.inert=false;if(bag.isConnected&&invPart==='academy'&&user?.id===uid)again()}
+   },'primary');
+   actions.replaceChildren(confirm,btn('Anuluj',()=>actions.replaceChildren(buy)))
+  },'primary');
+  buy.disabled=!!status;actions.append(buy);
+  tile.append(top,bar,el('div',attr+' '+bonus(rank)+(price?' → '+bonus(rank+1):'')),el('small',k===6?'Przed zaokrągleniem i limitem XP.':'+12 mocy za stopień.'),actions);
+  grid.append(tile)
+ })
+}
 function drawEq(bag,g,gear){
  const tabs=el('div','','invtabs20'),again=()=>{bag.replaceChildren();drawEq(bag,home.game||{},home.game?.gear||{})};
- for(const [key,name] of [['items','Przedmioty'],['gear','Sprzęt']]){const b=btn(name,()=>{invPart=key;goodNote='';again()});b.setAttribute('aria-pressed',String(invPart===key));tabs.append(b)}
+ tabs.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,108px),1fr))';for(const [key,name] of [['items','Przedmioty'],['gear','Sprzęt'],['academy','Akademia']]){const b=btn(name,()=>{invPart=key;goodNote='';again()});b.setAttribute('aria-pressed',String(invPart===key));tabs.append(b)}
  bag.append(tabs);
+ if(invPart==='academy'){academyPanel(bag,again);return}
  if(invPart==='gear'){drawGear(bag,g,gear);return}
  if(goodNote){const m=el('p',goodNote,'note20');m.setAttribute('role','status');bag.append(m)}
  const shop=(page,item)=>{if(home.game?.trip){goodNote='Najpierw zakończ walkę z bossem.';again();return}drawer.close();workOpen({type:'goods',page,item})};
@@ -3035,9 +3088,9 @@ function drawEq(bag,g,gear){
 }
 function drawGear(bag,g,gear){
  const pet=home.pets[home.active]||{xp:0},i=idx(home.active),lv=level(pet.xp||0);
- const SET=setOf(gear),sum=k=>gear[k]!=null?Math.round(value(gear[k])*SET.mult):0,power=50+(lv-1)*90+slots.reduce((t,_,k)=>t+sum(k)*12,0);
+ const SET=setOf(gear),sum=k=>trainedStat(gear[k],k,SET.mult),power=50+(lv-1)*90+slots.reduce((t,_,k)=>t+sum(k)*12,0);
  const top=el('div','','eqtop13');top.append(el('strong','Moc '+power,'pow13'),el('span','◆ '+(g.ore||0)+' rudy','ore13'),el('small','Kowal w osadzie ulepsza sprzęt do +15','hint13'));bag.append(top);
- const best16=suggest(g,gear),nextPower=50+(lv-1)*90+best16.points*12;
+ const best16=suggest(g,gear),nextPower=50+(lv-1)*90+(best16.points+slots.reduce((a,_,k)=>a+training(k),0))*12;
  const preview=el('div','','best16'),go=btn('Załóż najlepsze',()=>quest('best_set',0,best16.top.map(n=>n??-1).join(',')),'primary');
  go.disabled=nextPower<=power;
  preview.append(el('strong','Moc '+power+' → '+nextPower+'  (+'+(nextPower-power)+')'),el('small',go.disabled?'Masz już najmocniejszy dostępny zestaw.':'Wliczono ulepszenia i premię za zestaw.'),go);bag.append(preview);
@@ -3053,7 +3106,7 @@ function drawGear(bag,g,gear){
  box.append(el('strong',SET.n>=3?'Zestaw '+SERIES[SET.s]+' · +'+Math.round((SET.mult-1)*100)+'% do wszystkich statystyk':'Zestawy wyposażenia'),
  el('small','3 części jednej serii: +10% · 5 części: +20% · komplet 6: +30%'));
  const row=el('div','','setrow14');SERIES.forEach((nm,i)=>{const p=el('span',nm+' '+c[i]+'/6');if(c[i]>=3)p.className='hot';row.append(p)});box.append(row);bag.append(box)}
- const st=el('div','','stats13');labels.forEach((l,k)=>{const c=el('span','','stat13'+(sum(k)?' up':''));c.append(el('small',l),el('b','+'+sum(k)));st.append(c)});bag.append(st,gemSummary(gear,SET.mult),el('h3','Co daje Twój sprzęt w walce'),effects18(gear,lv));if(traitText(home.active))bag.append(el('p','Wliczono też cechę pupila: '+traitText(home.active)[0]+'.','trait23'));
+ const st=el('div','','stats13');labels.forEach((l,k)=>{const c=el('span','','stat13'+(sum(k)?' up':''));c.append(el('small',l),el('b','+'+sum(k)));st.append(c)});bag.append(st,gemSummary(gear,SET.mult),el('h3','Sprzęt i trening w walce'),effects18(gear,lv));if(traitText(home.active))bag.append(el('p','Wliczono też cechę pupila: '+traitText(home.active)[0]+'.','trait23'));
  const tabs=el('div','','tabs13');[[-1,'Wszystko','🎒'],...slots.map((s,k)=>[k,s,icons[k]])].forEach(([k,n,ic])=>{const b=btn(ic+' '+n,()=>{eqFilter=k;bag.replaceChildren();drawEq(bag,g,gear)},'tab13');b.setAttribute('aria-pressed',String(eqFilter===k));tabs.append(b)});bag.append(tabs);
  const items=Object.entries(g.bag||{}).map(([id,c])=>[+id,c]).filter(([id,c])=>c>0&&(eqFilter<0||slot(id)===eqFilter)).sort((x,y)=>tier(y[0])-tier(x[0])||value(y[0])-value(x[0]));
  if(!items.length){bag.append(emptyCard('🎒',eqFilter<0?'Plecak jest pusty':'Brak: '+slots[eqFilter],'Sprzęt zdobywasz na polowaniach, w gniazdach i w skrzynkach wyposażenia.','Otwórz skrzynki',()=>openPanel('skrzynki')));return}

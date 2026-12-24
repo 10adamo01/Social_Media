@@ -18,7 +18,7 @@ for(const s of [src,pc]){
  delete home.game.collection24;
  assert.equal(ctx.trainedStat(0,0,1.3),30);
  assert.equal(ctx.trainedStat(null,0,1),1);
- assert.equal(ctx.lessonPrices.reduce((a,b)=>a+b),9125);
+ assert.equal(ctx.lessonPrices.reduce((a,b)=>a+b),5100);
  assert.equal(new Set(ctx.subjects.map(a=>a[2])).size,7);
  home.active='dog';assert.equal(ctx.training(0),4);assert.equal(ctx.training(6),0);
  home.active='new';assert.equal(ctx.training(0),0);

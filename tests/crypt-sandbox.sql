@@ -1,17 +1,18 @@
 begin;
+create temp table zc_adjust(viewer uuid,zc int,reason text);
 create temp table pet_home(viewer uuid,active text,pets jsonb,game jsonb);
 insert into pg_temp.pet_home values('00000000-0000-0000-0000-000000000001','cat','{"cat":{"xp":80000}}','{"collection24":{"cat":{"owned":{"7":true,"8":true},"points":{"0":4,"5":5}}}}');
 create function pg_temp.crypt_bonus(d jsonb,base jsonb)
 returns jsonb language sql immutable set search_path='' as $b$
  select base||jsonb_build_object(
  '0',coalesce((base->>'0')::int,0)+case when d->'owned' ? '7' then least(3,coalesce((d#>>'{crypt,best}')::int,0)) else 0 end,
- '5',coalesce((base->>'5')::int,0)+case when d->'owned' ? '8' then least(3,coalesce((d#>>'{crypt,wins}')::int,0)/3) else 0 end)
+ '5',coalesce((base->>'5')::int,0)+case when d->'owned' ? '8' then least(3,coalesce((d#>>'{crypt,marks}')::int,(d#>>'{crypt,wins}')::int,0)/3) else 0 end)
 $b$;
 create function pg_temp.pet_crypt_v1(p_pet text,p_move text,p_rev int)
 returns jsonb language plpgsql security definer set search_path='' as $c$
 declare
  u uuid:='00000000-0000-0000-0000-000000000001';h pg_temp.pet_home;b jsonb;d jsonb;c jsonb;base jsonb;
- rev int;best int;wins int;t int;r int;hp int;foe int;charge int;intent int;atk int;hit int;loss int;state text;
+ marks int; extra int; block int;rev int;best int;wins int;t int;r int;hp int;foe int;charge int;intent int;atk int;hit int;loss int;state text;
 begin
  if u is null or p_pet is null or p_move is null then raise exception 'invalid';end if;
  perform pg_advisory_xact_lock(hashtext('pts'||u::text));
@@ -22,12 +23,13 @@ begin
  rev:=coalesce((d->>'rev')::int,0);
  if p_rev is distinct from rev then raise exception 'stale';end if;
  best:=coalesce((c->>'best')::int,0);wins:=coalesce((c->>'wins')::int,0);
+ marks:=least(9,coalesce((c->>'marks')::int,wins));extra:=coalesce((c->>'extra')::int,0);block:=coalesce((c->>'block')::int,1);
  state:=coalesce(c->>'state','idle');
  if p_move in ('1','2','3') and state<>'run' then
   t:=p_move::int;
   if best+1<t or 50<(array[1,15,30])[t] then raise exception 'level';end if;
   atk:=12+least(9,3000/350);
-  hp:=90;foe:=24+8*t;r:=1;charge:=0;state:='run';hit:=0;loss:=0;
+  extra:=(array[26,39,56])[t];block:=t+1;hp:=90;foe:=24+8*t+extra;r:=1;charge:=0;state:='run';hit:=0;loss:=0;
  elsif state='run' and p_move in ('strike','guard','burst','leave') then
   t:=(c->>'tier')::int;r:=(c->>'room')::int;hp:=(c->>'hp')::int;foe:=(c->>'foe')::int;
   charge:=(c->>'charge')::int;intent:=(c->>'intent')::int;atk:=(c->>'atk')::int;
@@ -35,15 +37,15 @@ begin
   hit:=case p_move when 'strike' then atk when 'burst' then 3*atk else 0 end;
   charge:=case when p_move='burst' then 0 when p_move='guard' and intent<15 then charge else least(2,charge+1) end;
   foe:=greatest(0,foe-hit);
-  loss:=case when foe=0 or p_move='leave' then 0 when p_move='guard' then 1 else intent end;
+  loss:=case when foe=0 or p_move='leave' then 0 when p_move='guard' then block else intent end;
   hp:=greatest(0,hp-loss);
   if p_move='leave' or hp=0 then state:='lost';
-  elsif foe=0 and r=3 then state:='won';best:=greatest(best,t);wins:=wins+1;
-  elsif foe=0 then r:=r+1;foe:=24+8*t+10*(r-1);hp:=least(90,hp+8);
+  elsif foe=0 and r=3 then state:='won';best:=greatest(best,t);wins:=wins+1;marks:=greatest(marks,least(t*3,marks+1));
+  elsif foe=0 then r:=r+1;foe:=24+8*t+extra+10*(r-1);hp:=least(90,hp+8);
   end if;
  else raise exception 'invalid';end if;
- intent:=(array[5,9,20])[1+floor(random()*3)::int]+t+r-2;
- c:=jsonb_build_object('state',state,'tier',t,'room',r,'hp',hp,'foe',foe,'charge',charge,'intent',intent,'atk',atk,'hit',hit,'loss',loss,'best',best,'wins',wins);
+ intent:=(array[5,9,20])[1]+t+r-2;
+ c:=jsonb_build_object('marks',marks,'block',block,'extra',extra,'state',state,'tier',t,'room',r,'hp',hp,'foe',foe,'charge',charge,'intent',intent,'atk',atk,'hit',hit,'loss',loss,'best',best,'wins',wins);
  base:=coalesce(d->'base24',d->'points','{}');
  d:=d||jsonb_build_object('crypt',c,'rev',rev+1,'base24',base);
  d:=d||jsonb_build_object('points',pg_temp.crypt_bonus(d,base));
@@ -56,7 +58,7 @@ returns jsonb language plpgsql security definer set search_path='' as $fn$
 declare
  u uuid:='00000000-0000-0000-0000-000000000001'; h pg_temp.pet_home; b jsonb; d jsonb; owned jsonb; kit jsonb;
  rev int; price int:=0; i int; k int; j text; points jsonb:='{}';
- prices int[]:=array[250,350,450,600,900,900,1100,2200,4500,0,0,0]; levels int[]:=array[1,3,4,6,8,8,10,20,40,1,1,1]; attrs int[]:=array[3,1,4,0,5,2,2,0,5,1,4,3];
+ prices int[]:=array[250,350,450,600,900,900,1100,2200,4500,0,0,0,300,450,650]; levels int[]:=array[1,3,4,6,8,8,10,20,40,1,1,1,10,12,15]; attrs int[]:=array[3,1,4,0,5,2,2,0,5,1,4,3,2,4,1];
 begin
  if u is null or p_pet is null or p_item is null then raise exception 'invalid';end if;
  perform pg_advisory_xact_lock(hashtext('pts'||u::text));
@@ -67,11 +69,12 @@ begin
  rev:=coalesce((d->>'rev')::int,0);
  if p_rev is distinct from rev then raise exception 'stale';end if;
  owned:=coalesce(d->'owned','{}');kit:=coalesce(d->'kit','{}');
- if p_action='equip' and p_item between 0 and 11 then
+ if p_action='equip' and p_item between 0 and 14 then
   if not (owned ? p_item::text) then
    price:=prices[p_item+1];
    if 50<levels[p_item+1] then raise exception 'level';end if;
-   if p_item>=9 and coalesce((h.game#>>'{tower,n}')::int,0)<(array[3,7,12])[p_item-8] then raise exception 'tower';end if;
+   if p_item>=12 and not (owned ? '6') then raise exception 'house';end if;
+   if p_item between 9 and 11 and coalesce((h.game#>>'{tower,n}')::int,0)<(array[3,7,12])[p_item-8] then raise exception 'tower';end if;
    owned:=owned||jsonb_build_object(p_item::text,true);
   end if;
   if p_item<6 then kit:=kit||jsonb_build_object((p_item/2)::text,p_item);end if;
@@ -85,7 +88,7 @@ begin
   if coalesce(50000,0)<price then raise exception 'funds';end if;
   insert into pg_temp.zc_adjust(viewer,zc,reason) values(u,-price,'Pets collection '||p_item);
  end if;
- for i in 0..11 loop
+ for i in 0..14 loop
   if owned ? i::text and (i>=6 or (kit->>(i/2)::text)::int=i) then
    j:=attrs[i+1]::text;k:=case when i>=9 then 1 when i=8 then 5 when i=7 then 4 when i>=4 then 3 else 2 end;
    points:=points||jsonb_build_object(j,coalesce((points->>j)::int,0)+k);
@@ -110,6 +113,12 @@ begin
  d:=pg_temp.pet_collection_v1('cat','save',0,0,rev);
  d:=pg_temp.pet_collection_v1('cat','load',0,0,rev+1);
  if d->'points'<>'{"0":7,"5":8}'::jsonb then raise exception 'wrong %',d;end if;
+ begin perform pg_temp.pet_collection_v1('cat','equip',12,300,rev+2);raise exception 'missing house';exception when others then if sqlerrm<>'house' then raise;end if;end;
+ d:=pg_temp.pet_collection_v1('cat','equip',6,1100,rev+2);
+ d:=pg_temp.pet_collection_v1('cat','equip',12,300,rev+3);
+ d:=pg_temp.pet_collection_v1('cat','equip',13,450,rev+4);
+ d:=pg_temp.pet_collection_v1('cat','equip',14,650,rev+5);
+ if d->'points'<>'{"0":7,"5":8,"2":4,"4":1,"1":1}'::jsonb or (select sum(zc) from pg_temp.zc_adjust)<>-2500 then raise exception 'furniture %',d;end if;
 end $test$;
 select game#>'{collection24,cat,crypt}' as result from pg_temp.pet_home;
 rollback;

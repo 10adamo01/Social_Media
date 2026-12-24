@@ -13,7 +13,7 @@ declare
 begin
  if u is null then raise exception 'login';end if;
  if p_pet is null or p_stat is null or p_stat not between 0 and 6 or p_rank is null or p_rank not between 0 and 9 then raise exception 'invalid';end if;
- price:=(array[50,100,175,275,425,650,950,1400,2100,3000])[p_rank+1];
+ price:=(array[50,100,150,225,325,450,600,800,1050,1350])[p_rank+1];
  if p_price is distinct from price then raise exception 'price';end if;
  perform pg_advisory_xact_lock(hashtext('pts'||u::text));
  select * into h from pg_temp.pet_home where viewer=u for update;
@@ -41,6 +41,6 @@ insert into pg_temp.zc_adjust(zc) values(100000);
 perform pg_temp.pet_train_v1('cat',0,0,50);
 begin perform pg_temp.pet_train_v1('cat',0,1,100);raise exception 'wrong';exception when others then if sqlerrm<>'level' then raise;end if;end;
 update pg_temp.pet_home set active='dog';
-for k in 0..6 loop for i in 0..9 loop perform pg_temp.pet_train_v1('dog',k,i,(array[50,100,175,275,425,650,950,1400,2100,3000])[i+1]);end loop;end loop;
+for k in 0..6 loop for i in 0..9 loop perform pg_temp.pet_train_v1('dog',k,i,(array[50,100,150,225,325,450,600,800,1050,1350])[i+1]);end loop;end loop;
 end $t$;
 select game,(select sum(zc) from pg_temp.zc_adjust) balance from pg_temp.pet_home;rollback;

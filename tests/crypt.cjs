@@ -6,7 +6,7 @@ for(const [a,b] of JSON.parse(fs.readFileSync('pets-pc/pliki/pc/latki.json')).la
  let calls=[],bag=el('bag'),home={active:'cat',pets:{cat:{xp:0,name:'Kot'}},game:{},balance:300};
  const ctx={el,home,bag,btn:(n,f)=>({...el('button',n),f}),user:{id:'test'},level:()=>1,goodNote:'',busy:false,sb:{rpc:async(n,p)=>{calls.push(p);return {data:{...home,game:{collection24:{cat:{crypt:{state:'run'}}}},clock:1}}}},gearSync(){},hudRefresh(){},renderCollection(){},sfx(){},reloadHome(){throw Error('unexpected')}};
 
- const code=src.slice(src.indexOf('function cryptPanel'),src.indexOf('function academyPanel'));
+ const code=src.slice(src.indexOf('function cryptPanel'),src.indexOf('const roomBase28='));
  const render=()=>{bag.childNodes=[];vm.runInNewContext(code+';cryptPanel(bag,()=>{})',ctx)};
  const flat=e=>[e,...e.childNodes.flatMap(flat)];
  const button=n=>flat(bag).find(e=>e.name===n);

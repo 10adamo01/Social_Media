@@ -95,3 +95,15 @@ html.aur30{
 }
 @media(max-width:390px){html.aur30 .zm-top a.aur-coins{display:none}}
 @media(max-width:355px){html.aur30 .zm-top-brand svg{display:none}}
+
+html.aur30 #tresc .vrow-title{font:750 clamp(15px,1.35vw,20px)/1.35 Inter,system-ui;white-space:normal;overflow-wrap:anywhere;letter-spacing:-.02em;color:var(--text);text-transform:none}
+html.aur30 #tresc .vrow-thumb,html.aur30 #tresc .vrow-thumb>.hud-in{clip-path:none;border-radius:12px}
+html.aur30 #tresc .vrow:hover .vrow-title{transform:none;color:var(--accent-2)}
+html.aur30 #profile .vp-nav{padding:6px;border:1px solid var(--line);border-radius:16px;background:#8198ae12}
+html.aur30 #profile .vp-nav a{border:0;background:none;border-radius:11px;flex:auto;text-align:center;min-height:44px}
+html.aur30 #profile .vp-nav a[aria-current]{background:#65edd5;color:#061a21}
+html.aur30 #profile .vp-award{border-radius:16px;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--metal) 12%,transparent),transparent 80%),var(--surface);text-align:center}
+html.aur30 #profile .vp-award:before{content:"";display:block;width:90px;height:90px;background:url(medale.webp) var(--pos,0 0)/200% 200% no-repeat;margin:0 auto 10px}
+html.aur30 #profile .vp-locked:before{filter:grayscale(1)}
+html.aur30 main:has(#profile .vp-nav)>.title-row{display:none}
+html.aur30 #profile #petPanel:not(:empty){margin-top:20px}

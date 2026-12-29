@@ -48,6 +48,7 @@ const highlights=box(overview,'Wyróżnione trofea'),pins=grid(highlights);
 const best=box(collection,'Gablota przedmiotów'),featured=grid(best);
 function medal(r){
  const n=el('div','vp-tile'+(r.done?'':' vp-locked'));n.style.setProperty('--metal',colors[r.t]);
+ n.style.setProperty('--pos',['0 0','100% 0','0 100%','100% 100%'][r.t]);n.classList.add('vp-award');
  n.append(el('small','',icons[r.c]+' '+tiers[r.t]+(r.done?' · ✓':' · Do zdobycia')),el('b','',r.name),el('span','',r.desc));return n
 }
 const N=window.Nova,W=window.ZawloxWyglad;

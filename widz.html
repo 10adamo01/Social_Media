@@ -252,7 +252,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 @media(prefers-reduced-motion:no-preference){.rolling svg{animation:pzopen .2s alternate infinite}@keyframes pzopen{to{transform:translateY(-8px) rotate(6deg);filter:drop-shadow(0 0 15px var(--tone))}}}
 </style><script>if(self===top&&!window.obsstudio&&!new URLSearchParams(location.search).has('obs'))document.documentElement.classList.add('z29')</script>
 <link rel="stylesheet" href="polarna.css?v=29">
-<link rel="stylesheet" href="aurora.css?v=30">
+<link rel="stylesheet" href="aurora.css?v=31">
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -287,7 +287,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
         <div id="profile" hidden>
             <div id="me-banner" class="me-banner" hidden><span>To Twój publiczny profil – tak widzą Cię inni.</span><span><a href="profil.html">Mój profil</a> · <a href="sklep.html">Sklepik</a></span></div>
 
-            <div id="petPanel"></div><div class="hud is-silver card">
+            <div class="hud is-silver card">
                 <div class="hud-in">
                     <div id="p-av-wrap"></div>
                     <div>
@@ -303,7 +303,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 </div>
             </div>
 
-            <nav class="aur-jump" aria-label="Sekcje profilu"><a href="#viewer-stats">Statystyki</a><a href="#ach-title">Osiągnięcia</a><a href="#season-title">Sezony</a><a href="#acc-title">Konto</a></nav>
+            <div id="petPanel"></div>
             <dl class="stats" id="viewer-stats">
                 <div class="stat"><dt>Oglądanie</dt><dd id="s-watch">0</dd></div>
                 <div class="stat"><dt>Ankiety</dt><dd id="s-votes">0</dd></div>
@@ -349,7 +349,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     <script src="aplikacja.js?v=porz1"></script>
     <script src="punkty.js?v=porz1"></script>
     <script src="sklep/wyglad.js?v=hub1"></script>
-    <script src="znajomi.js?v=porz1"></script><script src="gracz.js?v=porz1"></script>
+    <script src="znajomi.js?v=porz1"></script><script src="gracz.js?v=aur31"></script>
     <script src="sklep/nova.js?v=swiat1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script>

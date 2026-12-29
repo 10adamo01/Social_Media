@@ -1167,6 +1167,8 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 }
 </script>
 <script defer src="ruch.js?v=porz1"></script>
+<script>if(self===top&&!window.obsstudio&&!new URLSearchParams(location.search).has('obs'))document.documentElement.classList.add('z29')</script>
+<link rel="stylesheet" href="polarna.css?v=29">
 </head>
 <body>
     <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -1263,10 +1265,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
                 <p id="dynamic-greeting" class="greeting"></p>
                 <p class="profile-role">Twórca wideo &amp; streamer</p>
                 <p class="note about">
-                    Lubię grać w gierki ze znajomymi wieczorami, więc właśnie o tej porze możesz mnie tu spotkać.
-                    Z tego też powodu postanowiłem, że streamy będą świetnym pomysłem. Dzięki nim mogę podzielić się
-                    z wami emocjami i przyjemnością z gry. Może zagramy też razem?
-                </p>
+                    Wieczorami spotykamy się na streamie. Wpadnij na czat albo dołącz do nas na Discordzie.</p>
             </div>
             </div>
         </header>
@@ -1280,7 +1279,19 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             links.className = 'hub-links';
             links.setAttribute('aria-label', 'Skróty widza');
             links.innerHTML = '<a href="#teraz"><span class="hub-off">Teraz na kanale</span><span class="hub-on">Oglądaj na żywo</span> ↓</a>';
+            
+            links.insertAdjacentHTML('beforeend','<a href="#discord">Discord ↗</a>');
             profile.querySelector('.profile-info').append(links);
+            document.addEventListener('DOMContentLoaded',()=>{
+              const dc=document.querySelector('#sociale a[href*="discord.gg"]');
+              if(dc){links.lastChild.href=dc.href;links.lastChild.target='_blank';links.lastChild.rel='noopener noreferrer'}
+              else links.lastChild.href='#sociale';
+              const shelf=document.createElement('div'),latest=document.getElementById('latest'),poll=document.getElementById('glosowanie');
+              shelf.className='channel29';
+              const updateOrder=()=>{if(document.querySelector('#live-badge').hidden)profile.after(shelf);else document.querySelector('#teraz').after(shelf)};
+              shelf.append(latest,poll);updateOrder();
+              new MutationObserver(updateOrder).observe(document.querySelector('#live-badge'),{attributes:true,attributeFilter:['hidden']});
+            });
             const style = document.createElement('style');
             style.textContent = `
             .hub-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px }
@@ -2043,6 +2054,11 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
             const live = twitch.live ? twitch : kick.live ? kick : null;
             const badge = $('live-badge');
             badge.hidden = !live;
+            if(document.documentElement.classList.contains('z29') && live) {
+              document.querySelector('#top .profile-role').textContent='Na żywo • '+(live.platform==='kick'?'Kick':'Twitch');
+            }else if(document.documentElement.classList.contains('z29')){
+              document.querySelector('#top .profile-role').textContent='Twórca wideo i streamer';
+            }
             if (live) badge.href = live.platform === 'kick' ? `https://kick.com/${KICK_USER}` : `https://www.twitch.tv/${TWITCH_USER}`;
 
             heroState.status = { live, twitch, kick };

@@ -1,0 +1,81 @@
+/* Northern lights — scoped to standalone home and viewer pages */
+html.z29:is([data-motyw="domyslny"],:not([data-motyw])) {
+ --accent:#56ead2;--accent-2:#80f6dc;--accent-rgb:86,234,210;
+ & body{background-color:#080d15}
+ & :is(.zm-top,.zm-side,.zm-dock){background:#09111ef5;border-color:#94b1d330}
+ & .zm-dock a[aria-current],& .zm-link[aria-current]{color:#6af3d9;background:#123234}
+ & #profile .z-tabs a[aria-current]{background:#62f1d6;color:#071922}
+ & #profile .stat{background:linear-gradient(145deg,#172231,#0c131f);border:1px solid #90abce30;color:white}
+ & #profile .stat dt{color:#c3d1df}
+ & #tresc .plate-title .tx{font:800 clamp(21px,2.4vw,32px)/1.2 Inter,system-ui;color:#f5faff;-webkit-text-fill-color:currentColor;text-transform:none;letter-spacing:-.04em}
+}
+html.z29 #tresc #top.profile{
+ display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+ max-width:none;min-height:clamp(310px,26vw,412px);padding:clamp(22px,2.4vw,42px);
+ background:linear-gradient(90deg,#050c15f5 0%,#060d18df 26%,#04091342 61%,transparent),url(studio.webp) right center/cover no-repeat #09101a;
+ color:white;isolation:isolate;border:1px solid #b1dbff36;border-radius:24px;
+ box-shadow:0 12px 40px #0003;overflow:hidden;
+}
+html.z29 #tresc #top.profile::before{display:none}
+html.z29 #tresc #top #mega{justify-content:flex-start;font:900 clamp(42px,5.6vw,86px)/1.1 Inter,system-ui;letter-spacing:-.054em;opacity:1;transform:none!important}
+html.z29 #top #mega .ch{overflow:visible;padding:0}
+html.z29 #tresc #top #mega .ch span{color:white;background:none;-webkit-text-fill-color:currentColor;animation:none;transform:none}
+html.z29 #tresc #top #mega .ch:last-child span{color:#58efd3}
+html.z29 #tresc #top .profile-row{max-width:480px;display:block;margin:10px 0 0;text-align:left;width:49%}
+html.z29 #tresc #top .profile-info{padding:0}
+html.z29 #tresc #top .greeting{font:700 14px/1.35 Inter,system-ui;letter-spacing:0;text-transform:none;color:#89f4dd;margin:0}
+html.z29 #tresc #top .profile-role{margin:5px 0 14px;font:700 12px/1.4 Inter,system-ui;color:#dce7f1;letter-spacing:.1em}
+html.z29 #tresc #top .about{font:500 15px/1.5 Inter,system-ui;color:#edf4fa;max-width:34ch}
+html.z29 #tresc #top #avatar-wrap{position:absolute;left:0;top:-2px;filter:none}
+html.z29 #top #avatar-wrap :is(.avatar,.hud-in,img){width:46px;height:46px;clip-path:none;border-radius:50%;object-fit:cover;padding:0}
+html.z29 #top #avatar-wrap .avatar{outline:2px solid #62eadd90}
+html.z29 #top #avatar-wrap .live-badge{font:800 9px/1 Inter,system-ui;padding:3px 6px;bottom:-6px}
+html.z29 #tresc #top :is(.greeting,.profile-role){padding-left:61px}
+html.z29 #tresc #top .hub-links{justify-content:flex-start;gap:8px;display:flex;flex-wrap:wrap;margin-top:18px}
+html.z29 #tresc #top .hub-links a{flex:0 1 auto;padding:0 16px;min-height:46px;border-radius:12px;background:#0b1528cc;color:#fff;border:1px solid #ffffff72;font:750 14px/1.2 Inter,system-ui}
+html.z29 #tresc #top .hub-links a:first-child{background:#60efd6;color:#04171d;border-color:transparent}
+html.z29 #tresc #top .hub-links a:hover{filter:brightness(1.12);transform:translateY(-2px)}
+html.z29 .channel29{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}
+html.z29 .channel29>section{min-width:0;margin:28px 0 0;scroll-margin-top:94px}
+html.z29 .channel29:not(:has(#glosowanie:not([hidden]))) #latest{grid-column:1/-1}
+html.z29 .channel29:has(#glosowanie:not([hidden])) .media-grid.videos{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.z29 #tresc .channel29 .latest-head{flex-wrap:wrap;gap:10px}
+html.z29 #tresc .channel29 .plate{max-width:100%;margin-left:0}
+html.z29 #tresc .channel29 :is(.tabs,.poll-list){max-width:100%;flex-wrap:wrap}
+html.z29 #tresc>.channel29+#sociale,html.z29 #tresc #sociale{margin-top:24px}
+html.z29 #profile :is(.stat,.panel,.card,.panel>.hud-in,.card>.hud-in){border-radius:18px;clip-path:none}
+html.z29 #profile .card.hud{border:1px solid #9de8ed38;overflow:hidden;padding:0}
+html.z29 #profile .card.hud::before{content:"";position:static;display:block;width:100%;height:clamp(130px,16vw,240px);background:linear-gradient(transparent 65%,#060d19aa),url(summit.webp) center 42%/cover;transform:none;opacity:1;mask:none;animation:none}
+html.z29 #profile .card.hud>.hud-in{border-radius:0 0 18px 18px}
+html.z29 #profile .card-name{overflow-wrap:anywhere;letter-spacing:-.035em}
+html.z29 #profile .stat{padding:16px;min-width:0}
+html.z29 #profile .stat dd{overflow-wrap:anywhere}
+html.z29 #profile .stat,html.z29 #profile .panel{scroll-margin-top:96px}
+html.z29 #trofea article{border-radius:18px;background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--metal) 15%,transparent),transparent 65%),#0b1321}
+html.z29 #trofea article::before{content:"✦";display:grid;place-items:center;align-self:center;width:56px;height:56px;font:900 36px/1 system-ui;margin:6px auto 18px;color:var(--metal);text-shadow:0 1px 9px currentColor;border:3px double var(--metal);border-radius:50%;outline:1px solid var(--metal);outline-offset:4px;background:radial-gradient(ellipse at 38% 30%,#465470,#12192d 60%);opacity:.37}
+html.z29 #trofea article.earned::before{opacity:1;box-shadow:0 0 25px color-mix(in srgb,var(--metal) 36%,transparent)}
+html.z29 #trofea article:has(h3)::before{flex:none}
+@media(max-width:1050px){html.z29 .channel29{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ html.z29 #tresc #top.profile{padding:clamp(138px,43vw,235px) 18px 20px;min-height:0;background:linear-gradient(0deg,#07101c 0%,#07101c 46%,#07101c00 79%),url(studio.webp) right top/auto 54% no-repeat #07101c}
+ html.z29 #tresc #top .profile-row{width:100%;max-width:none}
+ html.z29 #tresc #top #mega{font-size:clamp(35px,10vw,56px)}
+ html.z29 #tresc #top .profile-role{font-size:10px;letter-spacing:.055em}
+ html.z29 #tresc #top .hub-links a{flex:1 1 auto;padding:0 9px;font-size:13px}
+ html.z29 #tresc #top .about{font-size:14px}
+ html.z29 #profile .z-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ html.z29 #profile .z-tabs a{white-space:nowrap;flex-shrink:0}
+ html.z29 #profile .stat{padding:12px}
+}
+@media(max-width:540px){html.z29 .channel29:has(#glosowanie:not([hidden])) .media-grid.videos{grid-template-columns:1fr}}
+
+html.z29 #tresc #top .hub-links a:focus-visible{outline:3px solid white;outline-offset:3px}
+html.z29 #tresc #top:has(#live-badge:not([hidden])) .profile-role{color:#ff9caa}
+html.z29 #tresc #top:has(#live-badge:not([hidden])) .profile-role::before{content:'● ';color:#ff435a}
+html.z29 #tresc .channel29>.plate{min-width:0}
+html.z29 #tresc:has(#live-badge:not([hidden])) #top .hub-links a:first-child{color:#08171d;background:#64f3d9}
+html.z29 #profile .card.hud::before{pointer-events:none}
+html.z29 #profile .card.hud{display:block}
+html.z29 #profile .card.hud.z-off{display:none!important}
+html.z29 #tresc #top .hub-links a{white-space:nowrap}
+@media(min-width:761px) and (max-width:1080px){html.z29 #tresc #top.profile{background-position:center,right center;background-size:cover,auto 100%}html.z29 #tresc #top .profile-row{width:55%}}

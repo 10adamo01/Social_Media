@@ -1169,6 +1169,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
 <script defer src="ruch.js?v=porz1"></script>
 <script>if(self===top&&!window.obsstudio&&!new URLSearchParams(location.search).has('obs'))document.documentElement.classList.add('z29')</script>
 <link rel="stylesheet" href="polarna.css?v=29">
+<link rel="stylesheet" href="aurora.css?v=30">
 </head>
 <body>
     <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -1289,7 +1290,14 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
               const shelf=document.createElement('div'),latest=document.getElementById('latest'),poll=document.getElementById('glosowanie');
               shelf.className='channel29';
               const updateOrder=()=>{if(document.querySelector('#live-badge').hidden)profile.after(shelf);else document.querySelector('#teraz').after(shelf)};
-              shelf.append(latest,poll);updateOrder();
+              shelf.append(latest,poll);
+              const quick=document.createElement('nav');
+              quick.className='aur-quick';quick.setAttribute('aria-label','Strefa widza');
+              quick.innerHTML='<h2>Strefa widza</h2>';
+              for(const [icon,label,url] of [['trophy','Ranking widzów','ranking.html'],['bolt','Zadania dnia','profil.html#zadania'],['hashtag','Znajomi','profil.html#znajomi'],['eye','Mój setup','setup.html']]){
+                quick.insertAdjacentHTML('beforeend','<a href="'+url+'"><svg class="ic" aria-hidden="true"><use href="#i-'+icon+'"/></svg>'+label+'<span aria-hidden="true">→</span></a>');
+              }
+              shelf.append(quick);updateOrder();
               new MutationObserver(updateOrder).observe(document.querySelector('#live-badge'),{attributes:true,attributeFilter:['hidden']});
             });
             const style = document.createElement('style');
@@ -1699,7 +1707,7 @@ if(window.self===window.top&&!window.obsstudio&&!new URLSearchParams(location.se
     <script src="config.js?v=20261102b"></script>
     <script src="tresci.js?v=20261209a"></script>
     <script src="czat.js?v=20261209a"></script>
-    <script src="nawigacja.js?v=porz2"></script>
+    <script src="nawigacja.js?v=aur30"></script>
     <script src="nazywo.js?v=20261209a"></script>
     <script src="aplikacja.js?v=porz1"></script>
     <script>

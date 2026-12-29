@@ -20,6 +20,8 @@
     var TOKEN_KEY = 'sb-' + REF + '-auth-token';
     var SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
     root.classList.add('zm-on');
+    var modern = window.self === window.top && !!document.currentScript?.src.includes('v=aur30');
+    if(modern)root.classList.add('aur30');
 
     // ---------- ikony (obrys, jak w iOS) ----------
     var P = {
@@ -176,13 +178,30 @@
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
     function build() {
-        var st = el('style'); st.id = 'zm-css'; st.textContent = CSS; document.head.appendChild(st);
+        var st = el('style'); st.id = 'zm-css'; st.textContent = modern ? CSS.replace('@media (max-width:1099.98px){','@media all{').replace('@media (min-width:1100px){html.zm-on body{padding-left:288px}html.zm-on .toast{margin-left:144px}}','') : CSS; document.head.appendChild(st);
 
         // górny pasek (telefon / tablet)
         top = el('div', 'zm-top');
         top.innerHTML = '<button type="button" class="zm-burger" aria-label="Otwórz menu" aria-controls="zm-side" aria-expanded="false">' + ic('burger') + '</button>' +
             '<a class="zm-top-brand" href="./">Zawlox <span class="zm-live">LIVE</span></a><span class="zm-top-me"></span>';
         topMe = top.querySelector('.zm-top-me');
+        if(modern){
+            top.querySelector('.zm-top-brand').insertAdjacentHTML('afterbegin','<svg width="35" height="35" viewBox="0 0 42 42" aria-hidden="true"><path fill="#52eacd" d="M8 4h33L19 24h11L3 41l10-15H2L24 11H4z"/><path fill="#89adff" d="M27 29h11l-4 7H16z"/></svg>');
+            var links=el('nav','aur-links');
+            links.setAttribute('aria-label','Główne działy');
+            [['start','Start',isHome?'#top':'./'],['live','Kanał',HOME+'#teraz'],['trophy','Ranking','ranking.html'],['bag','Sklep','sklep.html'],['setup','Setup','setup.html'],['user','Profil','profil.html']].forEach(function(item){
+                var a=el('a','',ic(item[0])+item[1]);a.href=item[2];links.appendChild(a);
+            });
+            function highlight(){
+                var key=isHome?(location.hash==='#teraz'?'#teraz':'#top'):location.pathname.split('/').pop();
+                for(var a of links.children){
+                    if(a.getAttribute('href')===key)a.setAttribute('aria-current','location');
+                    else a.removeAttribute('aria-current');
+                }
+            }
+            highlight();window.addEventListener('hashchange',highlight);
+            topMe.before(links);
+        }
         scrim = el('div', 'zm-scrim'); scrim.setAttribute('aria-hidden', 'true');
 
         // pasek boczny
@@ -314,7 +333,7 @@
             .zm-link:hover .zm-ic { transform:translateX(2px) }
         }`;
         document.head.appendChild(style);
-        var mobile = matchMedia('(max-width:1099.98px)');
+        var mobile = matchMedia(modern?'all':'(max-width:1099.98px)');
         mobile.addEventListener('change',function(){ if(!mobile.matches) setOpen(false); });
         side.addEventListener('keydown',function(e){
             if(e.key!=='Tab'||!root.classList.contains('zm-open')||!mobile.matches) return;
@@ -393,6 +412,23 @@
         lastKey = key;
         meBox.innerHTML = '';
         topMe.innerHTML = '';
+        if(modern){
+            document.getElementById('aur-welcome')?.remove();
+            if(s && prof){
+                var coins=el('a','aur-coins');coins.href='sklep.html';coins.textContent=fmt(prof.balance)+' ZC';topMe.appendChild(coins);
+            }
+            if(s && isHome){
+                var greet=function(){
+                    var hero=document.querySelector('#tresc #top');
+                    if(!hero || document.getElementById('aur-welcome'))return;
+                    var bar=el('div','','<b></b><small></small><a href="profil.html#zadania">Zadania dnia →</a>');
+                    bar.id='aur-welcome';bar.querySelector('b').textContent='Cześć, '+s.name+'!';
+                    if(prof)bar.querySelector('small').textContent=fmt(prof.points)+' AP';
+                    hero.before(bar);
+                };
+                if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',greet,{once:true});else greet();
+            }
+        }
         if (!s) {
             var b = el('button', 'zm-login', DISCORD + 'Zaloguj przez Discorda'); b.type = 'button';
             b.addEventListener('click', login);

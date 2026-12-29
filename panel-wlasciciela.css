@@ -1,0 +1,67 @@
+/* Zawlox — panel właściciela */
+#settings[hidden],#settings .owner-off{display:none!important}
+html.aur30 body>main{max-width:1280px}
+html.aur30 main>.title-row{align-items:center;margin:15px 0 22px;padding:24px 28px}
+html.aur30 main>.title-row h1{font-size:clamp(28px,4vw,42px)}
+main .rules{max-width:44ch;font-size:14px;line-height:1.55}
+#settings.owner-ready{grid-template-columns:244px minmax(0,1fr);gap:18px 24px;scroll-margin-top:12px;align-content:start}
+#settings.owner-ready>*{min-width:0;grid-column:2}
+#settings.owner-ready .owner-nav{grid-column:1;grid-row:1/3;position:sticky;top:82px;max-height:calc(100dvh - 100px);overflow:auto;display:grid;gap:4px;padding:10px}
+#settings :is(.owner-nav,.owner-grid a,.owner-summary a){border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);text-decoration:none}
+#settings .owner-nav a{display:flex;align-items:center;gap:12px;font:650 14px/1.35 Inter,system-ui;padding:13px 12px;color:inherit;text-decoration:none;border-radius:11px}
+#settings .owner-nav small,.owner-summary small{display:block;color:var(--muted);font:750 11px/1.4 Inter,system-ui;text-transform:uppercase;letter-spacing:.1em}
+#settings .owner-nav small{border-top:1px solid var(--line);margin:8px 10px 0;padding:16px 0 4px}
+#settings :is(.owner-nav,.owner-grid) svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#settings .owner-nav a:hover,#settings .owner-grid a:hover,#settings .owner-summary a:hover{background:var(--surface-2);border-color:var(--accent-2)}
+#settings .owner-nav a[aria-current]{background:#65edd5;color:#071b21}
+#settings .owner-nav .caution[aria-current]{background:#ffb5b8;color:#300911}
+.owner-select{display:none}
+.owner-summary,.owner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#settings .owner-summary a{padding:20px;background:linear-gradient(115deg,rgba(var(--accent-rgb),.13),transparent),var(--surface)}
+.owner-summary strong{display:block;font:800 19px/1.3 Inter,system-ui;letter-spacing:-.025em;margin-top:8px}
+.owner-hub h2{grid-column:1/-1;font:800 22px/1.3 Inter,system-ui;letter-spacing:-.04em;margin:24px 0 14px}
+.owner-grid h2{margin:12px 0 0}
+#settings .owner-grid a{position:relative;display:grid;grid-template-columns:44px 1fr;gap:5px 13px;padding:19px;align-content:center;transition:border-color .15s,background .15s}
+#settings .owner-grid svg{grid-row:1/3;box-sizing:border-box;width:44px;height:44px;padding:11px;background:rgba(var(--accent-rgb),.11);color:var(--accent-2);border-radius:13px}
+.owner-grid span{font:750 17px/1.3 Inter,system-ui;letter-spacing:-.025em}
+.owner-grid small{font:500 14px/1.45 Inter,system-ui;color:var(--muted)}
+#settings .owner-grid .caution svg{background:#ff576a19;color:#ff8493}
+#settings .owner-grid .caution:hover,#settings :is(#reset-konta,#reset-pets){border:1px solid #ff647b80}
+#settings .owner-nav .caution:not([aria-current]) svg{color:#ff8493}
+#settings .hud-in{padding:clamp(16px,2.2vw,30px);overflow-wrap:anywhere}
+#settings .panel-title{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#settings .panel-title small{font:600 13px/1.5 Inter,system-ui;color:var(--muted);text-transform:none;letter-spacing:normal}
+#settings .panel-lead{font-size:15px;line-height:1.6;max-width:78ch}
+#settings :is(.ctabs,.ctabs button,.li-row,.pu-stat,.person,.preview,.howto,.custom,.img-slot,.warn){border-radius:13px}
+#settings :is(.ctabs button,.btn),.reward-dialog .btn,#gate .btn{font:750 14px/1.3 Inter,system-ui;letter-spacing:normal;text-transform:none;border-radius:11px;clip-path:none;min-height:44px;white-space:normal}
+#settings .btn-primary,#settings .ctabs [aria-selected=true],.reward-dialog .btn-primary{background:#65edd5;color:#041d22}
+#settings #doladuj{justify-self:start}
+#settings :is(.field,.person,.li-row,.dc-grid>*,.pu-grid>*){min-width:0}
+#settings :is(input:not([type=checkbox],[type=radio],[type=color],[type=file]),textarea,select){min-width:0;max-width:100%;border-radius:11px;min-height:44px;font-size:16px}
+#settings :is(.field input,.field textarea,.search,.dp-form select,.owner-select){background:var(--bg);color:var(--text);border:1px solid var(--line);padding:12px}
+#settings .actions{padding-top:16px;border-top:1px solid var(--line)}
+#settings :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+@media(max-width:1050px){
+ #settings.owner-ready{grid-template-columns:minmax(0,1fr)}
+ #settings.owner-ready>*{grid-column:1/-1}
+ #settings.owner-ready .owner-nav{display:none}
+ #settings .owner-select{display:block;width:100%;font-weight:750}
+}
+@media(max-width:650px){
+ html.aur30 main>.title-row{padding:18px;gap:10px}
+ html.aur30 main>.title-row .rules{font-size:13px}
+ .owner-grid{grid-template-columns:1fr;gap:10px}
+ #settings .owner-grid a{padding:15px}
+ .owner-summary{gap:8px}
+ #settings .owner-summary a{padding:13px}
+ .owner-summary strong{font-size:15px}
+ .owner-summary small{font-size:10px;letter-spacing:.045em}
+ #settings .actions .btn,#settings #doladuj{width:100%}
+ #settings .ctabs button{flex:1 1 43%;padding:8px}
+ #settings .person{grid-template-columns:36px minmax(0,1fr)}
+ #settings .person>:nth-child(n+3){grid-column:1/-1}
+ #settings .dc-url-row{flex-wrap:wrap}
+ #settings .dc-url-row input{flex:1 1 150px}
+ #settings .li-row,#settings .row2{grid-template-columns:1fr}
+ #settings .rs-btns{flex-wrap:wrap}
+}
